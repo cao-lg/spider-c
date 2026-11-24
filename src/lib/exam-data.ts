@@ -18,6 +18,9 @@ import { examQuestions } from '../data/exam-questions.ts';
 import { examQuestionsExtra } from '../data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../data/exam-questions-extra2.ts';
 import { units } from '../data/course.ts';
+import { splitCheckPoints } from './check-points.ts';
+
+export { splitCheckPoints };
 
 const ALL_QUESTIONS = [...conceptQuestions, ...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
 
@@ -102,31 +105,6 @@ function resolvePoints(type: ExamQuestionType, fallback: number, byType?: ExamPo
   const value = byType?.[type];
   if (Number.isFinite(value) && (value as number) > 0) return Math.round(value as number);
   return Number.isFinite(fallback) && fallback > 0 ? Math.round(fallback) : 0;
-}
-
-/**
- * 把编程题的隐藏 check 拆成独立评分点:每个顶层 assert 算一个采分点。
- * 前置的非断言行(变量准备等)并入紧随其后的断言,保证每段都能独立运行。
- */
-export function splitCheckPoints(check?: string): string[] {
-  if (!check?.trim()) return [];
-  const points: string[] = [];
-  let pending: string[] = [];
-  for (const line of check.split(/\r?\n/)) {
-    if (/^\s*assert\b/.test(line)) {
-      const prefix = pending.length ? `${pending.join('\n')}\n` : '';
-      points.push(`${prefix}${line}`);
-      pending = [];
-    } else if (line.trim()) {
-      // 暂存的变量准备/注释行归入紧随其后的断言
-      pending.push(line);
-    }
-  }
-  if (pending.length) {
-    if (points.length) points[points.length - 1] += `\n${pending.join('\n')}`;
-    else points.push(pending.join('\n'));
-  }
-  return points.length > 0 ? points : [check];
 }
 
 /** 编程题提交值:通过 k / 共 n 个评分点,服务端按比例给分。 */

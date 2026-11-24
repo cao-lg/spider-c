@@ -6,8 +6,9 @@
  */
 import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '../lib/cloud';
 import type { CloudSessionData } from '../lib/cloud';
-import { gradeQuestion, countQuestionsByType, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
+import { gradeQuestion, countQuestionsByType, splitCheckPoints, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
 import type { ExamQuestion } from '../lib/exam-data';
+import { highlightPython } from './code-editor';
 
 interface ExamAdminRow {
   id: number;
@@ -176,8 +177,15 @@ function renderExamList(): void {
   });
 }
 
-/** 试卷预览:只读展示卷面题目/选项/分值,不含答案与判分规则;ABC 卷可切换套别 */
-function openPreview(examId: number): void {
+/** 当前预览的答案规则(教师 RLS 可读);仅在勾选「显示答案」时加载 */
+let previewKey: AnswerKey | null = null;
+let previewSetIndex = 0;
+
+/**
+ * 试卷预览:卷面只读渲染,ABC 可切换;勾选后显示教师专属答案与判分规则。
+ * 编程题用站内零依赖的 Python 高亮器渲染初始代码,并列出全部评分点。
+ */
+async function openPreview(examId: number): Promise<void> {
   const exam = examRows.find((r) => r.id === examId);
   if (!exam) return;
   const variants = Array.isArray(exam.variants) && exam.variants.length > 0 ? exam.variants : null;
@@ -189,13 +197,57 @@ function openPreview(examId: number): void {
   const title = el('exam-preview-title');
   const tabs = el('exam-preview-tabs');
   const body = el('exam-preview-body');
+  const answerToggle = el<HTMLInputElement>('exam-preview-answer');
+  answerToggle.checked = false;
+  previewKey = null;
+  previewSetIndex = 0;
   title.textContent = `试卷预览 · ${exam.title}`;
   tabs.innerHTML = sets.length > 1
     ? sets.map((s, i) => `<button type="button" class="btn sm ${i === 0 ? 'primary' : ''}" data-preview-set="${i}">${escape(s.label)} 卷</button>`).join('')
     : '';
   tabs.hidden = sets.length <= 1;
 
+  const loadKey = async (): Promise<void> => {
+    if (previewKey || !answerToggle.checked) return;
+    const { data, error } = await cloud.database
+      .from('exam_keys')
+      .select('objective')
+      .eq('exam_id', examId)
+      .maybeSingle();
+    if (!error && data && typeof data === 'object') {
+      previewKey = { objective: ((data as { objective?: unknown }).objective as AnswerKey['objective']) ?? {} };
+    }
+  };
+
+  /** 教师视角的答案与判分口径学生端一律看不到 */
+  const answerBlock = (q: ExamQuestion): string => {
+    if (!answerToggle.checked) return '';
+    const rule = previewKey?.objective?.[q.id];
+    if (!rule) return '<p class="preview-answer">答案规则加载失败或该卷答案为空。</p>';
+    const list = (values: string[]) => values.map((v) => `<code>${escape(String(v))}</code>`).join(' ');
+    let text = '';
+    if (q.type === 'fill') {
+      text = `可接受答案(忽略大小写与首尾空白):${list(rule.answer ?? [])}`;
+    } else if (q.type === 'short') {
+      text = `命中任一关键词即得分:${list(rule.answer ?? [])}`;
+    } else if (q.type === 'code') {
+      const checks = q.codeChecks?.length ? q.codeChecks : splitCheckPoints(q.check);
+      const expected = Math.max(1, Number(rule.answer?.[0]) || checks.length);
+      text = `<p class="preview-answer">按评分点比例给分:${checks.length} 个采分点,通过 ${expected}/${checks.length} 得满分 ${q.points} 分。</p>
+        <ol class="preview-checks">${checks.map((c) => `<li><code>${escape(c)}</code></li>`).join('')}</ol>`;
+    } else {
+      const labels = (rule.answer ?? []).map((v) => {
+        if (q.type === 'truefalse') return v === 'T' ? '正确' : v === 'F' ? '错误' : String(v);
+        const idx = Number(v);
+        return Number.isInteger(idx) && q.options?.[idx] ? q.options[idx] : String(v);
+      });
+      text = `正确答案:${list(labels)}(选项需全部选中才得分)`;
+    }
+    return `<div class="preview-answer">${text}</div>`;
+  };
+
   const render = (idx: number) => {
+    previewSetIndex = idx;
     const set = sets[idx];
     const typeLabel: Record<string, string> = { choice: '单选', truefalse: '判断', multi: '多选', fill: '填空', short: '简答', code: '编程' };
     const total = set.paper.reduce((s, q) => s + (Number(q.points) || 0), 0);
@@ -206,16 +258,23 @@ function openPreview(examId: number): void {
       } else if (q.type === 'truefalse') {
         opts = '<ul class="preview-opts"><li>正确</li><li>错误</li></ul>';
       } else if (q.type === 'code') {
-        const pointCount = q.codeChecks?.length ?? 1;
-        opts = `<p class="report-hint">${pointCount} 个评分点 · 按通过比例给分(全通过得 ${q.points} 分,部分通过按比例得分)</p><pre class="preview-code">${escape(q.starter ?? '')}</pre>`;
+        const pointCount = q.codeChecks?.length ?? splitCheckPoints(q.check).length ?? 1;
+        const source = (q.starter ?? '').replace(/\n$/, '');
+        const lines = source ? source.split('\n') : [];
+        const numbered = lines.length
+          ? lines.map((line, n) => `<span class="preview-code-line"><span class="preview-code-no">${n + 1}</span><span class="preview-code-src">${highlightPython(line) || ' '}</span></span>`).join('')
+          : '<span class="preview-code-line"><span class="preview-code-no">1</span><span class="preview-code-src">（本题无预置代码）</span></span>';
+        opts = `<div class="preview-code-head"><strong>初始代码 · Python</strong><span>${pointCount} 个评分点 · ${q.points} 分 · 部分通过按比例给分</span></div>
+          <pre class="preview-code"><code>${numbered}</code></pre>${answerBlock(q)}`;
       } else if (q.type === 'fill') {
-        opts = '<p class="report-hint">填空作答</p>';
+        opts = `<p class="report-hint">填空作答 · 忽略大小写与首尾空白</p>${answerBlock(q)}`;
       } else {
-        opts = '<p class="report-hint">简答作答</p>';
+        opts = `<p class="report-hint">简答作答 · 命中关键词即得分</p>${answerBlock(q)}`;
       }
+      if (!opts.includes('preview-answer')) opts += answerBlock(q);
       return `<fieldset class="exam-question"><legend>第 ${i + 1} 题 · ${typeLabel[q.type] ?? q.type} · ${q.points} 分</legend><div class="exam-prompt">${q.prompt}</div>${opts}</fieldset>`;
     });
-    body.innerHTML = `<p class="report-hint">${set.paper.length} 题 · 满分 ${total} 分 · ${escape(set.label)} 卷(预览仅展示卷面,不含答案)</p>${parts.join('')}`;
+    body.innerHTML = `<p class="report-hint">${set.paper.length} 题 · 满分 ${total} 分 · ${escape(set.label)} 卷${answerToggle.checked ? ' · 教师视图(含答案)' : ' · 学生视角(不含答案)'}</p>${parts.join('')}`;
     tabs.querySelectorAll<HTMLButtonElement>('[data-preview-set]').forEach((b) => {
       b.classList.toggle('primary', Number(b.dataset.previewSet) === idx);
     });
@@ -224,6 +283,9 @@ function openPreview(examId: number): void {
   tabs.querySelectorAll<HTMLButtonElement>('[data-preview-set]').forEach((b) => {
     b.onclick = () => render(Number(b.dataset.previewSet));
   });
+  answerToggle.onchange = () => {
+    void loadKey().then(() => render(previewSetIndex));
+  };
   modal.hidden = false;
 }
 

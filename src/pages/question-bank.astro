@@ -1,0 +1,96 @@
+---
+import Site from '../layouts/Site.astro';
+import { unitOptions } from '../lib/exam-data';
+const units = unitOptions();
+---
+
+<Site title="题库管理" noindex>
+  <h1>题库管理</h1>
+  <p>
+    教师端维护云数据库中的 284 道考试题。修改只对<strong>之后新建的考试</strong>生效;
+    已组卷的考试保留当时的题目快照,不会因题库改动而改变学生已见到的卷面与答案。
+  </p>
+
+  <div id="qb-locked" class="account-notice">
+    <h2>需要教师权限</h2>
+    <p>请先用微信登录,并确认账号已在教师白名单中。</p>
+  </div>
+
+  <div id="qb-body" hidden>
+    <section class="report-card">
+      <div class="report-card-title">检索题目</div>
+      <div class="qb-filters">
+        <label>题型
+          <select id="qb-type">
+            <option value="">全部题型</option>
+            <option value="choice">单选</option>
+            <option value="truefalse">判断</option>
+            <option value="multi">多选</option>
+            <option value="fill">填空</option>
+            <option value="short">简答</option>
+            <option value="code">编程</option>
+          </select>
+        </label>
+        <label>单元
+          <select id="qb-unit">
+            {units.map((u) => <option value={u.id}>{u.label}</option>)}
+          </select>
+        </label>
+        <label>关键词(题号或题干)
+          <input id="qb-keyword" type="search" maxlength="60" placeholder="如 requests / exm-02-c1" />
+        </label>
+        <button id="qb-search" type="button" class="btn primary">查询</button>
+      </div>
+      <p id="qb-msg" class="report-hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="report-card">
+      <div class="report-card-title">题目列表 <span id="qb-total" class="qb-total"></span></div>
+      <div id="qb-list" class="qb-list"></div>
+      <div class="btn-row qb-pager">
+        <button id="qb-prev" type="button" class="btn sm">上一页</button>
+        <button id="qb-next" type="button" class="btn sm">下一页</button>
+      </div>
+    </section>
+
+    <section id="qb-editor" class="report-card" hidden>
+      <div class="report-card-title" id="qb-edit-title">编辑题目</div>
+      <div class="account-form">
+        <label>题干(支持 HTML,如 &lt;code&gt;) <textarea id="qb-prompt" rows="4"></textarea></label>
+        <label>分值 <input id="qb-points" type="number" min="1" max="100" value="10" /></label>
+
+        <label id="qb-options-row" hidden>选项(每行一个) <textarea id="qb-options" rows="6" spellcheck="false"></textarea></label>
+        <div id="qb-answer-row" class="qb-answer-box" hidden>
+          <span class="qb-label">正确答案(勾选)</span>
+          <div id="qb-answer-choices" class="qb-choices"></div>
+        </div>
+        <div id="qb-truefalse-row" class="qb-answer-box" hidden>
+          <span class="qb-label">正确答案</span>
+          <label class="qb-choice"><input id="qb-tf-true" type="radio" name="qb-tf" value="T" /> 正确</label>
+          <label class="qb-choice"><input id="qb-tf-false" type="radio" name="qb-tf" value="F" /> 错误</label>
+        </div>
+
+        <label id="qb-accept-row" hidden>可接受答案(每行一个,忽略大小写与首尾空白) <textarea id="qb-accept" rows="4"></textarea></label>
+        <label id="qb-keywords-row" hidden>命中关键词(每行一个) <textarea id="qb-keywords" rows="4"></textarea></label>
+
+        <div id="qb-code-row" hidden>
+          <label>预置代码(学生编辑器初始内容) <textarea id="qb-starter" rows="8" spellcheck="false" class="mono"></textarea></label>
+          <label>隐藏判分断言(每行一条 assert;前置变量行会并入下一条断言) <textarea id="qb-check" rows="8" spellcheck="false" class="mono"></textarea></label>
+          <p id="qb-check-count" class="report-hint"></p>
+        </div>
+
+        <label>解析(仅教师可见,可留空) <textarea id="qb-explanation" rows="2"></textarea></label>
+        <p class="report-hint">保存时会同步更新卷面字段、判分规则与教师元数据;编程题评分点按 assert 自动切分。</p>
+        <p id="qb-save-msg" class="report-hint" role="status" aria-live="polite"></p>
+        <div class="btn-row">
+          <button id="qb-save" type="button" class="btn primary">保存题目</button>
+          <button id="qb-cancel" type="button" class="btn">取消</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</Site>
+
+<script>
+  import '../components/question-bank-client';
+</script>

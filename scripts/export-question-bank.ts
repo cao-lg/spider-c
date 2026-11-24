@@ -8,6 +8,9 @@
  *
  * 这样 SQL 组卷函数只需复制 JSON 子对象并写一个 points 字段，
  * 不必在 SQL 里复刻 splitCheckPoints 等前端逻辑，避免两端行为漂移。
+ *
+ * 注意:此脚本只用于首次导入/全量重建。题库管理页上线后,exam_bank 表是运行时权威;
+ * 重新导入会覆盖教师在页面上做的修改,除非确实要回滚到源码题库,否则不要重复执行。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +18,7 @@ import { conceptQuestions } from '../src/data/questions.ts';
 import { examQuestions } from '../src/data/exam-questions.ts';
 import { examQuestionsExtra } from '../src/data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../src/data/exam-questions-extra2.ts';
-import { splitCheckPoints } from '../src/lib/exam-data.ts';
+import { splitCheckPoints } from '../src/lib/check-points.ts';
 
 const all = [...conceptQuestions, ...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
 

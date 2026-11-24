@@ -62,7 +62,7 @@ import { unitOptions } from '../lib/exam-data';
 
     <div id="exam-admin-body" hidden>
       <section class="report-card">
-        <div class="report-card-title">创建考试</div>
+        <div class="report-card-title">创建考试 <a class="btn sm qb-link" href="/question-bank/">题库管理</a></div>
         <p class="report-hint">
           从课程题库按题型配比抽题生成试卷快照(全站 284 题:单选/判断/多选/填空/简答/编程六种题型,编程题 40 道浏览器自动判分),答案单独加密保存在仅教师可读的答案表中。题库是公开教材,建议配合乱序、限时与监考使用。
         </p>
@@ -171,6 +171,9 @@ import { unitOptions } from '../lib/exam-data';
         <h3 id="exam-preview-title">试卷预览</h3>
         <div class="btn-row">
           <span id="exam-preview-tabs" class="btn-row" hidden></span>
+          <label class="preview-answer-toggle" title="教师专属:显示每道题的正确答案与判分规则">
+            <input id="exam-preview-answer" type="checkbox" /> 显示答案
+          </label>
           <button id="exam-preview-close" type="button" class="btn sm">关闭</button>
         </div>
       </div>
