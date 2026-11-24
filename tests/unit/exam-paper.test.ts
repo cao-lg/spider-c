@@ -14,7 +14,7 @@ import { examQuestionsExtra } from '../../src/data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../../src/data/exam-questions-extra2.ts';
 import { conceptQuestions } from '../../src/data/questions.ts';
 import { lessons } from '../../src/data/course.ts';
-import { buildPaper, buildVariants, assignVariant, hashSeed, seededShuffle, variantLabel, gradeQuestion, splitCheckPoints, codeRatioValue, DEFAULT_POINTS_BY_TYPE } from '../../src/lib/exam-data.ts';
+import { buildPaper, buildVariants, assignVariant, hashSeed, seededShuffle, variantLabel, gradeQuestion, countQuestionsByType, splitCheckPoints, codeRatioValue, DEFAULT_POINTS_BY_TYPE } from '../../src/lib/exam-data.ts';
 
 const extQuestions = [...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
 const EXT_TYPES = ['multi', 'fill', 'short', 'code'] as const;
@@ -241,4 +241,22 @@ test('组卷后编程题为 ratio 规则且携带 codeChecks,老卷 set 仍可�
   assert.ok(q.codeChecks && q.codeChecks.length >= 2, '应携带多个评分点供前端逐点判分');
   assert.equal(built.objective[q.id].mode, 'ratio');
   assert.equal(built.objective[q.id].answer[0], String(q.codeChecks!.length));
+});
+
+// ── 各题型题库可用量统计 ──
+test('countQuestionsByType:全部范围统计各题型,合计等于题库总量', () => {
+  const all = countQuestionsByType('');
+  const sum = Object.values(all).reduce((a, b) => a + b, 0);
+  assert.equal(sum, 284, '题库合计应为 284 题');
+  assert.ok(all.code >= 40, '编程题应至少 40 道');
+  assert.ok(all.choice >= 60, '单选题应至少 60 道');
+});
+
+test('countQuestionsByType:单个单元只统计该单元题目', () => {
+  const all = countQuestionsByType('');
+  const one = countQuestionsByType('unit-1');
+  const oneSum = Object.values(one).reduce((a, b) => a + b, 0);
+  assert.ok(oneSum > 0 && oneSum < all.choice + all.code, '单单元题量应大于0且小于全库');
+  const none = countQuestionsByType('__not_exist__');
+  assert.deepEqual(none, { choice: 0, truefalse: 0, multi: 0, fill: 0, short: 0, code: 0 });
 });

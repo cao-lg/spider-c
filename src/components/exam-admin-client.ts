@@ -6,7 +6,7 @@
  */
 import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '../lib/cloud';
 import type { CloudSessionData } from '../lib/cloud';
-import { buildVariants, gradeQuestion, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
+import { buildVariants, gradeQuestion, countQuestionsByType, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
 import type { ExamQuestion } from '../lib/exam-data';
 
 interface ExamAdminRow {
@@ -91,8 +91,10 @@ function isWafBlocked(error: unknown): boolean {
   return /^\s*<!doctype\s+html/i.test(text) || /^\s*<html[\s>]/i.test(text);
 }
 
-/** 按题型实时汇总「题数 × 每题分值」,让教师一眼看到总分构成。 */
+/** 按题型实时汇总「题数 × 每题分值」,并展示各题型题库可用量,避免超配。 */
 function syncPlanSummary(): void {
+  const unitId = el<HTMLSelectElement>('exam-new-unit')?.value ?? '';
+  const available = countQuestionsByType(unitId);
   let totalCount = 0;
   let totalPoints = 0;
   for (const type of PLAN_TYPES) {
@@ -100,6 +102,11 @@ function syncPlanSummary(): void {
     const points = Math.max(0, Math.round(Number(el<HTMLInputElement>(`pts-${type}`).value) || 0));
     const sub = document.querySelector<HTMLElement>(`[data-plan-sub="${type}"]`);
     if (sub) sub.textContent = `${count * points} 分`;
+    const avail = document.querySelector<HTMLElement>(`[data-plan-avail="${type}"]`);
+    if (avail) {
+      avail.textContent = `题库 ${available[type]} 题`;
+      avail.dataset.over = count > available[type] ? '1' : '0';
+    }
     totalCount += count;
     totalPoints += count * points;
   }
@@ -287,13 +294,22 @@ async function createExam(): Promise<void> {
   }
   // 单卷时保持原有结构(paper/views 全部与旧版一致)
   const isMulti = built.variants.length > 1;
-  let primaryPaper = built.variants[0].paper;
-  let primaryTotal = built.total;
+  const primaryPaper = built.variants[0].paper;
+  const primaryTotal = built.total;
+
+  // 每套卷的判分规则:只取该套题号对应的规则,便于分批写入时请求体保持小体积。
+  const objectiveFor = (paper: { id: string }[]): Record<string, ObjectiveRule> => {
+    const out: Record<string, ObjectiveRule> = {};
+    for (const q of paper) if (built.objective[q.id]) out[q.id] = built.objective[q.id];
+    return out;
+  };
 
   const button = el<HTMLButtonElement>('exam-create');
   button.disabled = true;
   msg('exam-create-msg', isMulti ? `正在生成 ${built.variants.length} 套平行卷并创建草稿…` : '正在创建草稿…');
 
+  // 分批写入:主卷单独 insert(约16KB),平行卷逐套通过服务端 RPC 追加,
+  // 避免一次性提交 3 份完整试卷(60KB+)触发云端 WAF 请求体大小阈值。
   const examPayload = () => ({
     code,
     title,
@@ -307,17 +323,14 @@ async function createExam(): Promise<void> {
     closes_at: closes,
     max_attempts: 1,
     max_focus_loss: maxFocusLoss,
-    variants: isMulti ? built.variants : null,
+    variants: null,
     published: false,
   });
 
   let created = await cloud.database.from('exams').insert(examPayload()).select('id');
   if (created.error && isWafBlocked(created.error)) {
-    // 个别题目文本可能触发云端 WAF 规则:换一组题自动重试一次,避免整场组卷失败。
     msg('exam-create-msg', '安全网关拦截了题目内容,正在换一组题目自动重试…');
     built = buildVariants(unitId, count, 1, plan, variantCount, pointsByType);
-    primaryPaper = built.variants[0].paper;
-    primaryTotal = built.total;
     created = await cloud.database.from('exams').insert(examPayload()).select('id');
   }
 
@@ -329,9 +342,10 @@ async function createExam(): Promise<void> {
   }
 
   const examId = (created.data[0] as { id: number }).id;
+  // 答案表先只放主卷规则;后续每追加一套卷,服务端会把该套规则合并进来。
   const key = await cloud.database.from('exam_keys').insert({
     exam_id: examId,
-    objective: built.objective,
+    objective: objectiveFor(primaryPaper),
     code_tests: [],
     total_score: primaryTotal,
   });
@@ -341,6 +355,25 @@ async function createExam(): Promise<void> {
     msg('exam-create-msg', `答案写入失败,试卷保持草稿:${errorMessage(key.error)}`, 'error');
     await loadExams();
     return;
+  }
+
+  // 逐套追加平行卷(B/C/...):每次只提交一套卷,请求体约 18KB,远低于网关阈值。
+  if (isMulti) {
+    for (let i = 1; i < built.variants.length; i += 1) {
+      const variant = built.variants[i];
+      msg('exam-create-msg', `正在追加第 ${i + 1}/${built.variants.length} 套卷…`);
+      const { error } = await cloud.database.rpc('exam_append_variant', {
+        p_exam_id: examId,
+        p_variant: variant,
+        p_objective: objectiveFor(variant.paper),
+      });
+      if (error) {
+        button.disabled = false;
+        msg('exam-create-msg', `第 ${i + 1} 套卷追加失败:${errorMessage(error)}(试卷保持草稿,可删除后重试)`, 'error');
+        await loadExams();
+        return;
+      }
+    }
   }
 
   const published = await cloud.database.from('exams').update({ published: true }).eq('id', examId).select('id');
@@ -645,6 +678,8 @@ for (const type of PLAN_TYPES) {
   el<HTMLInputElement>(`plan-${type}`).addEventListener('input', syncPlanSummary);
   el<HTMLInputElement>(`pts-${type}`).addEventListener('input', syncPlanSummary);
 }
+// 抽题范围变化会改变各题型可用题数,重新汇总提示。
+el<HTMLSelectElement>('exam-new-unit').addEventListener('change', syncPlanSummary);
 syncPlanSummary();
 
 el<HTMLButtonElement>('exam-create').addEventListener('click', () => void createExam());

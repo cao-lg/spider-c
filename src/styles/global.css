@@ -3525,6 +3525,22 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+/* 题型标签下的题库可用题数(浅色小字),随抽题范围联动 */
+.exam-plan-row > span:first-child small.plan-avail {
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 题数超过该题库可用量时用警示色提示(超出部分会被其他题型补齐) */
+.exam-plan-row > span:first-child small.plan-avail[data-over="1"] {
+  color: var(--danger, #d4380d);
+  font-weight: 600;
+}
+
 .exam-type-plan-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

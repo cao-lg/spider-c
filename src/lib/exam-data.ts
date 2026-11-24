@@ -87,6 +87,16 @@ export const DEFAULT_POINTS_BY_TYPE: Required<ExamPointsPlan> = {
   code: 25,
 };
 
+/** 各题型题库可用题数(按抽题范围过滤),供教师端表单显示上限。 */
+export function countQuestionsByType(unitId: string): Record<ExamQuestionType, number> {
+  const out: Record<ExamQuestionType, number> = { choice: 0, truefalse: 0, multi: 0, fill: 0, short: 0, code: 0 };
+  for (const q of ALL_QUESTIONS) {
+    if (unitId && q.unitId !== unitId) continue;
+    out[q.type as ExamQuestionType] += 1;
+  }
+  return out;
+}
+
 /** 取某题型的单题分值:优先题型专属分值,否则用全局统一分值。 */
 function resolvePoints(type: ExamQuestionType, fallback: number, byType?: ExamPointsPlan): number {
   const value = byType?.[type];
