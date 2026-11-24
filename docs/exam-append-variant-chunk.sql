@@ -1,17 +1,18 @@
 /*
- * 分块追加平行卷 —— 根治云端 WAF 请求体体积阈值。
+ * 分块追加平行卷 —— 根治云端 WAF 请求体阈值 + 修复 v_e 歧义 + 同步 A 卷主卷。
  *
- * 背景:云端安全网关对请求体有约 16KB 阈值。
- *   - 主卷 insert(单套 44 题,转义后约 15.7KB)成功
- *   - 一次性追加整卷(约 19KB)被拦,即使上一轮已按"整套"分批仍失败
- *   - 单套卷单独也在 16.5KB,仍超线
- * 因此必须把每套卷再切成小块(约 16 题 / 7.7KB)逐块追加。
- *
- * 另一个修复:exam_start 按 variants 数组"下标"取卷(v_variants -> v_idx)。
- * 上一轮只把 B/C 写进 variants,导致学生只能拿到 2 套卷。本函数改为
- * 把 A/B/C 全部按 label 顺序写进 variants,保证 [A,B,C] 三套都能分配到。
+ * 背景:
+ *   1) 云端安全网关对请求体有约 16KB 阈值。整卷/整套写 exams 会被拦;
+ *      现在 insert exams 只写元数据(paper=[]),所有题目按 8 题/块经本 RPC 写入。
+ *   2) 旧版函数同时声明了 plpgsql 变量 v_e,又在 SQL 里把 jsonb_array_elements
+ *      的别名写成 v_e,PostgreSQL 报 `column reference "v_e" is ambiguous`,
+ *      导致 A 卷第一块就失败。本版删除该变量,改用不会冲突的别名。
+ *   3) exam_start 按 variants 数组"下标"取卷;必须把 A/B/C 全部按 label 顺序写入,
+ *      否则学生只能拿到部分卷别。
  *
  * 幂等:同一 label 重复追加、同一题号重复出现都按 id 去重,不会叠加。
+ * 当 p_label='A' 时,把当前 A 卷 paper 同步回 exams.paper,供试卷列表/成绩导出使用
+ * (每次请求体只有几 KB,不涉及大体积写入)。
  * 教师白名单鉴权;已发布的考试拒绝改卷。
  *
  * 单独执行,mode=migrate。应用 wbapp_pIWtA1s824YYLh2DRPG7Ck。
@@ -33,7 +34,6 @@ DECLARE
   v_ids jsonb;
   v_merged jsonb;
   v_q jsonb;
-  v_e jsonb;
   v_idx int;
   i int;
   v_k text;
@@ -75,19 +75,19 @@ BEGIN
     IF jsonb_typeof(v_paper) <> 'array' THEN v_paper := '[]'::jsonb; END IF;
   END IF;
 
-  FOR v_q IN SELECT value FROM jsonb_array_elements(p_paper) LOOP
+  FOR v_q IN SELECT value FROM jsonb_array_elements(p_paper) AS je_source LOOP
     IF v_q -> 'id' IS NOT NULL THEN
       IF NOT EXISTS (
-        SELECT 1 FROM jsonb_array_elements(v_paper) v_e
-        WHERE v_e ->> 'id' = v_q ->> 'id'
+        SELECT 1 FROM jsonb_array_elements(v_paper) AS je_existing
+        WHERE je_existing ->> 'id' = v_q ->> 'id'
       ) THEN
         v_paper := v_paper || jsonb_build_array(v_q);
       END IF;
     END IF;
   END LOOP;
 
-  SELECT COALESCE(jsonb_agg(v_e ->> 'id'), '[]'::jsonb)
-    INTO v_ids FROM jsonb_array_elements(v_paper) v_e;
+  SELECT COALESCE(jsonb_agg(je_ids ->> 'id'), '[]'::jsonb)
+    INTO v_ids FROM jsonb_array_elements(v_paper) AS je_ids;
 
   IF v_idx IS NULL THEN
     v_variants := v_variants || jsonb_build_object(
@@ -101,6 +101,12 @@ BEGIN
   END IF;
 
   UPDATE exams SET variants = v_variants WHERE id = p_exam_id;
+
+  -- A 卷同步回主卷字段:列表题数、成绩导出、单卷预览都读 exams.paper。
+  -- 服务端直接赋值,请求体仍然只有几 KB。
+  IF p_label = 'A' THEN
+    UPDATE exams SET paper = v_paper WHERE id = p_exam_id;
+  END IF;
 
   -- 合并判分规则(按题号 key,同题号以新值覆盖,保证幂等)
   IF p_objective IS NOT NULL AND jsonb_typeof(p_objective) = 'object' THEN

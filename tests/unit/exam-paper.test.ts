@@ -295,6 +295,28 @@ test('每套卷分块后每块体积都低于网关阈值(按用户44题配置�
   assert.deepEqual(built.variants.map((v) => v.label), ['A', 'B', 'C']);
 });
 
+test('默认49题/100分配置:主卷 insert 为空,每块8题均远低于网关阈值', () => {
+  const plan = { choice: 20, truefalse: 10, multi: 10, fill: 5, short: 0, code: 4 };
+  const pts = { choice: 1, truefalse: 1, multi: 2, fill: 2, short: 10, code: 10 };
+  const built = buildVariants('', 49, 1, plan, 3, pts);
+  assert.equal(built.variants.length, 3);
+  assert.equal(built.variants[0].paper.length, 49);
+  assert.equal(built.total, 100);
+  const bytes = (o: unknown) => Buffer.byteLength(escapeJsonForWafForTest(JSON.stringify(o)));
+  // 主卷 insert 只带元数据 + 空 paper,彻底避开体积阈值
+  assert.ok(bytes({ code: 'unit1-quiz-01', paper: [], variants: null, published: false }) < 1024);
+  for (const v of built.variants) {
+    const parts = chunkArray(v.paper, 8);
+    assert.equal(parts.length, 7);
+    for (const part of parts) {
+      const o: Record<string, unknown> = {};
+      for (const q of part) if (built.objective[q.id]) o[q.id] = built.objective[q.id];
+      const body = { p_exam_id: 999, p_label: v.label, p_paper: part, p_objective: o };
+      assert.ok(bytes(body) < 8 * 1024, `${v.label} 卷一块 ${(bytes(body)/1024).toFixed(1)}KB 应低于 8KB`);
+    }
+  }
+});
+
 // 与生产一致的转义估算(内联,避免测试依赖 fetch 环境)
 function escapeJsonForWafForTest(json: string): string {
   const bad = new Set(['<', '>', '{', '}', '|', '&', '`', '$', '(', ')', ';', '=', "'", '"']);

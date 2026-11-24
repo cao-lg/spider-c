@@ -292,7 +292,6 @@ async function createExam(): Promise<void> {
     msg('exam-create-msg', '该范围没有可用题目,请换一个抽题范围。', 'error');
     return;
   }
-  // 单卷时保持原有结构(paper/views 全部与旧版一致)
   const isMulti = built.variants.length > 1;
   const primaryPaper = built.variants[0].paper;
   const primaryTotal = built.total;
@@ -308,14 +307,45 @@ async function createExam(): Promise<void> {
   button.disabled = true;
   msg('exam-create-msg', isMulti ? `正在生成 ${built.variants.length} 套平行卷并创建草稿…` : '正在创建草稿…');
 
-  // 分批写入:主卷单独 insert(约16KB),平行卷逐套通过服务端 RPC 追加,
-  // 避免一次性提交 3 份完整试卷(60KB+)触发云端 WAF 请求体大小阈值。
+  // 网关对请求体体积和内容都有限制。最稳妥的做法是:insert 只写元数据(空 paper),
+  // 所有题目与判分规则都通过分块 RPC 写入;服务端再把 A 卷同步回 exams.paper 供列表/导出使用。
+  const CHUNK = 8;
+  const duplicateCodeError = (text: string): boolean => /23505|duplicate key value/i.test(text);
+  const usedCodes = new Set<string>();
+  const codeRows = await cloud.database.from('exams').select('code');
+  if (!codeRows.error && Array.isArray(codeRows.data)) {
+    for (const row of codeRows.data as { code?: string }[]) {
+      if (row.code) usedCodes.add(row.code.toLowerCase());
+    }
+  }
+  const makeUniqueCode = (base: string): string => {
+    for (let i = 2; i < 1000; i += 1) {
+      const suffix = `-${i}`;
+      const candidate = `${base.slice(0, 24 - suffix.length)}${suffix}`;
+      if (!usedCodes.has(candidate.toLowerCase())) {
+        usedCodes.add(candidate.toLowerCase());
+        return candidate;
+      }
+    }
+    const suffix = `-${Date.now().toString(36).slice(-5)}`;
+    const candidate = `${base.slice(0, 24 - suffix.length)}${suffix}`;
+    usedCodes.add(candidate.toLowerCase());
+    return candidate;
+  };
+  let examCode = code;
+  if (usedCodes.has(examCode.toLowerCase())) {
+    examCode = makeUniqueCode(code);
+    msg('exam-create-msg', `考试代号 ${code} 已存在,已自动改用 ${examCode}。`);
+  } else {
+    usedCodes.add(examCode.toLowerCase());
+  }
+
   const examPayload = () => ({
-    code,
+    code: examCode,
     title,
     kind: 'exam',
     class_id: classId || null,
-    paper: primaryPaper,
+    paper: [] as ExamQuestion[],
     duration_min: duration,
     shuffle_questions: shuffleQ,
     shuffle_options: shuffleO,
@@ -328,24 +358,27 @@ async function createExam(): Promise<void> {
   });
 
   let created = await cloud.database.from('exams').insert(examPayload()).select('id');
+  // 并发/旧代号冲突:不把数据库原始错误抛给老师,自动换新代号重试。
+  if (created.error && duplicateCodeError(errorMessage(created.error))) {
+    examCode = makeUniqueCode(code);
+    msg('exam-create-msg', `考试代号已被占用,已自动改用 ${examCode} 重试…`);
+    created = await cloud.database.from('exams').insert(examPayload()).select('id');
+  }
   if (created.error && isWafBlocked(created.error)) {
-    msg('exam-create-msg', '安全网关拦截了题目内容,正在换一组题目自动重试…');
-    built = buildVariants(unitId, count, 1, plan, variantCount, pointsByType);
     created = await cloud.database.from('exams').insert(examPayload()).select('id');
   }
 
   if (created.error || !Array.isArray(created.data) || created.data.length === 0) {
     button.disabled = false;
-    const text = errorMessage(created.error, '可能被权限策略拒绝');
-    msg('exam-create-msg', `创建失败:${text.includes('23505') ? '考试代号已存在' : text}`, 'error');
+    msg('exam-create-msg', `创建失败:${errorMessage(created.error, '可能被权限策略拒绝')}`, 'error');
     return;
   }
 
   const examId = (created.data[0] as { id: number }).id;
-  // 答案表先只放主卷规则;后续每写入一块题目,服务端会把该块规则合并进来。
+  // 答案表也先建空壳;每写入一块题目,服务端会把该块判分规则合并进来。
   const key = await cloud.database.from('exam_keys').insert({
     exam_id: examId,
-    objective: objectiveFor(primaryPaper),
+    objective: {},
     code_tests: [],
     total_score: primaryTotal,
   });
@@ -357,30 +390,46 @@ async function createExam(): Promise<void> {
     return;
   }
 
-  // 分块写入平行卷(A/B/C 全部):每块约 16 题 / 7.7KB,远低于网关约 16KB 的体积阈值。
-  // 关键:服务端 exam_start 按 variants 数组"下标"分配卷,必须把 A 卷也写进去,
-  // 否则学生只能拿到 B/C 两套。按 A→B→C 顺序追加,保证数组下标与卷别一致。
-  if (isMulti) {
-    const CHUNK = 16;
-    for (const variant of built.variants) {
-      const parts = chunkArray(variant.paper, CHUNK);
-      for (let c = 0; c < parts.length; c += 1) {
-        const part = parts[c];
-        msg('exam-create-msg', `正在写入 ${variant.label} 卷 第 ${c + 1}/${parts.length} 块…`);
-        const { error } = await cloud.database.rpc('exam_append_variant_chunk', {
-          p_exam_id: examId,
-          p_label: variant.label,
-          p_paper: part,
-          p_objective: objectiveFor(part),
-        });
-        if (error) {
-          button.disabled = false;
-          msg('exam-create-msg', `${variant.label} 卷写入失败:${errorMessage(error)}(试卷保持草稿,可删除后重试)`, 'error');
-          await loadExams();
-          return;
-        }
+  /**
+   * 写入一块题目。若仍被 WAF 拦截,自动对半拆分重试(最多 3 层),
+   * 避免单条题目内容触发规则时整场组卷失败。
+   */
+  const writePart = async (label: string, part: ExamQuestion[], depth = 0): Promise<string | null> => {
+    const { error } = await cloud.database.rpc('exam_append_variant_chunk', {
+      p_exam_id: examId,
+      p_label: label,
+      p_paper: part,
+      p_objective: objectiveFor(part),
+    });
+    if (!error) return null;
+    if (isWafBlocked(error) && part.length > 1 && depth < 3) {
+      const mid = Math.ceil(part.length / 2);
+      const firstError = await writePart(label, part.slice(0, mid), depth + 1);
+      if (firstError) return firstError;
+      return writePart(label, part.slice(mid), depth + 1);
+    }
+    return errorMessage(error, '写入失败');
+  };
+
+  // A/B/C 全部按块写入,按 label 顺序追加保证 exam_start 的数组下标与卷别一致。
+  let writeError = '';
+  for (const variant of built.variants) {
+    const parts = chunkArray(variant.paper, CHUNK);
+    for (let c = 0; c < parts.length; c += 1) {
+      msg('exam-create-msg', `正在写入 ${variant.label} 卷 第 ${c + 1}/${parts.length} 块…`);
+      const partError = await writePart(variant.label, parts[c]);
+      if (partError) {
+        writeError = `${variant.label} 卷写入失败:${partError}`;
+        break;
       }
     }
+    if (writeError) break;
+  }
+  if (writeError) {
+    button.disabled = false;
+    msg('exam-create-msg', `${writeError}(试卷保持草稿,可删除后重试)`, 'error');
+    await loadExams();
+    return;
   }
 
   const published = await cloud.database.from('exams').update({ published: true }).eq('id', examId).select('id');
