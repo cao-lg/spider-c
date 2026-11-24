@@ -226,8 +226,10 @@ def main():
         except Exception:
             page.locator('#exam-new-class').select_option(index=1)
         page.locator('#exam-new-unit').select_option(value=next(u for u in units if u))
-        page.locator('#exam-new-count').fill('3')
-        page.locator('#exam-new-points').fill('10')
+        for t in ['truefalse', 'multi', 'fill', 'short', 'code']:
+            page.locator(f'#plan-{t}').fill('0')
+        page.locator('#plan-choice').fill('3')
+        page.locator('#pts-choice').fill('10')
         page.locator('#exam-new-duration').fill('30')
         page.locator('#exam-create').click()
         page.wait_for_timeout(1100)

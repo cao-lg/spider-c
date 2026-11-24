@@ -10,7 +10,7 @@ import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '..
 import type { CloudSessionData } from '../lib/cloud';
 import { onProfileChange } from '../lib/profile';
 import type { ExamQuestion } from '../lib/exam-data';
-import { answerValuesFor, CODE_PASS, CODE_FAIL, hashSeed, seededShuffle } from '../lib/exam-data';
+import { answerValuesFor, codeRatioValue, CODE_PASS, CODE_FAIL, hashSeed, seededShuffle } from '../lib/exam-data';
 import { runPython } from './runner-runtime';
 
 interface ExamRow {
@@ -193,7 +193,9 @@ function answerText(q: ExamQuestion, given: string[] | undefined): string {
       .join('、');
   }
   if (q.type === 'code') {
-    // answers 形如 ['PASS'|'', 'code:源码'],这里只显示判分状态,不回显整段代码
+    // answers 形如 ['PASS:k/n'|'PASS'|'', 'code:源码'],只显示评分点通过数,不回显整段代码
+    const m = String(given[0] ?? '').match(/^(?:PASS:)?(\d+)\/(\d+)$/i);
+    if (m) return `通过 ${m[1]}/${m[2]} 个评分点`;
     return given[0] ? '判分通过' : '未通过判分';
   }
   // fill / short:显示学生自己填写的内容
@@ -229,24 +231,25 @@ async function showFeedback(exam: ExamRow, answersOverride?: Record<string, stri
     short: '简答',
     code: '编程',
   };
-  const rows = (exam.paper ?? []).map((q, i) => {
+  const rows = displayPaper.map((q, i) => {
     const it = byId.get(q.id);
     const correct = it?.correct === true;
     const earned = it?.earned ?? 0;
-    return `<li class="exam-fb-item" data-correct="${correct}">
+    const partial = earned > 0 && !correct;
+    return `<li class="exam-fb-item" data-correct="${correct}" data-partial="${partial}">
       <div class="exam-fb-head">
         <span class="exam-fb-no">第 ${i + 1} 题</span>
         <span class="exam-fb-type">${typeLabel[q.type] ?? '题目'}</span>
-        <span class="exam-fb-mark">${correct ? '✓ 正确' : '✗ 错误'}</span>
+        <span class="exam-fb-mark">${correct ? '✓ 正确' : partial ? '◐ 部分得分' : '✗ 错误'}</span>
         <span class="exam-fb-score">${earned} / ${q.points} 分</span>
       </div>
       <div class="exam-fb-prompt">${q.prompt}</div>
       <div class="exam-fb-given">你的作答:${escape(answerText(q, lastAnswers[q.id]))}</div>
     </li>`;
   });
-  const right = items.filter((it) => it.correct).length;
+  const right = displayPaper.filter((q) => byId.get(q.id)?.correct).length;
   resultBox.innerHTML = `<h2>逐题回看</h2>
-    <p>本场得分 <strong>${fb?.score ?? '-'}</strong> / ${fb?.totalScore ?? '-'} · 答对 ${right} / ${items.length} 题</p>
+    <p>本场得分 <strong>${fb?.score ?? '-'}</strong> / ${fb?.totalScore ?? '-'} · 答对 ${right} / ${displayPaper.length} 题</p>
     <p class="report-hint">仅显示你的作答与对错,正确答案不公开,如需讲评请联系教师。</p>
     <ol class="exam-fb-list">${rows.join('')}</ol>
     <div class="btn-row"><button id="exam-result-back" class="btn sm" type="button">返回列表</button></div>`;
@@ -256,8 +259,8 @@ async function showFeedback(exam: ExamRow, answersOverride?: Record<string, stri
   });
 }
 
-/** 编程题判分状态: code -> 学生代码, pass -> 是否判分通过 */
-const codeState = new Map<string, { code: string; pass: boolean; grading: boolean }>();
+/** 编程题判分状态: pass/total 为该生通过的评分点数,老卷 total=1 */
+const codeState = new Map<string, { code: string; pass: number; total: number; grading: boolean }>();
 
 /** 转义 HTML,保证题目/选项里的 <code> 等原样渲染 */
 function escapeForPrompt(value: string): string {
@@ -316,10 +319,11 @@ function renderOptions(q: ExamQuestion, index: number): string {
     // 隐藏域承载判分结果;textarea 为学生编辑区
     return `<div class="exam-code">
       <input type="hidden" name="${escape(q.id)}" data-code-pass value="" />
-      <textarea class="exam-code-editor" spellcheck="false" rows="6">${escape(q.starter ?? '')}</textarea>
+      <textarea class="exam-code-editor" name="${escape(q.id)}" spellcheck="false" rows="6">${escape(q.starter ?? '')}</textarea>
       <div class="btn-row">
         <button type="button" class="btn sm" data-code-run="${escape(q.id)}">运行并判分</button>
         <span class="exam-code-status" data-code-status="${escape(q.id)}">未判分</span>
+        <span class="report-hint">共 ${q.codeChecks?.length ?? 1} 个评分点</span>
       </div>
     </div>`;
   }
@@ -367,7 +371,10 @@ function renderQuestions(exam: ExamRow, paperOverride?: ExamQuestion[]): void {
   });
 }
 
-/** 运行某道编程题:拼接学生代码 + 隐藏 check,跑 Pyodide,把结果写入隐藏 input */
+/**
+ * 运行某道编程题:逐个评分点独立运行学生代码 + 该点断言,统计通过数。
+ * 新卷(codeChecks>1)提交 PASS:k/n 由服务端按比例给分;老卷仍是 PASS/空。
+ */
 async function runCodeQuestion(qid: string): Promise<void> {
   const form = el<HTMLFormElement>('exam-form');
   const editor = form.querySelector<HTMLTextAreaElement>(`textarea[name="${escape(qid)}"]`);
@@ -375,39 +382,49 @@ async function runCodeQuestion(qid: string): Promise<void> {
   const status = form.querySelector<HTMLElement>(`[data-code-status="${escape(qid)}"]`);
   const btn = form.querySelector<HTMLButtonElement>(`[data-code-run="${escape(qid)}"]`);
   const hidden = form.querySelector<HTMLInputElement>(`input[name="${escape(qid)}"][data-code-pass]`);
-  const question = active?.paper?.find((q) => q.id === qid);
+  // ABC 卷:按考生实际拿到的那套卷取题,不能用主卷 exams.paper
+  const question = displayPaper.find((q) => q.id === qid);
 
   const code = editor.value;
-  codeState.set(qid, { code, pass: false, grading: true });
-  if (status) { status.textContent = '判分中…'; status.dataset.kind = 'info'; }
+  const ratioMode = Boolean(question?.codeChecks && question.codeChecks.length > 1);
+  const checks: string[] = ratioMode
+    ? question!.codeChecks!
+    : question?.check?.trim() ? [question.check] : [];
+  const total = checks.length || 1;
+  codeState.set(qid, { code, pass: 0, total, grading: true });
+  if (status) { status.textContent = checks.length > 1 ? `判分中… 0/${total}` : '判分中…'; status.dataset.kind = 'info'; }
   if (btn) btn.disabled = true;
 
-  const full = `${code}\n\n# ---- 判分器 ----\n${question?.check ?? ''}`;
-  let passed = false;
-  let message = '';
-  let out = '';
+  let passed = 0;
+  let lastError = '';
   try {
-    const result = await runPython(full, {
-      timeout: 45000,
-      onOutput: (c) => {
-        if (c.text) out += c.text;
-      },
-    });
-    // 判分器是隐藏 check:无异常、无断言失败即通过
-    if (result.ok) {
-      passed = true;
-      message = '已通过判分';
-    } else {
-      const trimmed = (out || result.error || '').trim();
-      message = trimmed ? trimmed.slice(-140) : '未通过,请检查代码';
+    for (let i = 0; i < checks.length; i += 1) {
+      const full = `${code}\n\n# ---- 评分点 ${i + 1}/${total} ----\n${checks[i]}`;
+      let out = '';
+      const result = await runPython(full, {
+        timeout: 20000,
+        onOutput: (c) => { if (c.text) out += c.text; },
+      });
+      if (result.ok) {
+        passed += 1;
+      } else if (!lastError) {
+        lastError = (out || result.error || '').trim().slice(-120);
+      }
+      if (status) status.textContent = `判分中… ${passed}/${total}`;
     }
   } catch (error) {
-    message = `判分异常:${error instanceof Error ? error.message : String(error)}`;
+    lastError = `判分异常:${error instanceof Error ? error.message : String(error)}`;
   }
 
-  codeState.set(qid, { code, pass: passed, grading: false });
-  if (hidden) hidden.value = passed ? CODE_PASS : '';
-  if (status) { status.textContent = message; status.dataset.kind = passed ? 'ok' : 'bad'; }
+  if (hidden) hidden.value = ratioMode
+    ? codeRatioValue(passed, total)
+    : (checks.length > 0 && passed === total ? CODE_PASS : '');
+  codeState.set(qid, { code, pass: passed, total, grading: false });
+  const allPass = checks.length > 0 && passed === total;
+  const message = ratioMode
+    ? `${passed}/${total} 个评分点通过${allPass ? ' · 全部通过' : lastError ? ` · ${lastError}` : ''}`
+    : allPass ? '已通过判分' : (lastError || '未通过,请检查代码');
+  if (status) { status.textContent = message; status.dataset.kind = allPass ? 'ok' : 'bad'; }
   if (btn) btn.disabled = false;
 }
 
@@ -512,11 +529,11 @@ async function beat(): Promise<void> {
   }
 }
 
-/** 收集当前答题框的答案(与提交同口径,但不包含判分动作) */
-function collectAnswers(exam: ExamRow): Record<string, string[]> {
+/** 收集当前答题框的答案(与提交同口径,但不包含判分动作)。按该生实际卷面题号收集。 */
+function collectAnswers(_exam: ExamRow): Record<string, string[]> {
   const form = el<HTMLFormElement>('exam-form');
   const out: Record<string, string[]> = {};
-  for (const q of exam.paper ?? []) {
+  for (const q of displayPaper) {
     if (q.type === 'code') {
       const hidden = form.querySelector<HTMLInputElement>(`input[name="${escape(q.id)}"][data-code-pass]`);
       const editor = form.querySelector<HTMLTextAreaElement>(`textarea[name="${escape(q.id)}"]`);

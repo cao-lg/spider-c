@@ -79,9 +79,14 @@ export async function isTeacher(session: CloudSessionData): Promise<boolean> {
 }
 
 export function errorMessage(error: unknown, fallback = '操作失败,请稍后重试'): string {
+  let message = fallback;
   if (error && typeof error === 'object' && 'message' in error) {
-    const message = (error as { message?: unknown }).message;
-    if (typeof message === 'string' && message.trim()) return message;
+    const raw = (error as { message?: unknown }).message;
+    if (typeof raw === 'string' && raw.trim()) message = raw;
   }
-  return fallback;
+  // 云端 WAF / 网关拦截时返回的是整页 HTML，直接展示既不可读也会误导为“业务失败”。
+  if (/^\s*<!doctype\s+html/i.test(message) || /^\s*<html[\s>]/i.test(message)) {
+    return '云端安全网关拦截了本次请求（题目内容可能触发防护规则）。请稍后重试；若反复出现，请调整抽题范围或联系管理员。';
+  }
+  return message;
 }

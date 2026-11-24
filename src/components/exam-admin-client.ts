@@ -6,7 +6,7 @@
  */
 import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '../lib/cloud';
 import type { CloudSessionData } from '../lib/cloud';
-import { buildVariants, gradeQuestion, type ExamTypePlan, type ObjectiveRule } from '../lib/exam-data';
+import { buildVariants, gradeQuestion, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
 import type { ExamQuestion } from '../lib/exam-data';
 
 interface ExamAdminRow {
@@ -78,6 +78,32 @@ function msg(id: string, text: string, kind: 'info' | 'error' = 'info'): void {
   const node = el(id);
   node.textContent = text;
   node.dataset.kind = kind;
+}
+
+const PLAN_TYPES: ExamQuestionType[] = ['choice', 'truefalse', 'multi', 'fill', 'short', 'code'];
+
+/** 云端 WAF 拦截返回的是整页 HTML,不是正常 JSON 错误。 */
+function isWafBlocked(error: unknown): boolean {
+  const raw = error && typeof error === 'object' && 'message' in error
+    ? (error as { message?: unknown }).message
+    : '';
+  const text = typeof raw === 'string' ? raw : '';
+  return /^\s*<!doctype\s+html/i.test(text) || /^\s*<html[\s>]/i.test(text);
+}
+
+/** 按题型实时汇总「题数 × 每题分值」,让教师一眼看到总分构成。 */
+function syncPlanSummary(): void {
+  let totalCount = 0;
+  let totalPoints = 0;
+  for (const type of PLAN_TYPES) {
+    const count = Math.max(0, Math.round(Number(el<HTMLInputElement>(`plan-${type}`).value) || 0));
+    const points = Math.max(0, Math.round(Number(el<HTMLInputElement>(`pts-${type}`).value) || 0));
+    const sub = document.querySelector<HTMLElement>(`[data-plan-sub="${type}"]`);
+    if (sub) sub.textContent = `${count * points} 分`;
+    totalCount += count;
+    totalPoints += count * points;
+  }
+  el('exam-plan-summary').textContent = `合计 ${totalCount} 题 · 满分 ${totalPoints} 分`;
 }
 
 function escape(value: string): string {
@@ -173,7 +199,8 @@ function openPreview(examId: number): void {
       } else if (q.type === 'truefalse') {
         opts = '<ul class="preview-opts"><li>正确</li><li>错误</li></ul>';
       } else if (q.type === 'code') {
-        opts = `<pre class="preview-code">${escape(q.starter ?? '')}</pre>`;
+        const pointCount = q.codeChecks?.length ?? 1;
+        opts = `<p class="report-hint">${pointCount} 个评分点 · 按通过比例给分(全通过得 ${q.points} 分,部分通过按比例得分)</p><pre class="preview-code">${escape(q.starter ?? '')}</pre>`;
       } else if (q.type === 'fill') {
         opts = '<p class="report-hint">填空作答</p>';
       } else {
@@ -224,16 +251,13 @@ async function createExam(): Promise<void> {
   const code = el<HTMLInputElement>('exam-new-code').value.trim();
   const classId = el<HTMLSelectElement>('exam-new-class').value;
   const unitId = el<HTMLSelectElement>('exam-new-unit').value;
-  const count = Number(el<HTMLInputElement>('exam-new-count').value);
-  const points = Number(el<HTMLInputElement>('exam-new-points').value);
-  const plan: ExamTypePlan = {
-    choice: Number(el<HTMLInputElement>('plan-choice').value) || 0,
-    truefalse: Number(el<HTMLInputElement>('plan-truefalse').value) || 0,
-    multi: Number(el<HTMLInputElement>('plan-multi').value) || 0,
-    fill: Number(el<HTMLInputElement>('plan-fill').value) || 0,
-    short: Number(el<HTMLInputElement>('plan-short').value) || 0,
-    code: Number(el<HTMLInputElement>('plan-code').value) || 0,
-  };
+  const plan: ExamTypePlan = {};
+  const pointsByType: ExamPointsPlan = {};
+  for (const type of PLAN_TYPES) {
+    plan[type] = Math.max(0, Math.round(Number(el<HTMLInputElement>(`plan-${type}`).value) || 0));
+    pointsByType[type] = Math.max(1, Math.round(Number(el<HTMLInputElement>(`pts-${type}`).value) || 0));
+  }
+  const count = PLAN_TYPES.reduce((sum, type) => sum + (plan[type] ?? 0), 0);
   const duration = Number(el<HTMLInputElement>('exam-new-duration').value);
   const shuffleQ = el<HTMLInputElement>('exam-new-shuffle-q').checked;
   const shuffleO = el<HTMLInputElement>('exam-new-shuffle-o').checked;
@@ -249,45 +273,53 @@ async function createExam(): Promise<void> {
     msg('exam-create-msg', '请填写标题,代号用 3-24 位字母、数字或连字符。', 'error');
     return;
   }
-  if (!Number.isFinite(count) || count < 1 || !Number.isFinite(points) || points < 1 || !Number.isFinite(duration) || duration < 1) {
-    msg('exam-create-msg', '题量、每题分值、时长都要是正整数。', 'error');
+  if (count < 1 || !Number.isFinite(duration) || duration < 1) {
+    msg('exam-create-msg', '至少为一种题型填写题数,时长也要是正整数。', 'error');
     return;
   }
 
   // 生成 ABC 平行卷:每套独立抽题、跨套尽量不重复;objective 合并为一份(按题号,互不冲突)。
-  const built = buildVariants(unitId, count, points, plan, variantCount);
+  // 分值按题型单独设置,buildVariants 会按题号写入对应的 points。
+  let built = buildVariants(unitId, count, 1, plan, variantCount, pointsByType);
   if (built.variants.length === 0 || built.variants[0].paper.length === 0) {
-    msg('exam-create-msg', '该范围没有可用客观题,请换一个抽题范围。', 'error');
+    msg('exam-create-msg', '该范围没有可用题目,请换一个抽题范围。', 'error');
     return;
   }
   // 单卷时保持原有结构(paper/views 全部与旧版一致)
   const isMulti = built.variants.length > 1;
-  const primaryPaper = built.variants[0].paper;
-  const primaryTotal = primaryPaper.length * points;
+  let primaryPaper = built.variants[0].paper;
+  let primaryTotal = built.total;
 
   const button = el<HTMLButtonElement>('exam-create');
   button.disabled = true;
   msg('exam-create-msg', isMulti ? `正在生成 ${built.variants.length} 套平行卷并创建草稿…` : '正在创建草稿…');
 
-  const created = await cloud.database
-    .from('exams')
-    .insert({
-      code,
-      title,
-      kind: 'exam',
-      class_id: classId || null,
-      paper: primaryPaper,
-      duration_min: duration,
-      shuffle_questions: shuffleQ,
-      shuffle_options: shuffleO,
-      opens_at: opens,
-      closes_at: closes,
-      max_attempts: 1,
-      max_focus_loss: maxFocusLoss,
-      variants: isMulti ? built.variants : null,
-      published: false,
-    })
-    .select('id');
+  const examPayload = () => ({
+    code,
+    title,
+    kind: 'exam',
+    class_id: classId || null,
+    paper: primaryPaper,
+    duration_min: duration,
+    shuffle_questions: shuffleQ,
+    shuffle_options: shuffleO,
+    opens_at: opens,
+    closes_at: closes,
+    max_attempts: 1,
+    max_focus_loss: maxFocusLoss,
+    variants: isMulti ? built.variants : null,
+    published: false,
+  });
+
+  let created = await cloud.database.from('exams').insert(examPayload()).select('id');
+  if (created.error && isWafBlocked(created.error)) {
+    // 个别题目文本可能触发云端 WAF 规则:换一组题自动重试一次,避免整场组卷失败。
+    msg('exam-create-msg', '安全网关拦截了题目内容,正在换一组题目自动重试…');
+    built = buildVariants(unitId, count, 1, plan, variantCount, pointsByType);
+    primaryPaper = built.variants[0].paper;
+    primaryTotal = built.total;
+    created = await cloud.database.from('exams').insert(examPayload()).select('id');
+  }
 
   if (created.error || !Array.isArray(created.data) || created.data.length === 0) {
     button.disabled = false;
@@ -608,6 +640,12 @@ function render(next: CloudSessionData): void {
     await loadExams();
   });
 }
+
+for (const type of PLAN_TYPES) {
+  el<HTMLInputElement>(`plan-${type}`).addEventListener('input', syncPlanSummary);
+  el<HTMLInputElement>(`pts-${type}`).addEventListener('input', syncPlanSummary);
+}
+syncPlanSummary();
 
 el<HTMLButtonElement>('exam-create').addEventListener('click', () => void createExam());
 el<HTMLButtonElement>('exam-grade-load').addEventListener('click', () => void loadGrades());

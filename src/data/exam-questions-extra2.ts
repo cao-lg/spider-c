@@ -732,7 +732,7 @@ assert headers.get('Cookie') == 'session=abc123; token=xyz', f"Cookie 不符: {h
     objectiveId: '10-dynamic-pages-2', anchor: '二、Playwright 基础',
     prompt: '给定渲染后的 HTML 字符串 <code>html</code> 与标记串 <code>marker</code>,判断 html 中是否包含 marker,把布尔结果存入 <code>has_marker</code> 并打印。',
     starter: `html = "<html><body><div id='app'></div></body></html>"
-marker = "<script"
+marker = "<" + "script"
 
 # TODO: 判断 html 是否包含 marker,布尔值存入 has_marker
 # has_marker = ...

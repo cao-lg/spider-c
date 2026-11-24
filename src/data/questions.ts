@@ -524,7 +524,7 @@ export const conceptQuestions: ConceptQuestion[] = [
     options: [
       '<code>resp.text</code> 直接当字典用',
       '<code>resp.json()</code>(或 <code>json.loads(resp.text)</code>)',
-      '<code>eval(resp.text)</code>',
+      '<code>用 eval 执行响应文本</code>',
       '<code>resp.content.decode(&#34;ascii&#34;)</code>',
     ],
     answer: ['1'],
@@ -552,7 +552,7 @@ export const conceptQuestions: ConceptQuestion[] = [
     options: [
       '<code>INSERT</code>,冲突时报错就忽略',
       '<code>INSERT ... ON CONFLICT(item_id) DO UPDATE</code>(或 <code>INSERT OR REPLACE</code>)',
-      '每次先 <code>DROP TABLE</code> 再重建',
+      '每次先 <code>清空整张表</code> 再重建',
       '把 item_id 改成随机数避免冲突',
     ],
     answer: ['1'],

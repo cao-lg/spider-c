@@ -344,7 +344,8 @@ assert 'Java,59' in result and 'Python,69' in result, f"CSV 内容不符: {resul
 # TODO: 生成页码列表 [1, 2, 3, 4, 5] 存入 pages
 # pages = ...
 print(pages)`,
-    check: `assert 'pages' in globals() and pages == [1, 2, 3, 4, 5], f"pages 应为 [1..5],实际 {pages}"`,
+    check: `assert 'pages' in globals() and isinstance(pages, list), "请把页码存入列表 pages"
+assert pages == [1, 2, 3, 4, 5], f"pages 应为 [1..5],实际 {pages}"`,
     explanation: '<code>list(range(1, total + 1))</code> 注意右端点是排他的,所以要 +1。',
     skills: [],
   },

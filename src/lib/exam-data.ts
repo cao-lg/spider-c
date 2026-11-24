@@ -37,12 +37,14 @@ export interface ExamQuestion {
   starter?: string;
   /** code 的隐藏判分代码(保存在 paper 快照中,随卷下发) */
   check?: string;
+  /** code 的多个评分点:每个元素是一段可独立运行的断言;旧卷无此字段时退回单个 check */
+  codeChecks?: string[];
   points: number;
 }
 
 /** 判分规则:mode 决定服务端如何比较学生答案与参考答案 */
 export interface ObjectiveRule {
-  mode: 'set' | 'any' | 'keyword';
+  mode: 'set' | 'any' | 'keyword' | 'ratio';
   answer: string[];
   /** 编程题前端判分通过后的提交值 */
   points: number;
@@ -72,6 +74,55 @@ export function unitOptions(): { id: string; label: string }[] {
 
 /** 题型配比:每个题型的抽题数量,0 表示该题型不抽。 */
 export type ExamTypePlan = Partial<Record<ExamQuestionType, number>>;
+
+/** 题型分值:每个题型单题分值;未提供时回退到统一分值。编程题默认高分。 */
+export type ExamPointsPlan = Partial<Record<ExamQuestionType, number>>;
+
+export const DEFAULT_POINTS_BY_TYPE: Required<ExamPointsPlan> = {
+  choice: 5,
+  truefalse: 5,
+  multi: 8,
+  fill: 8,
+  short: 10,
+  code: 25,
+};
+
+/** 取某题型的单题分值:优先题型专属分值,否则用全局统一分值。 */
+function resolvePoints(type: ExamQuestionType, fallback: number, byType?: ExamPointsPlan): number {
+  const value = byType?.[type];
+  if (Number.isFinite(value) && (value as number) > 0) return Math.round(value as number);
+  return Number.isFinite(fallback) && fallback > 0 ? Math.round(fallback) : 0;
+}
+
+/**
+ * 把编程题的隐藏 check 拆成独立评分点:每个顶层 assert 算一个采分点。
+ * 前置的非断言行(变量准备等)并入紧随其后的断言,保证每段都能独立运行。
+ */
+export function splitCheckPoints(check?: string): string[] {
+  if (!check?.trim()) return [];
+  const points: string[] = [];
+  let pending: string[] = [];
+  for (const line of check.split(/\r?\n/)) {
+    if (/^\s*assert\b/.test(line)) {
+      const prefix = pending.length ? `${pending.join('\n')}\n` : '';
+      points.push(`${prefix}${line}`);
+      pending = [];
+    } else if (line.trim()) {
+      // 暂存的变量准备/注释行归入紧随其后的断言
+      pending.push(line);
+    }
+  }
+  if (pending.length) {
+    if (points.length) points[points.length - 1] += `\n${pending.join('\n')}`;
+    else points.push(pending.join('\n'));
+  }
+  return points.length > 0 ? points : [check];
+}
+
+/** 编程题提交值:通过 k / 共 n 个评分点,服务端按比例给分。 */
+export function codeRatioValue(passed: number, total: number): string {
+  return `PASS:${Math.max(0, Math.round(passed))}/${Math.max(1, Math.round(total))}`;
+}
 
 /**
  * 按题型配比从题库分层抽题,保证编程题等指定题型一定入选。
@@ -105,7 +156,13 @@ function pickByPlan(pool: typeof ALL_QUESTIONS, count: number, plan: ExamTypePla
 }
 
 /** 从课程题库抽题,返回可直接写入 exams.paper / exam_keys.objective 的两份数据。 */
-export function buildPaper(unitId: string, count: number, pointsPerQuestion: number, plan?: ExamTypePlan): BuiltPaper {
+export function buildPaper(
+  unitId: string,
+  count: number,
+  pointsPerQuestion: number,
+  plan?: ExamTypePlan,
+  pointsByType?: ExamPointsPlan,
+): BuiltPaper {
   const pool = ALL_QUESTIONS.filter((q) => (!unitId || q.unitId === unitId));
   const hasPlan = plan && Object.values(plan).some((n) => (n ?? 0) > 0);
   const picked = hasPlan
@@ -117,19 +174,27 @@ export function buildPaper(unitId: string, count: number, pointsPerQuestion: num
       id: q.id,
       type: q.type as ExamQuestionType,
       prompt: q.prompt,
-      points: pointsPerQuestion,
+      points: resolvePoints(q.type as ExamQuestionType, pointsPerQuestion, pointsByType),
     };
     if (q.options) base.options = q.options;
     if (q.accept) base.accept = [...q.accept];
     if (q.keywords) base.keywords = [...q.keywords];
     if (q.starter) base.starter = q.starter;
-    if (q.check) base.check = q.check;
+    if (q.check) {
+      base.check = q.check;
+      const pts = q.type === 'code' ? splitCheckPoints(q.check) : [];
+      if (pts.length > 1) base.codeChecks = pts;
+    }
     return base;
   });
 
   const objective: Record<string, ObjectiveRule> = {};
   for (const q of picked) {
-    const rule: ObjectiveRule = { mode: 'set', answer: [...(q.answer ?? [])], points: pointsPerQuestion };
+    const rule: ObjectiveRule = {
+      mode: 'set',
+      answer: [...(q.answer ?? [])],
+      points: resolvePoints(q.type as ExamQuestionType, pointsPerQuestion, pointsByType),
+    };
     if (q.type === 'fill') {
       rule.mode = 'any';
       rule.answer = [...(q.accept ?? q.answer ?? [])];
@@ -137,13 +202,19 @@ export function buildPaper(unitId: string, count: number, pointsPerQuestion: num
       rule.mode = 'keyword';
       rule.answer = [...(q.keywords ?? q.answer ?? [])];
     } else if (q.type === 'code') {
-      rule.mode = 'set';
-      rule.answer = ['PASS'];
+      const pts = splitCheckPoints(q.check);
+      if (pts.length > 1) {
+        rule.mode = 'ratio';
+        rule.answer = [String(pts.length)];
+      } else {
+        rule.mode = 'set';
+        rule.answer = ['PASS'];
+      }
     }
     objective[q.id] = rule;
   }
 
-  return { paper, objective, total: paper.length * pointsPerQuestion };
+  return { paper, objective, total: paper.reduce((sum, q) => sum + q.points, 0) };
 }
 
 /** ─────────────────────────────────────────────────────────────
@@ -224,6 +295,7 @@ export function buildVariants(
   pointsPerQuestion: number,
   plan: ExamTypePlan | undefined,
   variantCount: number,
+  pointsByType?: ExamPointsPlan,
 ): { variants: PaperVariant[]; objective: Record<string, ObjectiveRule>; total: number } {
   const n = Math.max(1, Math.min(5, variantCount));
   const variants: PaperVariant[] = [];
@@ -232,7 +304,7 @@ export function buildVariants(
   let maxTotal = 0;
 
   for (let v = 0; v < n; v += 1) {
-    const built = buildPaperAvoiding(unitId, count, pointsPerQuestion, plan, globalUsed);
+    const built = buildPaperAvoiding(unitId, count, pointsPerQuestion, plan, globalUsed, pointsByType);
     variants.push({
       label: variantLabel(v),
       paper: built.paper,
@@ -255,6 +327,7 @@ function buildPaperAvoiding(
   pointsPerQuestion: number,
   plan: ExamTypePlan | undefined,
   globalUsed: Set<string>,
+  pointsByType?: ExamPointsPlan,
 ): BuiltPaper {
   const fullPool = ALL_QUESTIONS.filter((q) => (!unitId || q.unitId === unitId));
   const want = Math.max(1, Math.min(count, fullPool.length));
@@ -275,17 +348,30 @@ function buildPaperAvoiding(
   }
 
   const paper: ExamQuestion[] = picked.map((q) => {
-    const base: ExamQuestion = { id: q.id, type: q.type as ExamQuestionType, prompt: q.prompt, points: pointsPerQuestion };
+    const base: ExamQuestion = {
+      id: q.id,
+      type: q.type as ExamQuestionType,
+      prompt: q.prompt,
+      points: resolvePoints(q.type as ExamQuestionType, pointsPerQuestion, pointsByType),
+    };
     if (q.options) base.options = q.options;
     if (q.accept) base.accept = [...q.accept];
     if (q.keywords) base.keywords = [...q.keywords];
     if (q.starter) base.starter = q.starter;
-    if (q.check) base.check = q.check;
+    if (q.check) {
+      base.check = q.check;
+      const pts = q.type === 'code' ? splitCheckPoints(q.check) : [];
+      if (pts.length > 1) base.codeChecks = pts;
+    }
     return base;
   });
   const objective: Record<string, ObjectiveRule> = {};
   for (const q of picked) {
-    const rule: ObjectiveRule = { mode: 'set', answer: [...(q.answer ?? [])], points: pointsPerQuestion };
+    const rule: ObjectiveRule = {
+      mode: 'set',
+      answer: [...(q.answer ?? [])],
+      points: resolvePoints(q.type as ExamQuestionType, pointsPerQuestion, pointsByType),
+    };
     if (q.type === 'fill') {
       rule.mode = 'any';
       rule.answer = [...(q.accept ?? q.answer ?? [])];
@@ -293,12 +379,18 @@ function buildPaperAvoiding(
       rule.mode = 'keyword';
       rule.answer = [...(q.keywords ?? q.answer ?? [])];
     } else if (q.type === 'code') {
-      rule.mode = 'set';
-      rule.answer = ['PASS'];
+      const pts = splitCheckPoints(q.check);
+      if (pts.length > 1) {
+        rule.mode = 'ratio';
+        rule.answer = [String(pts.length)];
+      } else {
+        rule.mode = 'set';
+        rule.answer = ['PASS'];
+      }
     }
     objective[q.id] = rule;
   }
-  return { paper, objective, total: paper.length * pointsPerQuestion };
+  return { paper, objective, total: paper.reduce((sum, q) => sum + q.points, 0) };
 }
 
 /** 判断题选项 */
@@ -343,6 +435,20 @@ export function gradeQuestion(rule: ObjectiveRule, given: string[] | undefined):
   const points = Number.isFinite(rule.points) ? rule.points : 0;
   const correct = Array.isArray(rule.answer) ? rule.answer : [];
   if (!Array.isArray(given) || given.length === 0) return { correct: false, earned: 0 };
+
+  if (rule.mode === 'ratio') {
+    // 编程题:学生提交 ['PASS:k/n'],按通过的评分点比例给分(保留两位小数)。
+    const raw = String(given[0] ?? '').trim();
+    const m = raw.match(/^(?:PASS:)?(\d+)\s*\/\s*(\d+)$/i);
+    if (!m) return { correct: false, earned: 0 };
+    const passed = Number(m[1]);
+    const total = Number(m[2]);
+    const expected = Math.max(1, Number(correct[0]) || total);
+    if (!Number.isFinite(passed) || !Number.isFinite(total) || total <= 0) return { correct: false, earned: 0 };
+    const ratio = Math.min(1, Math.max(0, passed / Math.max(total, expected)));
+    const earned = Math.round(points * ratio * 100) / 100;
+    return { correct: ratio >= 1 && points > 0, earned };
+  }
 
   if (rule.mode === 'any') {
     const player = String(given[0] ?? '').trim().toLowerCase();

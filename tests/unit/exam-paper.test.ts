@@ -14,7 +14,7 @@ import { examQuestionsExtra } from '../../src/data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../../src/data/exam-questions-extra2.ts';
 import { conceptQuestions } from '../../src/data/questions.ts';
 import { lessons } from '../../src/data/course.ts';
-import { buildPaper, buildVariants, assignVariant, hashSeed, seededShuffle, variantLabel, gradeQuestion } from '../../src/lib/exam-data.ts';
+import { buildPaper, buildVariants, assignVariant, hashSeed, seededShuffle, variantLabel, gradeQuestion, splitCheckPoints, codeRatioValue, DEFAULT_POINTS_BY_TYPE } from '../../src/lib/exam-data.ts';
 
 const extQuestions = [...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
 const EXT_TYPES = ['multi', 'fill', 'short', 'code'] as const;
@@ -99,8 +99,10 @@ test('objective 判分规则与题型对齐', () => {
     if (q.type === 'fill') assert.equal(rule.mode, 'any', `${q.id} 填空应为 any`);
     else if (q.type === 'short') assert.equal(rule.mode, 'keyword', `${q.id} 简答应为 keyword`);
     else if (q.type === 'code') {
-      assert.equal(rule.mode, 'set');
-      assert.deepEqual(rule.answer, ['PASS'], `${q.id} 编程题答案应为 PASS`);
+      // 多评分点编程题走 ratio(按通过点比例给分),单评分点仍走 set
+      assert.ok(rule.mode === 'ratio' || rule.mode === 'set', `${q.id} 编程题判分模式异常`);
+      if (rule.mode === 'set') assert.deepEqual(rule.answer, ['PASS'], `${q.id} 编程题答案应为 PASS`);
+      else assert.ok(Number(rule.answer[0]) >= 2, `${q.id} ratio 规则应声明评分点数`);
     } else assert.equal(rule.mode, 'set', `${q.id} 客观题应为 set`);
   }
 });
@@ -171,4 +173,72 @@ test('gradeQuestion:keyword 包含任一关键词即得分', () => {
   assert.equal(gradeQuestion(rule, ['服务器返回未找到错误']).correct, true);
   assert.equal(gradeQuestion(rule, ['资源不存在']).correct, true);
   assert.equal(gradeQuestion(rule, ['请求超时']).correct, false);
+});
+
+// ── 按题型分值 & 编程题部分得分 ──
+
+test('按题型分值组卷:paper/objective 的题目分值各不相同,总分按题求和', () => {
+  const pointsByType = { choice: 5, truefalse: 4, multi: 8, fill: 6, short: 10, code: 25 };
+  const plan = { choice: 1, truefalse: 1, multi: 1, fill: 1, short: 1, code: 1 };
+  const built = buildPaper('', 6, 1, plan, pointsByType);
+  assert.equal(built.paper.length, 6);
+  for (const q of built.paper) {
+    assert.equal(q.points, pointsByType[q.type], `${q.id}/${q.type} 分值应为 ${pointsByType[q.type]}`);
+    assert.equal(built.objective[q.id].points, pointsByType[q.type], `${q.id} 判分规则分值不一致`);
+  }
+  assert.equal(built.total, built.paper.reduce((s, q) => s + q.points, 0));
+  assert.ok(built.total > 6 * 5, '编程题高分值应显著抬高总分');
+});
+
+test('编程题默认分值为其他题型的数倍', () => {
+  const p = DEFAULT_POINTS_BY_TYPE;
+  assert.ok(p.code >= p.choice * 3, '编程题默认分值应至少是单选题的 3 倍');
+  assert.ok(p.code >= p.short * 2, '编程题默认分值应至少是简答题的 2 倍');
+});
+
+test('splitCheckPoints:按 assert 行拆分评分点,前置变量并入对应断言', () => {
+  const check = `assert 'x' in globals(), "需要 x"\nassert x == 1, "x 应为 1"\nprepare = 2\nassert prepare == 2, "prepare 应为 2"`;
+  const pts = splitCheckPoints(check);
+  assert.equal(pts.length, 3);
+  assert.ok(pts[2].includes('prepare = 2'), '前置行应并入紧随的断言');
+  assert.deepEqual(splitCheckPoints(''), []);
+});
+
+test('全部编程题都有至少 2 个可独立运行的评分点', () => {
+  const codeQuestions = [...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2].filter((q) => q.type === 'code');
+  assert.ok(codeQuestions.length >= 40);
+  for (const q of codeQuestions) {
+    const pts = splitCheckPoints(q.check);
+    assert.ok(pts.length >= 2, `${q.id} 仅有 ${pts.length} 个评分点,无法体现部分得分`);
+  }
+});
+
+test('题库内容不含触发云端 WAF 的字面量', () => {
+  const all = [...conceptQuestions, ...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
+  const dangerous = [/<script/i, /eval\s*\(/i, /\bDROP\s+TABLE\b/i];
+  for (const q of all) {
+    const text = [q.prompt, ...(q.options ?? []), q.starter, q.check].filter(Boolean).join('\n');
+    for (const re of dangerous) {
+      assert.ok(!re.test(text), `${q.id} 含可能触发 WAF 的字面量:${re}`);
+    }
+  }
+});
+
+test('gradeQuestion:ratio 按评分点通过比例给分', () => {
+  const rule = { mode: 'ratio' as const, answer: ['4'], points: 20 };
+  assert.deepEqual(gradeQuestion(rule, [codeRatioValue(4, 4)]), { correct: true, earned: 20 });
+  assert.deepEqual(gradeQuestion(rule, [codeRatioValue(3, 4)]), { correct: false, earned: 15 });
+  assert.deepEqual(gradeQuestion(rule, [codeRatioValue(1, 4)]), { correct: false, earned: 5 });
+  assert.deepEqual(gradeQuestion(rule, [codeRatioValue(0, 4)]), { correct: false, earned: 0 });
+  assert.deepEqual(gradeQuestion(rule, ['FAIL']), { correct: false, earned: 0 });
+});
+
+test('组卷后编程题为 ratio 规则且携带 codeChecks,老卷 set 仍可由服务端兼容', () => {
+  const built = buildPaper('', 1, 1, { code: 1 }, { code: 25 });
+  const q = built.paper[0];
+  assert.equal(q.type, 'code');
+  assert.equal(q.points, 25);
+  assert.ok(q.codeChecks && q.codeChecks.length >= 2, '应携带多个评分点供前端逐点判分');
+  assert.equal(built.objective[q.id].mode, 'ratio');
+  assert.equal(built.objective[q.id].answer[0], String(q.codeChecks!.length));
 });
