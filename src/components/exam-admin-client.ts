@@ -6,7 +6,7 @@
  */
 import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '../lib/cloud';
 import type { CloudSessionData } from '../lib/cloud';
-import { buildVariants, gradeQuestion, countQuestionsByType, chunkArray, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
+import { gradeQuestion, countQuestionsByType, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
 import type { ExamQuestion } from '../lib/exam-data';
 
 interface ExamAdminRow {
@@ -285,31 +285,15 @@ async function createExam(): Promise<void> {
     return;
   }
 
-  // 生成 ABC 平行卷:每套独立抽题、跨套尽量不重复;objective 合并为一份(按题号,互不冲突)。
-  // 分值按题型单独设置,buildVariants 会按题号写入对应的 points。
-  let built = buildVariants(unitId, count, 1, plan, variantCount, pointsByType);
-  if (built.variants.length === 0 || built.variants[0].paper.length === 0) {
-    msg('exam-create-msg', '该范围没有可用题目,请换一个抽题范围。', 'error');
-    return;
-  }
-  const isMulti = built.variants.length > 1;
-  const primaryPaper = built.variants[0].paper;
-  const primaryTotal = built.total;
-
-  // 每套卷的判分规则:只取该套题号对应的规则,便于分批写入时请求体保持小体积。
-  const objectiveFor = (paper: { id: string }[]): Record<string, ObjectiveRule> => {
-    const out: Record<string, ObjectiveRule> = {};
-    for (const q of paper) if (built.objective[q.id]) out[q.id] = built.objective[q.id];
-    return out;
-  };
+  const isMulti = variantCount > 1;
+  const fullScore = PLAN_TYPES.reduce((sum, type) => sum + (plan[type] ?? 0) * (pointsByType[type] ?? 0), 0);
 
   const button = el<HTMLButtonElement>('exam-create');
   button.disabled = true;
-  msg('exam-create-msg', isMulti ? `正在生成 ${built.variants.length} 套平行卷并创建草稿…` : '正在创建草稿…');
+  msg('exam-create-msg', isMulti ? `正在创建 ${variantCount} 套平行卷草稿…` : '正在创建草稿…');
 
-  // 网关对请求体体积和内容都有限制。最稳妥的做法是:insert 只写元数据(空 paper),
-  // 所有题目与判分规则都通过分块 RPC 写入;服务端再把 A 卷同步回 exams.paper 供列表/导出使用。
-  const CHUNK = 8;
+  // 题库已入云端 exam_bank 表：浏览器只发题型配额与分值，组卷完全在数据库内完成。
+  // 请求体只有几百字节，题目正文不再经过 WAF，也不需要任何分块写入。
   const duplicateCodeError = (text: string): boolean => /23505|duplicate key value/i.test(text);
   const usedCodes = new Set<string>();
   const codeRows = await cloud.database.from('exams').select('code');
@@ -375,59 +359,18 @@ async function createExam(): Promise<void> {
   }
 
   const examId = (created.data[0] as { id: number }).id;
-  // 答案表也先建空壳;每写入一块题目,服务端会把该块判分规则合并进来。
-  const key = await cloud.database.from('exam_keys').insert({
-    exam_id: examId,
-    objective: {},
-    code_tests: [],
-    total_score: primaryTotal,
+  msg('exam-create-msg', '正在由数据库抽取题目并写入卷面…');
+  const build = await cloud.database.rpc('exam_build_variants', {
+    p_exam_id: examId,
+    p_unit_id: unitId,
+    p_plan: plan,
+    p_points: pointsByType,
+    p_variant_count: variantCount,
   });
 
-  if (key.error) {
+  if (build.error) {
     button.disabled = false;
-    msg('exam-create-msg', `答案写入失败,试卷保持草稿:${errorMessage(key.error)}`, 'error');
-    await loadExams();
-    return;
-  }
-
-  /**
-   * 写入一块题目。若仍被 WAF 拦截,自动对半拆分重试(最多 3 层),
-   * 避免单条题目内容触发规则时整场组卷失败。
-   */
-  const writePart = async (label: string, part: ExamQuestion[], depth = 0): Promise<string | null> => {
-    const { error } = await cloud.database.rpc('exam_append_variant_chunk', {
-      p_exam_id: examId,
-      p_label: label,
-      p_paper: part,
-      p_objective: objectiveFor(part),
-    });
-    if (!error) return null;
-    if (isWafBlocked(error) && part.length > 1 && depth < 3) {
-      const mid = Math.ceil(part.length / 2);
-      const firstError = await writePart(label, part.slice(0, mid), depth + 1);
-      if (firstError) return firstError;
-      return writePart(label, part.slice(mid), depth + 1);
-    }
-    return errorMessage(error, '写入失败');
-  };
-
-  // A/B/C 全部按块写入,按 label 顺序追加保证 exam_start 的数组下标与卷别一致。
-  let writeError = '';
-  for (const variant of built.variants) {
-    const parts = chunkArray(variant.paper, CHUNK);
-    for (let c = 0; c < parts.length; c += 1) {
-      msg('exam-create-msg', `正在写入 ${variant.label} 卷 第 ${c + 1}/${parts.length} 块…`);
-      const partError = await writePart(variant.label, parts[c]);
-      if (partError) {
-        writeError = `${variant.label} 卷写入失败:${partError}`;
-        break;
-      }
-    }
-    if (writeError) break;
-  }
-  if (writeError) {
-    button.disabled = false;
-    msg('exam-create-msg', `${writeError}(试卷保持草稿,可删除后重试)`, 'error');
+    msg('exam-create-msg', `组卷失败,试卷保持草稿:${errorMessage(build.error)}(可删除后重试)`, 'error');
     await loadExams();
     return;
   }
@@ -439,8 +382,8 @@ async function createExam(): Promise<void> {
     published.error
       ? `试卷已创建但发布失败:${errorMessage(published.error)}`
       : isMulti
-        ? `已发布:${built.variants.length} 套平行卷(考生按 uid 自动分配),每套 ${primaryPaper.length} 题,满分 ${primaryTotal} 分。`
-        : `已发布:${primaryPaper.length} 题,满分 ${primaryTotal} 分。`,
+        ? `已发布:${variantCount} 套平行卷(考生按 uid 自动分配),每套 ${count} 题,满分 ${fullScore} 分。`
+        : `已发布:${count} 题,满分 ${fullScore} 分。`,
     published.error ? 'error' : 'info',
   );
   await loadExams();

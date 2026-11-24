@@ -1,0 +1,436 @@
+[
+  {
+    "id": "q-06-3",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "truefalse",
+    "objective_id": "06-single-page-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-06-3",
+      "type": "truefalse",
+      "prompt": "用 <code>csv.writer</code> 写文件时,<code>open(path, \"w\", newline=\"\")</code> 中的 <code>newline=\"\"</code> 可避免 Windows 下出现空行。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-06-4",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "choice",
+    "objective_id": "06-single-page-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-06-4",
+      "type": "choice",
+      "prompt": "单页爬取要稳定提取图书条目,最关键的一步是?",
+      "options": [
+        "先把\"所有条目共有的父容器\"定位准,再在容器内逐条提取字段",
+        "直接用正则全文搜价格,数量对得上就行",
+        "把整页 HTML 存下来人工数",
+        "只要页面看起来整齐,随便选个标签即可"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-07-3",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-07-3",
+      "type": "choice",
+      "prompt": "第 1 页 URL 为 <code>/list?page=1</code>,第 2 页为 <code>/list?page=2</code>。最稳妥的翻页方式是?",
+      "options": [
+        "构造参数循环:<code>for p in range(1, n+1)</code>,并配合终止条件判断是否还有下一页",
+        "把 URL 里的 1 全部字符串替换成 2,再替换成 3",
+        "固定抓 100 页,不够就补",
+        "只抓第一页,因为规律已经看出来了"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-07-4",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "truefalse",
+    "objective_id": "07-pagination-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-07-4",
+      "type": "truefalse",
+      "prompt": "翻页抓取时加上 <code>time.sleep(1)</code> 主要目的是让服务器\"感觉\"这是正常用户在浏览,降低被限流或封禁的概率。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-08-3",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "truefalse",
+    "objective_id": "08-multi-level-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-08-3",
+      "type": "truefalse",
+      "prompt": "列表页里拿到的详情页链接常常是相对路径(如 <code>/book/123</code>),需要用 <code>urljoin(base_url, href)</code> 补全成绝对 URL 再请求。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-08-4",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "choice",
+    "objective_id": "08-multi-level-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-08-4",
+      "type": "choice",
+      "prompt": "多级抓取中某一条详情页请求失败,较合理的处理是?",
+      "options": [
+        "记录失败的 URL 与原因,跳过它继续抓其余条目,最后统一重试",
+        "立刻中止整个程序,前面抓的也丢弃",
+        "什么都不记录,假装成功",
+        "无限重试这一条,直到成功为止"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-09-4",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "truefalse",
+    "objective_id": "09-json-and-storage-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-09-4",
+      "type": "truefalse",
+      "prompt": "接口返回 <code>{\"data\": {\"list\": [{\"id\": 1}]}}</code>,要取第一条的 id,应写 <code>obj[\"data\"][\"list\"][0][\"id\"]</code>。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-09-5",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "truefalse",
+    "objective_id": "09-json-and-storage-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-09-5",
+      "type": "truefalse",
+      "prompt": "用 sqlite3 执行 <code>INSERT</code> 后,需要调用连接的 <code>commit()</code>,否则数据不会真正写入数据库文件。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-10-3",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-10-3",
+      "type": "truefalse",
+      "prompt": "对页面\"查看源代码\"搜不到目标数据,但在浏览器元素面板里能看到,这通常说明数据由 JavaScript 动态渲染,源码里只有占位结构。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-10-4",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-10-4",
+      "type": "choice",
+      "prompt": "用 Playwright 抓取\"打开页面几百毫秒后才由接口填入\"的列表,最稳的等待方式是?",
+      "options": [
+        "固定 <code>page.wait_for_timeout(3000)</code>,等 3 秒准没错",
+        "用 <code>page.wait_for_selector(\".item\")</code> 等目标元素真正出现,或 <code>wait_for_response</code> 等接口返回",
+        "打开页面后立刻 <code>page.content()</code>,越快越好",
+        "把超时时间调到最大,然后不管它"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-11-3",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-11-3",
+      "type": "truefalse",
+      "prompt": "只要把 User-Agent 改成浏览器的值,就一定能绕过网站的所有反爬检测。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-11-4",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-11-4",
+      "type": "choice",
+      "prompt": "批量抓取时收到 <code>429 Too Many Requests</code>,恰当的做法是?",
+      "options": [
+        "立刻换个 IP 继续高频请求,假装没事",
+        "降低请求频率,按响应里的 Retry-After 退避,必要时采用指数退避重试",
+        "把请求发得更快,抢在限流生效前抓完",
+        "忽略状态码,继续解析返回内容"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-12-3",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-12-3",
+      "type": "truefalse",
+      "prompt": "某站点 robots.txt 允许抓取 <code>/public/</code>,就可以据此断定这些页面上出现的用户手机号、身份证号也能随意收集和使用。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-12-4",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-12-4",
+      "type": "choice",
+      "prompt": "关于 robots.txt 的效力与范围,下面说法正确的是?",
+      "options": [
+        "它是有法律强制力的合同,违反即构成犯罪",
+        "它是站点对爬虫的路径声明,不同 User-agent 段可有不同的 Allow/Disallow 规则",
+        "只要写了 Disallow,任何情况下都绝对不能访问该路径",
+        "它会自动加密被禁止路径下的数据"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-13-3",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-13-3",
+      "type": "truefalse",
+      "prompt": "在正式项目里用 <code>print()</code> 输出进度够用了,没有必要引入 logging 模块。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-13-4",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "choice",
+    "objective_id": "13-final-project-2",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-13-4",
+      "type": "choice",
+      "prompt": "一个稳定的爬虫项目,合理的模块划分通常是?",
+      "options": [
+        "把所有逻辑塞进一个 main.py 的一个函数里,便于\"一眼看完\"",
+        "拆成请求/解析/存储/调度等模块,配置与代码分离,失败可重试可续跑",
+        "每个网页单独写一个脚本,互不相关",
+        "只写抓取,存储交给人工复制粘贴"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-03-6",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-03-6",
+      "type": "choice",
+      "prompt": "用 <code>r = requests.get(url)</code> 拿到响应后,想确认请求是否成功并查看响应体文本,应使用哪组属性?",
+      "options": [
+        "<code>r.status_code</code> 看状态码,<code>r.text</code> 看正文文本",
+        "<code>r.code</code> 与 <code>r.body</code>",
+        "<code>r.state</code> 与 <code>r.content_text</code>",
+        "直接 print(r) 就够了,没有这些属性"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-04-6",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-04-6",
+      "type": "truefalse",
+      "prompt": "在 HTML 树里,同一个 &lt;ul&gt; 下的多个 &lt;li&gt; 互为兄弟节点,而 &lt;li&gt; 是 &lt;ul&gt; 的子节点。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-06-5",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "choice",
+    "objective_id": "06-single-page-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-06-5",
+      "type": "choice",
+      "prompt": "页面显示\"共 24 条\",但程序只存下 21 条。最能帮助发现\"静默漏抓\"的做法是?",
+      "options": [
+        "把抓取结果与页面标示总数对比,并对条数不符发出告警",
+        "只要程序没报错就认为抓全了",
+        "把少的 3 条随便补几条数据凑数",
+        "把结果打印出来人工数一遍就完事"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-07-5",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "truefalse",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-07-5",
+      "type": "truefalse",
+      "prompt": "翻页抓取时对每页用 try/except 包裹并去重,可以保证某页请求失败时跳过它、继续抓其余页,不影响整体。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  }
+]

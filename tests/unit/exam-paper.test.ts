@@ -8,6 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { examQuestions } from '../../src/data/exam-questions.ts';
 import { examQuestionsExtra } from '../../src/data/exam-questions-extra.ts';
@@ -314,6 +315,25 @@ test('默认49题/100分配置:主卷 insert 为空,每块8题均远低于网关
       const body = { p_exam_id: 999, p_label: v.label, p_paper: part, p_objective: o };
       assert.ok(bytes(body) < 8 * 1024, `${v.label} 卷一块 ${(bytes(body)/1024).toFixed(1)}KB 应低于 8KB`);
     }
+  }
+});
+
+test('题库导出文件可供数据库组卷:题号唯一、快照不含答案、判分规则完整', () => {
+  const rows = JSON.parse(readFileSync(new URL('../../docs/question-bank.json', import.meta.url), 'utf8')) as Record<string, any>[];
+  assert.equal(rows.length, 284);
+  assert.equal(new Set(rows.map((r) => r.id)).size, 284);
+  const modes = new Set(['set', 'any', 'keyword', 'ratio']);
+  for (const row of rows) {
+    const paper = row.paper_base as Record<string, unknown>;
+    const objective = row.objective_base as Record<string, unknown>;
+    assert.equal(paper.id, row.id);
+    assert.equal(paper.type, row.type);
+    assert.ok(typeof paper.prompt === 'string' && paper.prompt.length > 0);
+    assert.ok(!('answer' in paper), `${row.id} 的卷面快照不能包含答案`);
+    assert.ok(!('explanation' in paper), `${row.id} 的卷面快照不能包含解析`);
+    assert.ok(modes.has(String(objective.mode)), `${row.id} 判分模式非法`);
+    assert.ok(Array.isArray(objective.answer), `${row.id} 判分答案必须是数组`);
+    assert.ok(!('points' in paper) && !('points' in objective), `${row.id} 分值应由组卷 RPC 按题型写入`);
   }
 });
 

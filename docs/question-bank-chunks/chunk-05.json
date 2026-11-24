@@ -1,0 +1,484 @@
+[
+  {
+    "id": "q-04-11",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-04-11",
+      "type": "truefalse",
+      "prompt": "<code>soup.select(&#34;div.book &gt; span.price&#34;)</code> 用 CSS 选择器语法,<code>soup.find_all(&#34;div&#34;, class_=&#34;book&#34;)</code> 用 BeautifulSoup 的参数语法,两者返回的都是列表。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-05-6",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "choice",
+    "objective_id": "05-xpath-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-05-6",
+      "type": "choice",
+      "prompt": "在 lxml 中,<code>html.xpath(&#34;//div/text()&#34;)</code> 返回的是?",
+      "options": [
+        "所有 div 内直接文本节点组成的字符串列表",
+        "把全部文本拼成的一个大字符串",
+        "匹配到的 div 元素列表",
+        "每个 div 的属性字典"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-05-7",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "choice",
+    "objective_id": "05-xpath-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-05-7",
+      "type": "choice",
+      "prompt": "用 lxml 的 <code>html.xpath()</code> 时,如果 XPath 表达式语法写错(如括号不匹配),通常会?",
+      "options": [
+        "抛出 XPathEvalError 异常",
+        "返回空列表且不报错",
+        "自动修正表达式",
+        "返回 None"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-05-8",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "choice",
+    "objective_id": "05-xpath-3",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-05-8",
+      "type": "choice",
+      "prompt": "需要选中\"文本内容包含『下一页』的链接\"时,更合适的工具是?",
+      "options": [
+        "XPath,因为 <code>//a[contains(text(), &#34;下一页&#34;)]</code> 能按文本筛选",
+        "CSS 选择器,因为它天生支持按文本匹配",
+        "两者都做不到",
+        "只能靠正则匹配整个 HTML"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-05-9",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "choice",
+    "objective_id": "05-xpath-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-05-9",
+      "type": "choice",
+      "prompt": "XPath 表达式以单个 <code>/</code> 开头(如 <code>/html/body</code>)表示?",
+      "options": [
+        "从文档根节点开始的绝对路径",
+        "从当前节点向下任意层级查找",
+        "选取所有属性",
+        "选取注释节点"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-05-10",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "choice",
+    "objective_id": "05-xpath-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-05-10",
+      "type": "choice",
+      "prompt": "真实网页常有漏写闭合标签等不规范 HTML。相比标准库 <code>html.parser</code>,lxml 解析这类页面的主要优势是?",
+      "options": [
+        "容错能力强,会尽量修复残缺结构并构建出可用的树",
+        "一定会抛出严格错误以便发现问题",
+        "只能解析 XML,不能处理 HTML",
+        "不需要安装第三方库"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-06-6",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "choice",
+    "objective_id": "06-single-page-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-06-6",
+      "type": "choice",
+      "prompt": "单页数据爬取通常说的\"三段式\"流程是指?",
+      "options": [
+        "抓取(取)→ 解析(解)→ 存储(存)",
+        "下载 → 解压 → 保存",
+        "登录 → 翻页 → 退出",
+        "写 HTML → 写 CSS → 写 JS"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-06-7",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "choice",
+    "objective_id": "06-single-page-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-06-7",
+      "type": "choice",
+      "prompt": "写 CSV 时用 <code>open(path, &#34;w&#34;, encoding=&#34;utf-8-sig&#34;)</code>,其中 <code>utf-8-sig</code> 相比 <code>utf-8</code> 多出来的部分是?",
+      "options": [
+        "文件开头的 BOM,能让 Excel 自动识别为 UTF-8",
+        "一层加密",
+        "压缩标记",
+        "统一的换行符"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-06-8",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "truefalse",
+    "objective_id": "06-single-page-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-06-8",
+      "type": "truefalse",
+      "prompt": "某页解析结果一条都没有时,优先检查选择器是否还匹配当前页面的 HTML 结构,比盲目增加延时要有效得多。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-06-9",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "choice",
+    "objective_id": "06-single-page-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-06-9",
+      "type": "choice",
+      "prompt": "在解析响应之前先检查 <code>resp.status_code == 200</code>,主要目的是?",
+      "options": [
+        "避免把错误页/验证码页当成目标数据解析",
+        "让请求变得更快",
+        "自动完成翻页",
+        "替请求设置编码"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-06-10",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "choice",
+    "objective_id": "06-single-page-2",
+    "level": "remember",
+    "paper_base": {
+      "id": "q-06-10",
+      "type": "choice",
+      "prompt": "使用 <code>csv.DictWriter</code> 写文件时,<code>fieldnames</code> 参数的主要作用是?",
+      "options": [
+        "指定列名及列的先后顺序,供 writeheader 写出表头",
+        "指定文件编码",
+        "指定输出文件名",
+        "限定最多写多少行"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-07-6",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-07-6",
+      "type": "choice",
+      "prompt": "分页地址形如 <code>/list?page=1</code>,要抓第 3 页,用 requests 的 params 应写成?",
+      "options": [
+        "<code>params={&#34;page&#34;: 3}</code>",
+        "<code>params={&#34;p&#34;: 3}</code>",
+        "<code>params={&#34;page&#34;: &#34;3.html&#34;}</code>",
+        "不需要参数,改 URL 路径即可"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-07-7",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-1",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-07-7",
+      "type": "choice",
+      "prompt": "分页每页条数固定,判断\"已经到最后一页\"最可靠的信号是?",
+      "options": [
+        "连续请求返回的条目数为 0,或页面中\"下一页\"链接消失",
+        "请求 sleep 够久",
+        "URL 字符串长度变短",
+        "状态码变成 201"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-07-8",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-07-8",
+      "type": "choice",
+      "prompt": "翻页时为避免同一条数据被重复入库,最合适的去重时机是?",
+      "options": [
+        "入库前用已抓过的唯一 id 判断,重复就跳过",
+        "全部抓完后再统一排序去重",
+        "每抓一页就清空数据库",
+        "完全不需要去重"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-07-9",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "truefalse",
+    "objective_id": "07-pagination-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-07-9",
+      "type": "truefalse",
+      "prompt": "只要目标站还没有明确封禁,就可以尽可能快地并发请求以提高效率,无需控制访问频率。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-07-10",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-07-10",
+      "type": "choice",
+      "prompt": "某站用偏移量分页:第 n 页的 <code>offset=(n-1)×每页条数</code>。每页 20 条时,第 3 页的 offset 应为?",
+      "options": [
+        "40",
+        "60",
+        "20",
+        "3"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-08-5",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "choice",
+    "objective_id": "08-multi-level-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-08-5",
+      "type": "choice",
+      "prompt": "列表页→详情页的两级抓取,正确的执行顺序是?",
+      "options": [
+        "先抓列表页提取详情链接,再逐个请求详情页解析入库",
+        "先抓所有详情页,再回头猜列表页地址",
+        "只抓列表页就够了,详情页不需要请求",
+        "随机打开页面直到凑够条数"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-08-6",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "choice",
+    "objective_id": "08-multi-level-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-08-6",
+      "type": "choice",
+      "prompt": "用集合 <code>seen</code> 保存已抓过的 URL,判断一个新 URL 是否重复,正确写法是?",
+      "options": [
+        "<code>if url in seen: skip; else: seen.add(url)</code>",
+        "<code>if url == seen: skip</code>",
+        "先 <code>seen.add(url)</code> 再判断是否重复",
+        "用列表遍历且不需要集合"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-08-7",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "choice",
+    "objective_id": "08-multi-level-3",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-08-7",
+      "type": "choice",
+      "prompt": "某详情页因网络抖动超时,合理的重试策略是?",
+      "options": [
+        "有限次数重试并逐步加大间隔,仍失败则记入失败清单",
+        "无限重试直到成功为止",
+        "跳过且不记录",
+        "立刻放弃整个抓取任务"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-08-8",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "choice",
+    "objective_id": "08-multi-level-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-08-8",
+      "type": "choice",
+      "prompt": "列表页拿到的 <code>&lt;a href=&#34;book/123.html&#34;&gt;</code> 是相对路径,当前页地址为 <code>http://x.com/list/</code>,用 <code>urljoin</code> 补全后的结果是?",
+      "options": [
+        "<code>http://x.com/list/book/123.html</code>",
+        "<code>book/123.html</code>",
+        "<code>http://x.com/book/123.html</code>",
+        "无法补全,必须手工拼接"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  }
+]

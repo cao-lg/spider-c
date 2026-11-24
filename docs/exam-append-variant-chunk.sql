@@ -127,6 +127,6 @@ BEGIN
     'label', p_label,
     'paperCount', v_total,
     'variantCount', jsonb_array_length(v_variants),
-    'objectiveCount', jsonb_object_length(COALESCE(v_merged, v_key.objective, '{}'::jsonb))
+    'objectiveCount', (SELECT count(*) FROM jsonb_object_keys(COALESCE(v_merged, v_key.objective, '{}'::jsonb)))
   );
 END $$;

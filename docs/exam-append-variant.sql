@@ -70,6 +70,6 @@ BEGIN
   RETURN jsonb_build_object(
     'examId', p_exam_id,
     'variantCount', jsonb_array_length(v_variants),
-    'objectiveCount', jsonb_object_length(COALESCE(v_merged, '{}'::jsonb))
+    'objectiveCount', (SELECT count(*) FROM jsonb_object_keys(COALESCE(v_merged, '{}'::jsonb)))
   );
 END $$;

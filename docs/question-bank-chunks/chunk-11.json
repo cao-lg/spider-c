@@ -1,0 +1,534 @@
+[
+  {
+    "id": "exm-x-c07",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "code",
+    "objective_id": null,
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-x-c07",
+      "type": "code",
+      "prompt": "给定渲染后的 HTML 字符串,用 BeautifulSoup 提取所有 <code>class=\"name\"</code> 元素的文本,存入列表 <code>names</code> 并打印。",
+      "starter": "from bs4 import BeautifulSoup\nhtml = \"<ul><li class='name'>A</li><li class='name'>B</li></ul>\"\nsoup = BeautifulSoup(html, 'html.parser')\n\n# TODO: 提取所有 .name 文本存入 names\n# names = ...\nprint(names)",
+      "check": "assert 'names' in globals() and isinstance(names, list), \"请把文本存入列表 names\"\nassert names == ['A', 'B'], f\"names 应为 ['A','B'],实际 {names}\"",
+      "codeChecks": [
+        "assert 'names' in globals() and isinstance(names, list), \"请把文本存入列表 names\"",
+        "assert names == ['A', 'B'], f\"names 应为 ['A','B'],实际 {names}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-x-c08",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "code",
+    "objective_id": null,
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-x-c08",
+      "type": "code",
+      "prompt": "给定请求头字典 <code>headers</code>,把 <code>Accept-Language</code> 设为 <code>zh-CN</code> 并打印字典。",
+      "starter": "headers = {'User-Agent': 'Mozilla/5.0'}\n\n# TODO: 增加 Accept-Language 头,值为 zh-CN\n# ...\nprint(headers)",
+      "check": "assert isinstance(headers, dict), \"headers 应保持字典\"\nassert headers.get('Accept-Language') == 'zh-CN', f\"缺少正确的 Accept-Language: {headers}\"",
+      "codeChecks": [
+        "assert isinstance(headers, dict), \"headers 应保持字典\"",
+        "assert headers.get('Accept-Language') == 'zh-CN', f\"缺少正确的 Accept-Language: {headers}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-x-c09",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "code",
+    "objective_id": null,
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-x-c09",
+      "type": "code",
+      "prompt": "给定 robots.txt 的行列表 <code>lines</code>,把以 <code>Allow:</code> 开头的路径(去掉前缀并 strip)存入列表 <code>allowed</code> 并打印。",
+      "starter": "lines = ['User-agent: *', 'Disallow: /admin', 'Allow: /public']\n\n# TODO: 提取所有 Allow 路径存入 allowed\n# allowed = ...\nprint(allowed)",
+      "check": "assert 'allowed' in globals() and isinstance(allowed, list), \"请把路径存入列表 allowed\"\nassert allowed == ['/public'], f\"allowed 应为 ['/public'],实际 {allowed}\"",
+      "codeChecks": [
+        "assert 'allowed' in globals() and isinstance(allowed, list), \"请把路径存入列表 allowed\"",
+        "assert allowed == ['/public'], f\"allowed 应为 ['/public'],实际 {allowed}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-x-c10",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "code",
+    "objective_id": null,
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-x-c10",
+      "type": "code",
+      "prompt": "给定价格字符串列表 <code>raw</code>,提取其中的数字并求和,存入数值变量 <code>total</code> 并打印。",
+      "starter": "raw = ['￥39', '￥58']\n\n# TODO: 提取数字求和存入 total\n# total = ...\nprint(total)",
+      "check": "assert 'total' in globals(), \"请把结果存入变量 total\"\nassert total == 97, f\"total 应为 97,实际 {total}\"",
+      "codeChecks": [
+        "assert 'total' in globals(), \"请把结果存入变量 total\"",
+        "assert total == 97, f\"total 应为 97,实际 {total}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "multi",
+    "objective_id": "01-environment-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-m01",
+      "type": "multi",
+      "prompt": "关于 pip 与依赖管理,下列说法正确的有哪些?(多选)",
+      "options": [
+        "pip freeze > requirements.txt 可导出当前环境的依赖清单",
+        "pip install -r requirements.txt 可批量安装清单里的依赖",
+        "requirements.txt 中固定(pin)依赖版本有利于环境复现",
+        "虚拟环境创建后必须手动复制一份 Python 解释器才能使用"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "multi",
+    "objective_id": "02-http-basics-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-m02",
+      "type": "multi",
+      "prompt": "关于 HTTP 的 GET 与 POST 方法,下列说法正确的有哪些?(多选)",
+      "options": [
+        "GET 的参数通常附在 URL 查询串里",
+        "POST 的参数通常放在请求体(body)里",
+        "GET 语义上应幂等,适合读取资源",
+        "GET 请求绝对不能携带任何数据,否则一定报错"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "multi",
+    "objective_id": "03-requests-basics-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-m03",
+      "type": "multi",
+      "prompt": "用 requests 发送带查询参数的 GET 请求,下列做法正确的有哪些?(多选)",
+      "options": [
+        "用 params=字典 传入,requests 会自动编码",
+        "params 中的中文会被自动 URL 编码",
+        "可给 params 传列表来处理同名多值参数",
+        "应把参数手工拼接到 URL 字符串里,params 不可靠"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m04",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "multi",
+    "objective_id": "02-http-basics-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-m04",
+      "type": "multi",
+      "prompt": "关于 HTTP 状态码的分类,下列说法正确的有哪些?(多选)",
+      "options": [
+        "2xx 表示请求成功",
+        "3xx 通常与重定向有关",
+        "4xx 表示客户端请求有问题",
+        "5xx 表示客户端浏览器版本过低"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m05",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "multi",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-m05",
+      "type": "multi",
+      "prompt": "用 BeautifulSoup 选取元素,下列说法正确的有哪些?(多选)",
+      "options": [
+        "soup.select(\".item\") 返回所有 class 含 item 的元素列表",
+        "soup.find_all(\"a\") 返回所有 a 标签的列表",
+        "soup.find(\"a\") 只返回第一个 a 标签",
+        "select 与 find_all 的参数语法完全相同,可随意互换"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m06",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "multi",
+    "objective_id": "05-xpath-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-m06",
+      "type": "multi",
+      "prompt": "关于 XPath 语法,下列说法正确的有哪些?(多选)",
+      "options": [
+        "//a 选取文档中所有 a 元素,不限层级",
+        "/html/body 从根节点按层级逐级选取",
+        "//a/text() 选取 a 元素内的文本节点",
+        "XPath 的结果下标从 0 开始"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m07",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "multi",
+    "objective_id": "06-single-page-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-m07",
+      "type": "multi",
+      "prompt": "用 csv 模块保存中文数据,下列做法正确的有哪些?(多选)",
+      "options": [
+        "打开文件加 newline=\"\" 避免多余空行",
+        "编码用 utf-8-sig 便于 Excel 正确识别中文",
+        "用 csv.writer 而不是手动逗号拼接",
+        "为了省事把所有字段拼进同一个单元格"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m08",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "multi",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-m08",
+      "type": "multi",
+      "prompt": "关于 BeautifulSoup 提取内容,下列说法正确的有哪些?(多选)",
+      "options": [
+        "tag.get_text() 返回标签内的所有文本",
+        "tag[\"href\"] 可取出 href 属性值",
+        "tag.get(\"class\") 通常以列表形式返回 class",
+        "str(tag) 与 tag.get_text() 返回的内容完全一样"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m09",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "multi",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-m09",
+      "type": "multi",
+      "prompt": "抓取分页列表时,哪些做法合理?(多选)",
+      "options": [
+        "用 params 传入变化的页码参数",
+        "以\"下一页\"链接是否存在作为循环条件",
+        "遇到空数据页就停止抓取",
+        "从第 1 页一直抓到第 9999 页,靠报错结束"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m10",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "multi",
+    "objective_id": "08-multi-level-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-m10",
+      "type": "multi",
+      "prompt": "做列表—详情两级抓取时,哪些做法有助于稳定与去重?(多选)",
+      "options": [
+        "用集合记录已抓取的详情页 URL,避免重复请求",
+        "把相对详情链接用 urljoin 补全成绝对地址",
+        "对失败的详情请求做有限重试并隔离错误",
+        "对每个详情页都无条件重复抓取三遍以确保完整"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m11",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "multi",
+    "objective_id": "09-json-and-storage-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-m11",
+      "type": "multi",
+      "prompt": "用 json.dump 保存含中文的数据,下列参数设置合理的有哪些?(多选)",
+      "options": [
+        "ensure_ascii=False 让中文保持可读",
+        "打开文件指定 encoding=\"utf-8\"",
+        "indent=2 让结构更易读",
+        "把文件句柄丢弃、依赖垃圾回收自动关闭"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m12",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "multi",
+    "objective_id": "09-json-and-storage-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-m12",
+      "type": "multi",
+      "prompt": "用 sqlite3 存储抓取结果,哪些做法正确?(多选)",
+      "options": [
+        "执行 INSERT/UPDATE 后调用 conn.commit() 提交",
+        "用主键或唯一约束配合 UPSERT 实现幂等入库",
+        "用 with conn 上下文可自动提交或回滚",
+        "每次插入都新建连接且不关闭,交给系统回收"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m13",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "multi",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-m13",
+      "type": "multi",
+      "prompt": "关于用 Playwright 抓取动态页面,下列说法正确的有哪些?(多选)",
+      "options": [
+        "它驱动真实浏览器执行 JS,拿到渲染后的 DOM",
+        "可用 page.wait_for_selector 等待元素出现",
+        "它比纯 requests 更快、更省资源",
+        "可监听网络响应直接拿到接口返回的 JSON"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m14",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "multi",
+    "objective_id": "11-anti-crawling-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-m14",
+      "type": "multi",
+      "prompt": "设置 requests 请求头时,哪些说法是正确的?(多选)",
+      "options": [
+        "请求头字段名大小写不敏感,User-Agent 写成 user-agent 通常也有效",
+        "除 User-Agent 外,Referer、Accept-Language 也常被检查",
+        "只用随机 User-Agent 就足以绕过所有反爬",
+        "把常用请求头集中成字典复用便于管理"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m15",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "multi",
+    "objective_id": "11-anti-crawling-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-m15",
+      "type": "multi",
+      "prompt": "遇到 401/403/429 响应,哪些理解或处理合理?(多选)",
+      "options": [
+        "401 通常表示未认证,需要凭据",
+        "403 通常表示已识别但被禁止访问",
+        "429 表示请求过多被限流,应降频或按 Retry-After 等待",
+        "一律换更多代理高并发猛冲直到成功"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m16",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "multi",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "analyze",
+    "paper_base": {
+      "id": "exm-y2-m16",
+      "type": "multi",
+      "prompt": "如何判断一个页面是否由 JS 动态渲染?(多选)",
+      "options": [
+        "查看\"查看源代码\"里是否已有目标数据",
+        "对比浏览器渲染后的 DOM 与原始 HTML 是否不同",
+        "requests 抓到的 HTML 无数据但浏览器可见数据,大概率是动态渲染",
+        "只要页面 URL 里带参数就一定是动态渲染"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  }
+]

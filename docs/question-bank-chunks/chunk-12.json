@@ -1,0 +1,484 @@
+[
+  {
+    "id": "exm-y2-m17",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "multi",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-m17",
+      "type": "multi",
+      "prompt": "关于 robots.txt,下列说法正确的有哪些?(多选)",
+      "options": [
+        "它声明站点希望爬虫遵守的抓取规则",
+        "可用 User-agent 对不同爬虫分别设定规则",
+        "Disallow 表示不希望被抓取的路径",
+        "robots.txt 具有强制法律效力,违反一定构成犯罪"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m18",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "multi",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-m18",
+      "type": "multi",
+      "prompt": "关于数据合规,下列说法正确的有哪些?(多选)",
+      "options": [
+        "\"公开可见\"不等于\"可任意收集使用\"",
+        "应遵守最小必要,只采目标所需字段",
+        "对手机号、身份证等敏感信息应脱敏",
+        "采集到的个人信息可随意转卖变现"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m19",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "multi",
+    "objective_id": "13-final-project-2",
+    "level": "analyze",
+    "paper_base": {
+      "id": "exm-y2-m19",
+      "type": "multi",
+      "prompt": "一个可维护的爬虫项目,通常应具备哪些特性?(多选)",
+      "options": [
+        "抓取、解析、存储分层,模块职责单一",
+        "配置(URL、间隔)与代码分离",
+        "使用 logging 而非满屏 print",
+        "所有逻辑堆在一个脚本里,变量全用全局"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-m20",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "multi",
+    "objective_id": "13-final-project-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-m20",
+      "type": "multi",
+      "prompt": "为爬虫实现断点续爬,通常需要哪些机制?(多选)",
+      "options": [
+        "把已成功抓取的任务/URL 持久化到文件或数据库",
+        "重启时跳过已完成任务,从上次进度继续",
+        "记录失败任务以便后续重试",
+        "每次重启都清空所有记录,从头全量重抓"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "fill",
+    "objective_id": "01-environment-2",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f01",
+      "type": "fill",
+      "prompt": "用 pip 导出当前环境依赖到 requirements.txt,常用命令是 <code>pip ______ &gt; requirements.txt</code>。",
+      "accept": [
+        "freeze"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "freeze"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "fill",
+    "objective_id": "02-http-basics-3",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f02",
+      "type": "fill",
+      "prompt": "HTTP 状态码 ______ 通常表示\"未授权、需要身份验证\"。(填三位数字)",
+      "accept": [
+        "401"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "401"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "fill",
+    "objective_id": "03-requests-basics-3",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f03",
+      "type": "fill",
+      "prompt": "requests 响应对象中,表示响应状态码的属性是 <code>resp.______</code>。",
+      "accept": [
+        "status_code"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "status_code"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f04",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "fill",
+    "objective_id": "03-requests-basics-4",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-f04",
+      "type": "fill",
+      "prompt": "requests 中用于跨请求保持 Cookie 与会话的对象是 <code>requests.______()</code>。(填类名)",
+      "accept": [
+        "session",
+        "session()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "session",
+        "session()"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f05",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "fill",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f05",
+      "type": "fill",
+      "prompt": "BeautifulSoup 中按 CSS 选择器选取多个元素的方法是 <code>soup.______(\".item\")</code>。",
+      "accept": [
+        "select",
+        "select()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "select",
+        "select()"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f06",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "fill",
+    "objective_id": "05-xpath-3",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f06",
+      "type": "fill",
+      "prompt": "XPath 中用于选取节点内部文本的函数是 ______()。",
+      "accept": [
+        "text",
+        "text()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "text",
+        "text()"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f07",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "fill",
+    "objective_id": "06-single-page-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-f07",
+      "type": "fill",
+      "prompt": "用 csv.writer 写中文 CSV 时,open 文件常指定编码 ______ 以兼容 Excel。(填编码名)",
+      "accept": [
+        "utf-8-sig",
+        "utf_8_sig"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "utf-8-sig",
+        "utf_8_sig"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f08",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "fill",
+    "objective_id": "05-xpath-2",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f08",
+      "type": "fill",
+      "prompt": "XPath 谓词 <code>[______]</code> 可选取第一个元素。(填数字)",
+      "accept": [
+        "1"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f09",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "fill",
+    "objective_id": "07-pagination-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-f09",
+      "type": "fill",
+      "prompt": "<code>range(1, total + 1)</code> 能生成 1..total 的页码,是因为 range 的右端点 ______。(填\"含\"或\"不含\")",
+      "accept": [
+        "不含",
+        "不包含",
+        "exclusive"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "不含",
+        "不包含",
+        "exclusive"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f10",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "fill",
+    "objective_id": "08-multi-level-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-f10",
+      "type": "fill",
+      "prompt": "把相对 URL 补全为绝对 URL,应使用 <code>urllib.parse</code> 的 ______ 函数。",
+      "accept": [
+        "urljoin",
+        "urljoin()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "urljoin",
+        "urljoin()"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f11",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "fill",
+    "objective_id": "09-json-and-storage-1",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f11",
+      "type": "fill",
+      "prompt": "把 JSON 格式的字符串解析为 Python 对象,用 <code>json.______()</code>。",
+      "accept": [
+        "loads",
+        "loads()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "loads",
+        "loads()"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f12",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "fill",
+    "objective_id": "09-json-and-storage-3",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f12",
+      "type": "fill",
+      "prompt": "sqlite3 中,用游标的 ______() 方法执行 SQL 语句。(填方法名)",
+      "accept": [
+        "execute",
+        "execute()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "execute",
+        "execute()"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f13",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "fill",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-f13",
+      "type": "fill",
+      "prompt": "若页面源代码里没有目标数据、浏览器渲染后才出现,说明数据由 ______ 动态生成。(填语言名)",
+      "accept": [
+        "javascript",
+        "js"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "javascript",
+        "js"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f14",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "fill",
+    "objective_id": "11-anti-crawling-4",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f14",
+      "type": "fill",
+      "prompt": "HTTP 响应头中,服务器提示限流后应等待多久的头是 ______。(填英文头名)",
+      "accept": [
+        "retry-after"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "retry-after"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f15",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "fill",
+    "objective_id": "11-anti-crawling-3",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f15",
+      "type": "fill",
+      "prompt": "HTTP 状态码 ______ 表示\"请求过多、被限流\"。(填三位数字)",
+      "accept": [
+        "429"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "429"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f16",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "fill",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f16",
+      "type": "fill",
+      "prompt": "Playwright 中用于点击元素的页面方法是 <code>page.______()</code>。(填方法名)",
+      "accept": [
+        "click",
+        "click()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "click",
+        "click()"
+      ]
+    }
+  }
+]

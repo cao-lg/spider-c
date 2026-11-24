@@ -1,0 +1,466 @@
+[
+  {
+    "id": "q-09-1",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "choice",
+    "objective_id": "09-json-and-storage-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-09-1",
+      "type": "choice",
+      "prompt": "接口返回 JSON,想拿到 Python 字典,应该用?",
+      "options": [
+        "<code>resp.text</code> 直接当字典用",
+        "<code>resp.json()</code>(或 <code>json.loads(resp.text)</code>)",
+        "<code>用 eval 执行响应文本</code>",
+        "<code>resp.content.decode(&#34;ascii&#34;)</code>"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-09-2",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "choice",
+    "objective_id": "09-json-and-storage-3",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-09-2",
+      "type": "choice",
+      "prompt": "同一个商品被重复抓到,希望库里只保留最新一条,主键是 item_id。最合适的写法是?",
+      "options": [
+        "<code>INSERT</code>,冲突时报错就忽略",
+        "<code>INSERT ... ON CONFLICT(item_id) DO UPDATE</code>(或 <code>INSERT OR REPLACE</code>)",
+        "每次先 <code>清空整张表</code> 再重建",
+        "把 item_id 改成随机数避免冲突"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-10-1",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-10-1",
+      "type": "choice",
+      "prompt": "requests 拿到的 HTML 里没有商品列表,但浏览器里能看到。最快确认\"是不是 JS 渲染\"的方法是?",
+      "options": [
+        "把代码改成 POST 再试一次",
+        "在浏览器 Network 面板筛 XHR/Fetch,看是否有返回数据的接口;同时对比\"查看网页源代码\"与 Elements",
+        "换一个 User-Agent 重试",
+        "加大 timeout 等待更久"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-10-2",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-10-2",
+      "type": "choice",
+      "prompt": "Playwright 里 <code>page.goto(url)</code> 之后立刻取列表,常常拿到空数组。正确做法是?",
+      "options": [
+        "<code>time.sleep(5)</code> 硬等",
+        "<code>page.wait_for_selector(&#34;.item&#34;)</code> 等目标元素出现后再取",
+        "多调用几次 <code>page.goto</code>",
+        "把浏览器改成有头模式"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-11-1",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-2",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-11-1",
+      "type": "choice",
+      "prompt": "目标站开始返回 429。最合理的第一步是?",
+      "options": [
+        "立刻上代理 IP 池,继续同频率请求",
+        "先降频率(加延时/减少并发),并检查是否缺必要请求头,再观察是否恢复",
+        "直接改用无头浏览器绕过去",
+        "写死循环重试直到成功"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-11-2",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-4",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-11-2",
+      "type": "choice",
+      "prompt": "某网站用图形验证码保护数据。作为课程练习,下面哪种做法是可接受的?",
+      "options": [
+        "接入打码平台批量破解验证码",
+        "放弃对该站的数据抓取,改用课程靶站或公开 API 练习同样的技术",
+        "用 OCR 模型识别,并高频重试",
+        "通过社工手段拿到内部接口地址"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-12-1",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-12-1",
+      "type": "choice",
+      "prompt": "关于 robots.txt,下面哪种理解是准确的?",
+      "options": [
+        "它是法律条文,违反会被判刑",
+        "它是网站对爬虫的访问约定;遵守它是行业规范与善意基础,但不等于\"允许的部分就可以任意抓\"",
+        "只要 robots.txt 没写 Disallow,任何数据都可以随便抓、随便用",
+        "它只能限制 Google 这类搜索引擎,对个人脚本无效"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-12-2",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-3",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-12-2",
+      "type": "truefalse",
+      "prompt": "抓取公开页面上的手机号、姓名并汇总成名单,因为页面\"是公开的\",所以不涉及个人信息保护问题。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-13-1",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "choice",
+    "objective_id": "13-final-project-1",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-13-1",
+      "type": "choice",
+      "prompt": "一个要跑两小时的爬虫项目,代码组织上最该优先保证的是?",
+      "options": [
+        "全部写在一个 main() 里,方便从上往下读",
+        "把\"取数 / 解析 / 入库\"拆成独立函数,失败可单独重跑,数据可单独校验",
+        "尽量多用全局变量,减少参数传递",
+        "先追求并发数拉满,速度最重要"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-13-2",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "choice",
+    "objective_id": "13-final-project-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-13-2",
+      "type": "choice",
+      "prompt": "脚本跑到第 1200 条时被中断,重跑时希望不重复抓取。最直接的做法是?",
+      "options": [
+        "重跑时从第 1200 条开始硬编码",
+        "把已完成的 URL/ID 落库,启动时读出来跳过",
+        "每次重跑前清空数据库,保证一致",
+        "给每条请求加随机延时,减少中断概率"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-01-4",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "choice",
+    "objective_id": "01-environment-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-01-4",
+      "type": "choice",
+      "prompt": "要为项目固定依赖版本、便于他人复原环境,下列做法最恰当的是?",
+      "options": [
+        "把已安装的包用一个 <code>pip freeze &gt; requirements.txt</code> 导出,新环境用 <code>pip install -r requirements.txt</code> 复原",
+        "口头告诉同学\"装一下 requests 和 bs4\"即可",
+        "把 site-packages 目录打包发给同学",
+        "每个人自己随便装,版本不同不影响结果"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-01-5",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "truefalse",
+    "objective_id": "01-environment-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-01-5",
+      "type": "truefalse",
+      "prompt": "在虚拟环境里执行 <code>pip install requests</code> 后,<code>pip list</code> 能看到 requests,说明它装进了当前虚拟环境而不是全局 Python。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-02-4",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "choice",
+    "objective_id": "02-http-basics-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-02-4",
+      "type": "choice",
+      "prompt": "关于请求头(User-Agent、Referer 等),下列说法正确的是?",
+      "options": [
+        "请求头大小写敏感,<code>user-agent</code> 与 <code>User-Agent</code> 是两个不同的头",
+        "请求头是 HTTP 请求的一部分,用来告诉服务器客户端信息;爬虫常补齐它来更接近真实浏览器",
+        "请求头只在 POST 请求里才有,GET 请求没有请求头",
+        "设置请求头能百分百绕过所有反爬"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "q-02-5",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-02-5",
+      "type": "truefalse",
+      "prompt": "状态码 <code>301 Moved Permanently</code> 表示请求成功并正常返回了目标资源内容。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-03-4",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-03-4",
+      "type": "choice",
+      "prompt": "Requests 的 <code>resp.content</code> 与 <code>resp.text</code> 最主要的区别是?",
+      "options": [
+        "content 返回 bytes(原始字节),text 返回按编码解码后的 str",
+        "两者完全一样,只是命名习惯不同",
+        "content 只用于 GET,text 只用于 POST",
+        "text 返回的是 JSON 对象,content 返回字符串"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-03-5",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "truefalse",
+    "objective_id": "03-requests-basics-4",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-03-5",
+      "type": "truefalse",
+      "prompt": "设置 <code>timeout=(3, 10)</code> 时,3 表示连接超时、10 表示读取超时;两者单位都是秒。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-04-4",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-04-4",
+      "type": "choice",
+      "prompt": "想取所有 <code>class=\"book\"</code> 的元素,正确的 BeautifulSoup 写法是?",
+      "options": [
+        "<code>soup.select(\".book\")</code>",
+        "<code>soup.select(\"book\")</code>",
+        "<code>soup.select(\"#book\")</code>",
+        "<code>soup.select(\"class=book\")</code>"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-04-5",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-04-5",
+      "type": "truefalse",
+      "prompt": "对元素 <code>tag</code>,<code>tag.get_text()</code> 与 <code>str(tag)</code> 返回的内容完全相同。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-05-4",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "truefalse",
+    "objective_id": "05-xpath-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-05-4",
+      "type": "truefalse",
+      "prompt": "XPath 表达式 <code>//li[1]</code> 选中的是每个父节点下的第一个 li 元素(下标从 1 开始)。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-05-5",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "choice",
+    "objective_id": "05-xpath-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-05-5",
+      "type": "choice",
+      "prompt": "用 lxml 执行 <code>html.xpath(\"//div\")</code>,返回值的类型是?",
+      "options": [
+        "一个字符串",
+        "一个元素列表(List),即使只匹配到一个也是列表",
+        "一个 BeautifulSoup 对象",
+        "一个字典"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "1"
+      ]
+    }
+  }
+]

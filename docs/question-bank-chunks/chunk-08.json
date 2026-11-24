@@ -1,0 +1,534 @@
+[
+  {
+    "id": "exm-07-m1",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "multi",
+    "objective_id": "07-pagination-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-07-m1",
+      "type": "multi",
+      "prompt": "识别分页 URL 规律时,以下哪些做法合理?(多选)",
+      "options": [
+        "对比第 1、2 页 URL 找出变化参数",
+        "直接假定最后一页是第 100 页",
+        "观察是否存在\"下一页\"链接",
+        "检查页码参数是否从 0 或 1 开始"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "2",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-07-c1",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "code",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-07-c1",
+      "type": "code",
+      "prompt": "给定分页 URL 前缀 <code>base</code>,用循环生成第 1 到第 3 页的完整 URL 列表,存入变量 <code>urls</code> 并打印。",
+      "starter": "base = \"https://example.com/books?page=\"\n\n# TODO: 生成第 1~3 页的 URL 列表存入 urls\n# urls = ...\nprint(urls)",
+      "check": "_expect = [\"https://example.com/books?page=1\", \"https://example.com/books?page=2\", \"https://example.com/books?page=3\"]\nassert 'urls' in globals() and isinstance(urls, list), \"请把 URL 存入列表 urls\"\nassert urls == _expect, f\"应为 {_expect},实际 {urls}\"",
+      "codeChecks": [
+        "_expect = [\"https://example.com/books?page=1\", \"https://example.com/books?page=2\", \"https://example.com/books?page=3\"]\nassert 'urls' in globals() and isinstance(urls, list), \"请把 URL 存入列表 urls\"",
+        "assert urls == _expect, f\"应为 {_expect},实际 {urls}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-07-s1",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "short",
+    "objective_id": "07-pagination-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-07-s1",
+      "type": "short",
+      "prompt": "翻页爬取时,判断\"到底了\"最可靠的方式是什么?(一句话即可,含关键词)",
+      "keywords": [
+        "has_next",
+        "空",
+        "返回空",
+        "下一页",
+        "false",
+        "没有下一页"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "has_next",
+        "空",
+        "返回空",
+        "下一页",
+        "false",
+        "没有下一页"
+      ]
+    }
+  },
+  {
+    "id": "exm-08-m1",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "multi",
+    "objective_id": "08-multi-level-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-08-m1",
+      "type": "multi",
+      "prompt": "设计\"列表页 + 详情页\"两级抓取时,以下哪些措施能避免重复抓同一详情?(多选)",
+      "options": [
+        "用 set 记录已抓过的详情 URL",
+        "抓之前先判断 ID 是否出现过",
+        "每次都把请求频率提高一倍",
+        "把已抓 URL 持久化到本地文件或数据库"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-08-f1",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "fill",
+    "objective_id": "08-multi-level-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-08-f1",
+      "type": "fill",
+      "prompt": "多级抓取的基本策略是:先抓列表页拿到每个详情的链接,再逐条请求 ______ 页提取完整字段。",
+      "accept": [
+        "详情"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "详情"
+      ]
+    }
+  },
+  {
+    "id": "exm-09-c1",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "code",
+    "objective_id": "09-json-and-storage-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-09-c1",
+      "type": "code",
+      "prompt": "给定嵌套 JSON 字符串,解析后把 <code>data.items</code> 里每个元素的 <code>name</code> 依次取出,存入列表 <code>names</code> 并打印。",
+      "starter": "import json\n\nraw = '{\"data\": {\"items\": [{\"name\": \"A\", \"price\": 10}, {\"name\": \"B\", \"price\": 20}]}}'\nobj = json.loads(raw)\n\n# TODO: 取出每个 item 的 name,存入列表 names\n# names = ...\nprint(names)",
+      "check": "assert 'names' in globals() and isinstance(names, list), \"请把名字存入列表 names\"\nassert names == ['A', 'B'], f\"names 应为 ['A', 'B'],实际 {names}\"",
+      "codeChecks": [
+        "assert 'names' in globals() and isinstance(names, list), \"请把名字存入列表 names\"",
+        "assert names == ['A', 'B'], f\"names 应为 ['A', 'B'],实际 {names}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-09-s1",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "short",
+    "objective_id": "09-json-and-storage-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-09-s1",
+      "type": "short",
+      "prompt": "把 Python 字典 <code>data</code> 写入 JSON 文件(含中文),用 <code>json.dump</code>,应设置哪个参数让中文不被转义?",
+      "keywords": [
+        "ensure_ascii",
+        "false",
+        "ensure"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "ensure_ascii",
+        "false",
+        "ensure"
+      ]
+    }
+  },
+  {
+    "id": "exm-09-f1",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "fill",
+    "objective_id": "09-json-and-storage-3",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-09-f1",
+      "type": "fill",
+      "prompt": "Python 标准库中操作 SQLite 的模块名是 ______。",
+      "accept": [
+        "sqlite3",
+        "sqlite"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "sqlite3",
+        "sqlite"
+      ]
+    }
+  },
+  {
+    "id": "exm-10-m1",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "multi",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-10-m1",
+      "type": "multi",
+      "prompt": "用 Playwright 抓取动态页面时,以下哪些做法合理?(多选)",
+      "options": [
+        "用 waitForSelector 等待目标元素出现",
+        "打开页面后立即取 HTML,不做任何等待",
+        "等待网络请求返回后再提取",
+        "用 page.content() 获取渲染后的 DOM"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "2",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-10-f1",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "fill",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-10-f1",
+      "type": "fill",
+      "prompt": "判断\"数据是否在源码里\"的标准动作是:页面右键 → 查看网页 ______ ,搜索目标关键词。",
+      "accept": [
+        "源代码"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "源代码"
+      ]
+    }
+  },
+  {
+    "id": "exm-10-c1",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "code",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-10-c1",
+      "type": "code",
+      "prompt": "给定一段含价格的 HTML 字符串,用 <code>re.findall</code> 把所有价格数字提取出来,存入字符串列表 <code>prices</code> 并打印。",
+      "starter": "import re\n\nhtml = '<span class=\"price\">39</span><span class=\"price\">58</span>'\n\n# TODO: 用 re.findall 提取所有价格数字,存入字符串列表 prices\n# prices = ...\nprint(prices)",
+      "check": "assert 'prices' in globals() and isinstance(prices, list), \"请把价格存入列表 prices\"\nassert prices == ['39', '58'], f\"prices 应为 ['39', '58'],实际 {prices}\"",
+      "codeChecks": [
+        "assert 'prices' in globals() and isinstance(prices, list), \"请把价格存入列表 prices\"",
+        "assert prices == ['39', '58'], f\"prices 应为 ['39', '58'],实际 {prices}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-10-s1",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "short",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-10-s1",
+      "type": "short",
+      "prompt": "一句话说明为什么抓取动态页面常常需要\"等待\"(写出关键词即可)。",
+      "keywords": [
+        "渲染",
+        "js",
+        "异步",
+        "加载",
+        "元素",
+        "出现"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "渲染",
+        "js",
+        "异步",
+        "加载",
+        "元素",
+        "出现"
+      ]
+    }
+  },
+  {
+    "id": "exm-11-m1",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "multi",
+    "objective_id": "11-anti-crawling-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-11-m1",
+      "type": "multi",
+      "prompt": "遇到 403 Forbidden,以下哪些排查方向是合理的?(多选)",
+      "options": [
+        "补全浏览器 User-Agent 等请求头",
+        "把请求频率降到 1 秒 1 次",
+        "更换成更大带宽的网络",
+        "判断是否缺 Referer / Cookie"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-11-f1",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "fill",
+    "objective_id": "11-anti-crawling-2",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-11-f1",
+      "type": "fill",
+      "prompt": "标识浏览器身份的请求头字段是 ______(填英文头名)。",
+      "accept": [
+        "user-agent",
+        "ua"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "user-agent",
+        "ua"
+      ]
+    }
+  },
+  {
+    "id": "exm-11-c1",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "code",
+    "objective_id": "11-anti-crawling-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-11-c1",
+      "type": "code",
+      "prompt": "给定请求头字典 <code>headers</code>,请为它补充 <code>Referer</code> 字段,值为 <code>https://example.com</code>。",
+      "starter": "headers = {'User-Agent': 'Mozilla/5.0'}\n\n# TODO: 给 headers 增加键 'Referer',值为 'https://example.com'\n# ...\nprint(headers)",
+      "check": "assert isinstance(headers, dict), \"headers 应保持字典类型\"\nassert headers.get('Referer') == 'https://example.com', f\"缺少正确的 Referer 请求头,实际 {headers}\"",
+      "codeChecks": [
+        "assert isinstance(headers, dict), \"headers 应保持字典类型\"",
+        "assert headers.get('Referer') == 'https://example.com', f\"缺少正确的 Referer 请求头,实际 {headers}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-11-s1",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "short",
+    "objective_id": "11-anti-crawling-4",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-11-s1",
+      "type": "short",
+      "prompt": "一句话说明爬虫为什么要控制请求频率(写出关键词即可)。",
+      "keywords": [
+        "封",
+        "反爬",
+        "压力",
+        "礼貌",
+        "限流",
+        "封禁",
+        "服务器"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "封",
+        "反爬",
+        "压力",
+        "礼貌",
+        "限流",
+        "封禁",
+        "服务器"
+      ]
+    }
+  },
+  {
+    "id": "exm-12-m1",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "multi",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-12-m1",
+      "type": "multi",
+      "prompt": "关于 robots.txt,以下哪些说法是正确的?(多选)",
+      "options": [
+        "它声明站点允许/禁止抓取的路径",
+        "它通常位于站点根目录 /robots.txt",
+        "它是具有法律强制力的合同",
+        "Disallow 表示不希望爬虫访问该路径"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-12-f1",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "fill",
+    "objective_id": "12-ethics-1",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-12-f1",
+      "type": "fill",
+      "prompt": "爬取一个站点前,应先去访问它的 ______ 文件,确认目标路径没有被 Disallow。",
+      "accept": [
+        "robots.txt"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "robots.txt"
+      ]
+    }
+  },
+  {
+    "id": "exm-12-s1",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "short",
+    "objective_id": "12-ethics-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-12-s1",
+      "type": "short",
+      "prompt": "一句话说明爬取涉及个人信息数据时应遵守的基本原则(写出关键词即可)。",
+      "keywords": [
+        "授权",
+        "同意",
+        "脱敏",
+        "最小化",
+        "隐私",
+        "合法",
+        "必要"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "授权",
+        "同意",
+        "脱敏",
+        "最小化",
+        "隐私",
+        "合法",
+        "必要"
+      ]
+    }
+  },
+  {
+    "id": "exm-12-c1",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "code",
+    "objective_id": "12-ethics-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-12-c1",
+      "type": "code",
+      "prompt": "给定 robots.txt 的内容行列表 <code>lines</code>,找出所有以 <code>Disallow:</code> 开头的行,把路径(去掉前缀并去掉首尾空白)依次存入列表 <code>disallowed</code> 并打印。",
+      "starter": "lines = ['User-agent: *', 'Disallow: /admin', 'Disallow: /private']\n\n# TODO: 提取所有 Disallow 路径存入 disallowed,如 ['/admin', '/private']\n# disallowed = ...\nprint(disallowed)",
+      "check": "assert 'disallowed' in globals() and isinstance(disallowed, list), \"请把路径存入列表 disallowed\"\nassert disallowed == ['/admin', '/private'], f\"disallowed 应为 ['/admin', '/private'],实际 {disallowed}\"",
+      "codeChecks": [
+        "assert 'disallowed' in globals() and isinstance(disallowed, list), \"请把路径存入列表 disallowed\"",
+        "assert disallowed == ['/admin', '/private'], f\"disallowed 应为 ['/admin', '/private'],实际 {disallowed}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  }
+]

@@ -1,0 +1,478 @@
+[
+  {
+    "id": "q-09-6",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "choice",
+    "objective_id": "09-json-and-storage-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-09-6",
+      "type": "choice",
+      "prompt": "关于 <code>resp.json()</code> 与 <code>json.loads(resp.text)</code>,下列说法正确的是?",
+      "options": [
+        "通常等价,resp.json() 是对响应体做 JSON 解析的便捷封装",
+        "resp.json() 返回 JSON 字符串",
+        "两者完全无关",
+        "json.loads 只能接收 bytes"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-09-7",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "choice",
+    "objective_id": "09-json-and-storage-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-09-7",
+      "type": "choice",
+      "prompt": "遍历嵌套 JSON 列表时,为避免个别条目缺字段就抛出 KeyError 中断全程,应使用?",
+      "options": [
+        "<code>item.get(&#34;price&#34;, 0)</code> 提供默认值",
+        "<code>item[&#34;price&#34;]</code> 直接取值",
+        "不做任何处理,等报错再说",
+        "把整个循环包进 try 里但一错全跳"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-09-8",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "truefalse",
+    "objective_id": "09-json-and-storage-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-09-8",
+      "type": "truefalse",
+      "prompt": "要让 SQLite 的 <code>INSERT ... ON CONFLICT(item_id) DO UPDATE</code>(UPSERT)真正生效,表结构上必须让 item_id 具备主键或唯一索引约束。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-09-9",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "choice",
+    "objective_id": "09-json-and-storage-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-09-9",
+      "type": "choice",
+      "prompt": "关于 sqlite3 的事务,下列说法中错误的是?",
+      "options": [
+        "只要执行了 INSERT,不 commit 数据也会自动写入数据库文件",
+        "INSERT/UPDATE/DELETE 后通常要 commit 才持久化",
+        "可以用 <code>with conn:</code> 让连接在退出时自动提交",
+        "SELECT 查询不需要 commit"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-09-10",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "choice",
+    "objective_id": "09-json-and-storage-1",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-09-10",
+      "type": "choice",
+      "prompt": "接口声明返回 JSON,但 <code>resp.json()</code> 抛出 ValueError。最可能的原因是?",
+      "options": [
+        "响应体并不是合法 JSON(可能是错误页、验证码页或空响应)",
+        "网络一定断开了",
+        "状态码一定是 200",
+        "编码问题必然导致 json() 失败"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-10-5",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-10-5",
+      "type": "choice",
+      "prompt": "浏览器里的\"查看源代码\"看到的内容是?",
+      "options": [
+        "服务器返回的原始 HTML,不含 JS 执行后动态生成的内容",
+        "JS 执行后最终呈现的 DOM",
+        "Network 面板的 Request 列表",
+        "页面的 CSS 样式表"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-10-6",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-10-6",
+      "type": "choice",
+      "prompt": "确认列表由 JS 渲染后,先在 Network 里找返回该列表的接口,而不是直接上无头浏览器,主要收益是?",
+      "options": [
+        "直接拿到结构化数据,更快更稳定,资源开销小",
+        "一定能绕过所有反爬",
+        "不再需要设置 User-Agent",
+        "代码行数一定更多"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-10-7",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-10-7",
+      "type": "truefalse",
+      "prompt": "用 <code>page.wait_for_timeout(3000)</code>(固定等 3 秒)等待数据加载,在数据加载时间不稳定时仍然可靠。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-10-8",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-10-8",
+      "type": "choice",
+      "prompt": "在 Playwright 里要拿到\"JS 渲染完成之后\"的页面 HTML,应使用?",
+      "options": [
+        "<code>page.content()</code>",
+        "<code>response.text()</code>",
+        "<code>page.url</code>",
+        "<code>page.title()</code>"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-10-9",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-10-9",
+      "type": "choice",
+      "prompt": "在 Network 面板里筛选 XHR/fetch 请求,发现其中一个响应正好包含页面上的商品列表。这说明?",
+      "options": [
+        "列表由前端调用接口渲染,可直接请求该接口取数",
+        "这个页面完全是静态的",
+        "服务器返回的一定是 HTML",
+        "无需再设置任何请求信息"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-11-6",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-11-6",
+      "type": "choice",
+      "prompt": "下面哪一项属于\"基于请求频率/行为\"的反爬检测?",
+      "options": [
+        "单位时间内请求过多触发限流或封禁 IP",
+        "用 CSS Web 字体混淆数字显示",
+        "在页面里放隐藏链接诱捕爬虫",
+        "对图片加水印"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-11-7",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-11-7",
+      "type": "choice",
+      "prompt": "请求返回 <code>401 Unauthorized</code> 而不是 <code>403 Forbidden</code>,通常意味着?",
+      "options": [
+        "需要先身份认证(登录/凭证),而 403 是已识别身份但没有权限",
+        "服务器内部出错",
+        "请求的资源不存在",
+        "请求完全成功"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-11-8",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-3",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-11-8",
+      "type": "choice",
+      "prompt": "为降低被误判为脚本的概率,较合理且合规的请求头策略是?",
+      "options": [
+        "设置真实 UA,配合合理的频率与必要的 Referer 等常规头",
+        "每次请求随机生成不同 UA 来规避检测",
+        "去掉所有请求头让请求更\"干净\"",
+        "只保留 Cookie,其他头全部删除"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-11-9",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-4",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-11-9",
+      "type": "truefalse",
+      "prompt": "为绕过目标站的登录或付费墙而破解其验证码、伪造访问权限,即使技术上可行,也不属于课程鼓励的合规实践。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-11-10",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-4",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-11-10",
+      "type": "choice",
+      "prompt": "目标站明确声明禁止抓取并设置了访问频率限制,负责任的做法是?",
+      "options": [
+        "尊重限制,降低频率或停止抓取,必要时另寻授权数据源",
+        "不停更换 IP 绕过限制",
+        "加快请求,抢在封禁前多抓一些",
+        "无视声明,继续按原计划抓取"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-12-5",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-12-5",
+      "type": "choice",
+      "prompt": "站点 robots.txt 中的 <code>Disallow: /private/</code> 表示?",
+      "options": [
+        "站点声明不希望爬虫抓取 /private/ 路径下的内容",
+        "法律禁止访问该目录",
+        "该目录一定不存在",
+        "访问该目录必须先登录"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-12-6",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-2",
+    "level": "remember",
+    "paper_base": {
+      "id": "q-12-6",
+      "type": "choice",
+      "prompt": "下面哪一项通常不属于爬虫合规判断需要考虑的维度?",
+      "options": [
+        "页面配色是否美观",
+        "是否遵守协议与 robots.txt",
+        "是否涉及个人信息",
+        "是否影响目标系统正常运行"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-12-7",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-3",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-12-7",
+      "type": "choice",
+      "prompt": "某页面内容对所有人公开,但 robots.txt 明确禁止抓取。合理的处理是?",
+      "options": [
+        "尊重 robots 声明,不抓取或另寻获得授权的数据源",
+        "既然公开,就可以无视 robots 直接抓",
+        "换个 User-Agent 绕开限制再抓",
+        "加快抓取速度,赶在被发现前完成"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-12-8",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-12-8",
+      "type": "choice",
+      "prompt": "抓取用户评论用于学习分析时,为降低个人信息风险,较稳妥的做法是?",
+      "options": [
+        "去除或匿名化姓名、手机号等可直接识别个人的信息",
+        "把所有字段原样完整保存",
+        "尽量多收集字段以备不时之需",
+        "个人信息无需特别考虑"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-13-6",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-1",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-13-6",
+      "type": "truefalse",
+      "prompt": "把所有逻辑(请求、解析、入库、日志)都堆进一个脚本文件,主要问题是难以维护、难以复用,且一处出错很难定位和重跑。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  }
+]

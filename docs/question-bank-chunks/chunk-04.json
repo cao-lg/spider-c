@@ -1,0 +1,466 @@
+[
+  {
+    "id": "q-11-5",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-11-5",
+      "type": "choice",
+      "prompt": "网站通过\"检查请求头里的 User-Agent 是否为常见浏览器\"来拦截脚本,这属于哪类反爬?",
+      "options": [
+        "基于请求特征的身份识别(UA/请求头检测)",
+        "基于 IP 的速率限制",
+        "基于验证码的人机验证",
+        "基于 JavaScript 加密接口的签名校验"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-13-5",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-4",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-13-5",
+      "type": "truefalse",
+      "prompt": "一份负责任的项目交付说明,应当写清数据来源、合规判断、字段含义以及已知缺陷,而不只是贴上能运行的代码。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-01-6",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "choice",
+    "objective_id": "01-environment-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-01-6",
+      "type": "choice",
+      "prompt": "执行 <code>python -m venv .venv</code> 后,想确认当前终端是否已经激活了它,最可靠的做法是?",
+      "options": [
+        "看提示符前是否出现 <code>(.venv)</code>,或用 <code>where pip</code> 看路径是否落在 .venv 目录",
+        "看 Python 版本号是不是 3.10 以上",
+        "只要项目文件夹里有 .venv 目录就一定激活了",
+        "重启一次电脑就会自动激活"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-01-7",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "choice",
+    "objective_id": "01-environment-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-01-7",
+      "type": "choice",
+      "prompt": "在虚拟环境里 <code>pip install requests</code> 后,想同时确认\"装成功了\"且\"装在当前虚拟环境\",最合适的命令是?",
+      "options": [
+        "<code>pip show requests</code>,查看输出的 Location 是否落在 .venv 路径下",
+        "<code>python --version</code>",
+        "用文件管理器看项目目录里有没有新建文件夹",
+        "重新运行一次 <code>python -m venv .venv</code>"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-01-8",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "truefalse",
+    "objective_id": "01-environment-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-01-8",
+      "type": "truefalse",
+      "prompt": "在 requirements.txt 里写 <code>requests==2.31.0</code> 而不是只写 <code>requests</code>,主要目的是锁定版本,让不同机器复原出一致的依赖环境。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-01-9",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "choice",
+    "objective_id": "01-environment-2",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-01-9",
+      "type": "choice",
+      "prompt": "运行脚本报 <code>ModuleNotFoundError: No module named &#34;lxml&#34;</code>,但 <code>pip list</code> 里明明能看到 lxml。最可能的原因是?",
+      "options": [
+        "运行脚本用的 python 与 pip 不属于同一个环境(解释器指向不一致)",
+        "lxml 这个包根本不存在",
+        "pip list 的输出是缓存的,需要清缓存",
+        "脚本文件编码不是 UTF-8"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-02-6",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "choice",
+    "objective_id": "02-http-basics-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-02-6",
+      "type": "choice",
+      "prompt": "请求一个页面返回状态码 <code>500</code>,这说明问题主要出在哪一侧?",
+      "options": [
+        "服务端内部错误,是网站自己的程序出了问题",
+        "客户端请求格式错误,需要改请求参数",
+        "请求的资源不存在",
+        "服务器要求客户端跳转"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-02-7",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-2",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-02-7",
+      "type": "truefalse",
+      "prompt": "只要响应状态码是 <code>200 OK</code>,就一定能断定响应体里就是你要的目标数据。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-02-8",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "choice",
+    "objective_id": "02-http-basics-1",
+    "level": "remember",
+    "paper_base": {
+      "id": "q-02-8",
+      "type": "choice",
+      "prompt": "一个标准的 HTTP 响应报文通常由哪三部分组成?",
+      "options": [
+        "状态行、响应头、响应体",
+        "请求行、请求头、请求体",
+        "URL、方法、查询参数",
+        "状态码、Cookie、JavaScript"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-02-9",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-02-9",
+      "type": "truefalse",
+      "prompt": "HTTP 请求头的名称是大小写敏感的,把 <code>User-Agent</code> 写成 <code>user-agent</code> 服务器就无法识别这个头。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-02-10",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "choice",
+    "objective_id": "02-http-basics-4",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-02-10",
+      "type": "choice",
+      "prompt": "爬一个日文站,响应头没有 charset,<code>resp.text</code> 出现乱码。最稳妥的处理是?",
+      "options": [
+        "根据页面 meta 声明或实际编码,显式设置 <code>resp.encoding</code> 后再取 text",
+        "一律先 <code>resp.content.decode(&#34;utf-8&#34;)</code>,猜错就算了",
+        "把乱码字符用空字符串替换掉",
+        "换一个浏览器再请求一次"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-03-7",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-03-7",
+      "type": "choice",
+      "prompt": "要向接口提交一段 JSON 格式的请求体,requests 中应使用哪个参数?",
+      "options": [
+        "<code>requests.post(url, json={...})</code>",
+        "<code>requests.post(url, params={...})</code>",
+        "<code>requests.get(url, data={...})</code>",
+        "把 JSON 直接拼到 URL 后面"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-03-8",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "truefalse",
+    "objective_id": "03-requests-basics-2",
+    "level": "analyze",
+    "paper_base": {
+      "id": "q-03-8",
+      "type": "truefalse",
+      "prompt": "把 <code>params={&#34;q&#34;: &#34;python 爬虫&#34;}</code> 换成手拼 URL 字符串 <code>?q=python 爬虫</code>,requests 会自动编码空格和中文,效果与 params 完全一样。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "q-03-9",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-03-9",
+      "type": "choice",
+      "prompt": "关于 requests 的 Session 与 Cookie,下列说法正确的是?",
+      "options": [
+        "Session 对象会自动保存响应设置的 Cookie,并在后续请求中带上",
+        "Cookie 只存在服务器端,客户端不保存任何内容",
+        "每次调用 requests.get 都会自动共享同一个登录态",
+        "Session 与 Cookie 没有任何关系"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-03-10",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-4",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-03-10",
+      "type": "choice",
+      "prompt": "在生产环境里调用 <code>requests.get(url)</code> 却不写 timeout,最大的风险是?",
+      "options": [
+        "某个请求可能无限阻塞,导致整个爬虫一直卡住",
+        "请求会被服务器强制加速",
+        "一定返回 403",
+        "requests 会自动跳过这个请求"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-03-11",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-03-11",
+      "type": "choice",
+      "prompt": "想让 requests 在响应为 4xx/5xx 时自动抛出异常,应使用哪个方法?",
+      "options": [
+        "<code>r.raise_for_status()</code>",
+        "<code>r.is_ok()</code>",
+        "<code>r.check_status()</code>",
+        "<code>r.raise_error()</code>"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-04-7",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-04-7",
+      "type": "choice",
+      "prompt": "<code>soup.find(&#34;div&#34;)</code> 与 <code>soup.find_all(&#34;div&#34;)</code> 的返回值区别是?",
+      "options": [
+        "find 返回第一个匹配的 Tag 对象,find_all 返回包含所有匹配 Tag 的列表",
+        "两者都返回列表",
+        "find 返回列表,find_all 返回单个 Tag",
+        "两者返回一个字符串"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-04-8",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-04-8",
+      "type": "choice",
+      "prompt": "<code>soup.select(&#34;div.book span.price&#34;)</code> 中两个选择器之间的空格表示?",
+      "options": [
+        "后代关系:div.book 内部任意层级的 span.price",
+        "直接子元素关系",
+        "相邻兄弟关系",
+        "\"或者\"的关系"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "q-04-9",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "q-04-9",
+      "type": "truefalse",
+      "prompt": "对于 <code>&lt;div&gt;&lt;b&gt;Python&lt;/b&gt;爬虫&lt;/div&gt;</code>,<code>tag.get_text()</code> 会返回 &#34;Python爬虫&#34;(包含子元素 b 里的文本)。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "q-04-10",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-4",
+    "level": "apply",
+    "paper_base": {
+      "id": "q-04-10",
+      "type": "choice",
+      "prompt": "想只选 <code>&lt;ul&gt;</code> 的直接子 <code>&lt;li&gt;</code>,而不选嵌套在 li 里面的孙辈 li,选择器应写?",
+      "options": [
+        "<code>ul &gt; li</code>",
+        "<code>ul li</code>",
+        "<code>ul li li</code>",
+        "<code>ul + li</code>"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  }
+]

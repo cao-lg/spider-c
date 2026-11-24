@@ -1,0 +1,596 @@
+[
+  {
+    "id": "exm-y2-f17",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "fill",
+    "objective_id": "12-ethics-1",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f17",
+      "type": "fill",
+      "prompt": "robots.txt 中用于声明抓取间隔(秒)的指令是 ______。(填英文,小写)",
+      "accept": [
+        "crawl-delay"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "crawl-delay"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f18",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "fill",
+    "objective_id": "12-ethics-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-f18",
+      "type": "fill",
+      "prompt": "采集并发布他人文章时,应尊重原作者的 ______ 权,不应大段复制原文。(填两字)",
+      "accept": [
+        "著作",
+        "版权"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "著作",
+        "版权"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f19",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "fill",
+    "objective_id": "13-final-project-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-f19",
+      "type": "fill",
+      "prompt": "把爬虫拆成抓取、解析、存储等职责单一的模块,这种方式称为 ______ 化。(填两字)",
+      "accept": [
+        "模块",
+        "分层"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "模块",
+        "分层"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-f20",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "fill",
+    "objective_id": "13-final-project-3",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-y2-f20",
+      "type": "fill",
+      "prompt": "记录已抓取 URL、重启后跳过以继续抓取的机制,称为断点 ______。(填两字)",
+      "accept": [
+        "续爬",
+        "续抓"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "续爬",
+        "续抓"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "short",
+    "objective_id": "01-environment-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s01",
+      "type": "short",
+      "prompt": "一句话说明 requirements.txt 的作用(写出关键词即可)。",
+      "keywords": [
+        "依赖",
+        "版本",
+        "安装",
+        "复现",
+        "清单"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "依赖",
+        "版本",
+        "安装",
+        "复现",
+        "清单"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "short",
+    "objective_id": "02-http-basics-4",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s02",
+      "type": "short",
+      "prompt": "一句话说明 3xx 状态码的含义(写出关键词即可)。",
+      "keywords": [
+        "重定向",
+        "跳转",
+        "位置",
+        "location",
+        "临时",
+        "永久"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "重定向",
+        "跳转",
+        "位置",
+        "location",
+        "临时",
+        "永久"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "short",
+    "objective_id": "03-requests-basics-4",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s03",
+      "type": "short",
+      "prompt": "一句话说明为什么 requests 请求要设置 timeout(写出关键词即可)。",
+      "keywords": [
+        "超时",
+        "阻塞",
+        "卡住",
+        "挂起",
+        "等待",
+        "无限"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "超时",
+        "阻塞",
+        "卡住",
+        "挂起",
+        "等待",
+        "无限"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s04",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "short",
+    "objective_id": "03-requests-basics-4",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s04",
+      "type": "short",
+      "prompt": "一句话说明 Session 相比直接 requests.get 的好处(写出关键词即可)。",
+      "keywords": [
+        "会话",
+        "cookie",
+        "复用",
+        "保持",
+        "连接",
+        "登录"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "会话",
+        "cookie",
+        "复用",
+        "保持",
+        "连接",
+        "登录"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s05",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "short",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s05",
+      "type": "short",
+      "prompt": "一句话说明 find 与 find_all 的区别(写出关键词即可)。",
+      "keywords": [
+        "第一个",
+        "所有",
+        "单个",
+        "列表",
+        "全部"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "第一个",
+        "所有",
+        "单个",
+        "列表",
+        "全部"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s06",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "short",
+    "objective_id": "05-xpath-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s06",
+      "type": "short",
+      "prompt": "一句话说明 XPath 中 // 与 / 的区别(写出关键词即可)。",
+      "keywords": [
+        "任意",
+        "层级",
+        "根",
+        "直接",
+        "逐级",
+        "子"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "任意",
+        "层级",
+        "根",
+        "直接",
+        "逐级",
+        "子"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s07",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "short",
+    "objective_id": "06-single-page-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s07",
+      "type": "short",
+      "prompt": "一句话说明\"抓取—解析—存储\"三段式的好处(写出关键词即可)。",
+      "keywords": [
+        "抓取",
+        "解析",
+        "存储",
+        "分离",
+        "解耦",
+        "复用"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "抓取",
+        "解析",
+        "存储",
+        "分离",
+        "解耦",
+        "复用"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s08",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "short",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s08",
+      "type": "short",
+      "prompt": "一句话说明 get_text() 与 str(tag) 的区别(写出关键词即可)。",
+      "keywords": [
+        "文本",
+        "标签",
+        "属性",
+        "字符串",
+        "子节点"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "文本",
+        "标签",
+        "属性",
+        "字符串",
+        "子节点"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s09",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "short",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-s09",
+      "type": "short",
+      "prompt": "一句话说明如何判断分页已到最后一页(写出关键词即可)。",
+      "keywords": [
+        "下一页",
+        "空",
+        "禁用",
+        "终止",
+        "结束",
+        "has_next"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "下一页",
+        "空",
+        "禁用",
+        "终止",
+        "结束",
+        "has_next"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s10",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "short",
+    "objective_id": "08-multi-level-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-s10",
+      "type": "short",
+      "prompt": "一句话说明为什么多级抓取中要隔离单条失败(写出关键词即可)。",
+      "keywords": [
+        "异常",
+        "捕获",
+        "try",
+        "跳过",
+        "重试",
+        "隔离"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "异常",
+        "捕获",
+        "try",
+        "跳过",
+        "重试",
+        "隔离"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s11",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "short",
+    "objective_id": "09-json-and-storage-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s11",
+      "type": "short",
+      "prompt": "一句话说明 json.loads 的作用(写出关键词即可)。",
+      "keywords": [
+        "字符串",
+        "对象",
+        "解析",
+        "字典",
+        "loads"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "字符串",
+        "对象",
+        "解析",
+        "字典",
+        "loads"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s12",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "short",
+    "objective_id": "09-json-and-storage-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s12",
+      "type": "short",
+      "prompt": "一句话说明为什么要做幂等入库(UPSERT)(写出关键词即可)。",
+      "keywords": [
+        "幂等",
+        "重复",
+        "更新",
+        "插入",
+        "主键",
+        "覆盖"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "幂等",
+        "重复",
+        "更新",
+        "插入",
+        "主键",
+        "覆盖"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s13",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "short",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s13",
+      "type": "short",
+      "prompt": "一句话说明为什么 requests 抓到的页面没有浏览器里能看到的数据(写出关键词即可)。",
+      "keywords": [
+        "JavaScript",
+        "js",
+        "渲染",
+        "动态",
+        "执行"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "JavaScript",
+        "js",
+        "渲染",
+        "动态",
+        "执行"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s14",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "short",
+    "objective_id": "11-anti-crawling-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s14",
+      "type": "short",
+      "prompt": "一句话说明 403 状态码通常意味着什么(写出关键词即可)。",
+      "keywords": [
+        "禁止",
+        "拒绝",
+        "权限",
+        "身份",
+        "访问"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "禁止",
+        "拒绝",
+        "权限",
+        "身份",
+        "访问"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s15",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "short",
+    "objective_id": "11-anti-crawling-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s15",
+      "type": "short",
+      "prompt": "一句话说明为什么只改 User-Agent 往往不够(写出关键词即可)。",
+      "keywords": [
+        "请求头",
+        "cookie",
+        "指纹",
+        "特征",
+        "浏览器",
+        "referer"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "请求头",
+        "cookie",
+        "指纹",
+        "特征",
+        "浏览器",
+        "referer"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s16",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "short",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-s16",
+      "type": "short",
+      "prompt": "一句话说明条件等待(如 wait_for_selector)优于固定 sleep 的原因(写出关键词即可)。",
+      "keywords": [
+        "条件",
+        "元素",
+        "固定",
+        "sleep",
+        "稳定",
+        "效率"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "条件",
+        "元素",
+        "固定",
+        "sleep",
+        "稳定",
+        "效率"
+      ]
+    }
+  }
+]

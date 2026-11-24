@@ -1,0 +1,530 @@
+[
+  {
+    "id": "exm-y2-s17",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "short",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s17",
+      "type": "short",
+      "prompt": "一句话说明 robots.txt 的法律/约束地位(写出关键词即可)。",
+      "keywords": [
+        "协议",
+        "规范",
+        "约定",
+        "自愿",
+        "效力",
+        "法律"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "协议",
+        "规范",
+        "约定",
+        "自愿",
+        "效力",
+        "法律"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s18",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "short",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s18",
+      "type": "short",
+      "prompt": "一句话说明\"公开数据不等于可随意收集\"的道理(写出关键词即可)。",
+      "keywords": [
+        "公开",
+        "授权",
+        "合规",
+        "个人信息",
+        "最小",
+        "用途"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "公开",
+        "授权",
+        "合规",
+        "个人信息",
+        "最小",
+        "用途"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s19",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "short",
+    "objective_id": "13-final-project-1",
+    "level": "analyze",
+    "paper_base": {
+      "id": "exm-y2-s19",
+      "type": "short",
+      "prompt": "一句话说明为什么不建议把所有爬虫逻辑写在一个脚本里(写出关键词即可)。",
+      "keywords": [
+        "模块",
+        "分层",
+        "维护",
+        "复用",
+        "调试",
+        "结构"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "模块",
+        "分层",
+        "维护",
+        "复用",
+        "调试",
+        "结构"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s20",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "short",
+    "objective_id": "13-final-project-4",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s20",
+      "type": "short",
+      "prompt": "一句话说明用 logging 代替 print 的好处(写出关键词即可)。",
+      "keywords": [
+        "分级",
+        "日志",
+        "时间",
+        "文件",
+        "过滤",
+        "输出"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "分级",
+        "日志",
+        "时间",
+        "文件",
+        "过滤",
+        "输出"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "code",
+    "objective_id": "01-environment-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c01",
+      "type": "code",
+      "prompt": "给定依赖字符串列表 <code>deps</code>(形如 <code>requests==2.28.0</code>、<code>lxml&gt;=4.9</code>),提取每个字符串里的包名(<code>==</code> 或 <code>&gt;=</code> 前的部分),存入列表 <code>names</code> 并打印。",
+      "starter": "deps = ['requests==2.28.0', 'beautifulsoup4==4.11.1', 'lxml>=4.9']\n\n# TODO: 提取每个依赖的包名存入列表 names\n# 提示: 可用 re.split 按 = < > 切分后取第一段\n# names = ...\nprint(names)",
+      "check": "assert 'names' in globals() and isinstance(names, list), \"请把包名存入列表 names\"\nassert names == ['requests', 'beautifulsoup4', 'lxml'], f\"names 应为 ['requests','beautifulsoup4','lxml'],实际 {names}\"",
+      "codeChecks": [
+        "assert 'names' in globals() and isinstance(names, list), \"请把包名存入列表 names\"",
+        "assert names == ['requests', 'beautifulsoup4', 'lxml'], f\"names 应为 ['requests','beautifulsoup4','lxml'],实际 {names}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "code",
+    "objective_id": "02-http-basics-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c02",
+      "type": "code",
+      "prompt": "给定状态码列表 <code>codes</code>,统计其中 4xx 与 5xx(即 &gt;=400)的个数,存入整数 <code>error_count</code> 并打印。",
+      "starter": "codes = [200, 301, 404, 500, 204, 403]\n\n# TODO: 统计 >=400 的状态码个数存入 error_count\n# error_count = ...\nprint(error_count)",
+      "check": "assert 'error_count' in globals() and isinstance(error_count, int), \"请把个数存入整数 error_count\"\nassert error_count == 3, f\"error_count 应为 3,实际 {error_count}\"",
+      "codeChecks": [
+        "assert 'error_count' in globals() and isinstance(error_count, int), \"请把个数存入整数 error_count\"",
+        "assert error_count == 3, f\"error_count 应为 3,实际 {error_count}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "code",
+    "objective_id": "03-requests-basics-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c03",
+      "type": "code",
+      "prompt": "给定查询参数字典 <code>params</code>,按 key 排序后拼成 <code>key=value</code> 形式、用 <code>&amp;</code> 连接的查询串,存入 <code>query</code> 并打印。",
+      "starter": "params = {'page': 2, 'q': 'python', 'sort': 'new'}\n\n# TODO: 按 key 排序拼成查询串存入 query\n# 例: 'page=2&q=python&sort=new'\n# query = ...\nprint(query)",
+      "check": "assert 'query' in globals() and isinstance(query, str), \"请把查询串存入字符串 query\"\nassert query == 'page=2&q=python&sort=new', f\"query 不符: {query}\"",
+      "codeChecks": [
+        "assert 'query' in globals() and isinstance(query, str), \"请把查询串存入字符串 query\"",
+        "assert query == 'page=2&q=python&sort=new', f\"query 不符: {query}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c04",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "code",
+    "objective_id": "03-requests-basics-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c04",
+      "type": "code",
+      "prompt": "给定空格分隔的词串 <code>text</code>,统计每个单词出现次数,存入字典 <code>freq</code> 并打印。",
+      "starter": "text = \"python requests python json python\"\n\n# TODO: 统计每个单词出现次数存入字典 freq\n# freq = ...\nprint(freq)",
+      "check": "assert 'freq' in globals() and isinstance(freq, dict), \"请把词频存入字典 freq\"\nassert freq == {'python': 3, 'requests': 1, 'json': 1}, f\"freq 不符: {freq}\"",
+      "codeChecks": [
+        "assert 'freq' in globals() and isinstance(freq, dict), \"请把词频存入字典 freq\"",
+        "assert freq == {'python': 3, 'requests': 1, 'json': 1}, f\"freq 不符: {freq}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c05",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "code",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c05",
+      "type": "code",
+      "prompt": "给定 HTML 字符串 <code>html</code>,用 <code>re.findall</code> 提取所有 <code>&lt;li&gt;</code> 标签之间的文本,存入列表 <code>fruits</code> 并打印。",
+      "starter": "import re\nhtml = \"<li>苹果</li><li>香蕉</li><li>橘子</li>\"\n\n# TODO: 用 re.findall 提取所有 li 标签之间的文本存入 fruits\n# 提示: 匹配 <li> 与 </li> 之间的任意内容\n# fruits = ...\nprint(fruits)",
+      "check": "assert 'fruits' in globals() and isinstance(fruits, list), \"请把文本存入列表 fruits\"\nassert fruits == ['苹果', '香蕉', '橘子'], f\"fruits 不符: {fruits}\"",
+      "codeChecks": [
+        "assert 'fruits' in globals() and isinstance(fruits, list), \"请把文本存入列表 fruits\"",
+        "assert fruits == ['苹果', '香蕉', '橘子'], f\"fruits 不符: {fruits}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c06",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "code",
+    "objective_id": "05-xpath-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c06",
+      "type": "code",
+      "prompt": "给定 HTML 字符串 <code>html</code>,用 <code>re.findall</code> 提取所有 <code>href</code> 属性的值,存入列表 <code>links</code> 并打印(模拟 XPath 的 //a/@href)。",
+      "starter": "import re\nhtml = '<a href=\"/p/1\">一</a><a href=\"/p/2\">二</a>'\n\n# TODO: 用 re.findall 提取所有 href 的值存入 links\n# 提示: 匹配 href 后等号加引号包裹的内容\n# links = ...\nprint(links)",
+      "check": "assert 'links' in globals() and isinstance(links, list), \"请把链接存入列表 links\"\nassert links == ['/p/1', '/p/2'], f\"links 不符: {links}\"",
+      "codeChecks": [
+        "assert 'links' in globals() and isinstance(links, list), \"请把链接存入列表 links\"",
+        "assert links == ['/p/1', '/p/2'], f\"links 不符: {links}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c07",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "code",
+    "objective_id": "06-single-page-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c07",
+      "type": "code",
+      "prompt": "给定字典列表 <code>rows</code>,用 <code>csv.DictWriter</code> 写入 <code>StringIO</code>(含表头),结果存入字符串 <code>result</code> 并打印。",
+      "starter": "import csv, io\nrows = [{'name': '苹果', 'price': '5'}, {'name': '香蕉', 'price': '6'}]\nbuf = io.StringIO()\nwriter = csv.DictWriter(buf, fieldnames=['name', 'price'])\n\n# TODO: 写入表头与每一行,把 buf.getvalue() 存入 result\n# ...\nresult = buf.getvalue()\nprint(result)",
+      "check": "assert 'result' in globals() and isinstance(result, str), \"请确保写入后得到字符串 result\"\nassert 'name,price' in result and '苹果,5' in result and '香蕉,6' in result, f\"result 不符: {result}\"",
+      "codeChecks": [
+        "assert 'result' in globals() and isinstance(result, str), \"请确保写入后得到字符串 result\"",
+        "assert 'name,price' in result and '苹果,5' in result and '香蕉,6' in result, f\"result 不符: {result}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c08",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "code",
+    "objective_id": "04-beautifulsoup-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c08",
+      "type": "code",
+      "prompt": "给定文本 <code>text</code>,用 <code>re.findall</code> 提取其中所有整数(字符串形式),存入列表 <code>nums</code> 并打印。",
+      "starter": "import re\ntext = \"共 12 页,当前第 3 页,还有 9 条\"\n\n# TODO: 用 re.findall 提取所有连续数字存入 nums\n# 提示: 匹配一个或多个数字\n# nums = ...\nprint(nums)",
+      "check": "assert 'nums' in globals() and isinstance(nums, list), \"请把数字存入列表 nums\"\nassert nums == ['12', '3', '9'], f\"nums 不符: {nums}\"",
+      "codeChecks": [
+        "assert 'nums' in globals() and isinstance(nums, list), \"请把数字存入列表 nums\"",
+        "assert nums == ['12', '3', '9'], f\"nums 不符: {nums}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c09",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "code",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c09",
+      "type": "code",
+      "prompt": "给定列表页基地址 <code>base</code> 与总页数 <code>total</code>,生成第 1 到 total 页的 URL 列表(格式为 base 加页码),存入 <code>urls</code> 并打印。",
+      "starter": "base = \"https://example.com/list?page=\"\ntotal = 4\n\n# TODO: 生成页码 1..total 的 URL 列表存入 urls\n# urls = ...\nprint(urls)",
+      "check": "assert 'urls' in globals() and isinstance(urls, list), \"请把 URL 存入列表 urls\"\nassert urls == ['https://example.com/list?page=1', 'https://example.com/list?page=2', 'https://example.com/list?page=3', 'https://example.com/list?page=4'], f\"urls 不符: {urls}\"",
+      "codeChecks": [
+        "assert 'urls' in globals() and isinstance(urls, list), \"请把 URL 存入列表 urls\"",
+        "assert urls == ['https://example.com/list?page=1', 'https://example.com/list?page=2', 'https://example.com/list?page=3', 'https://example.com/list?page=4'], f\"urls 不符: {urls}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c10",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "code",
+    "objective_id": "08-multi-level-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c10",
+      "type": "code",
+      "prompt": "给定可能含重复的详情页 URL 列表 <code>urls</code>,去重并保持原有顺序,存入列表 <code>unique</code> 并打印。",
+      "starter": "urls = ['/p/1', '/p/2', '/p/1', '/p/3', '/p/2']\n\n# TODO: 去重且保持原有顺序存入 unique\n# 提示: dict.fromkeys 能保序去重\n# unique = ...\nprint(unique)",
+      "check": "assert 'unique' in globals() and isinstance(unique, list), \"请把结果存入列表 unique\"\nassert unique == ['/p/1', '/p/2', '/p/3'], f\"unique 不符: {unique}\"",
+      "codeChecks": [
+        "assert 'unique' in globals() and isinstance(unique, list), \"请把结果存入列表 unique\"",
+        "assert unique == ['/p/1', '/p/2', '/p/3'], f\"unique 不符: {unique}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c11",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "code",
+    "objective_id": "09-json-and-storage-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c11",
+      "type": "code",
+      "prompt": "给定 JSON 字符串 <code>raw</code>,解析后取出 <code>meta.count</code> 的值,存入整数 <code>count</code> 并打印。",
+      "starter": "import json\nraw = '{\"meta\": {\"count\": 3}, \"items\": [1, 2, 3]}'\nobj = json.loads(raw)\n\n# TODO: 取出 meta 里的 count 存入整数 count\n# count = ...\nprint(count)",
+      "check": "assert 'count' in globals() and isinstance(count, int), \"请把个数存入整数 count\"\nassert count == 3, f\"count 应为 3,实际 {count}\"",
+      "codeChecks": [
+        "assert 'count' in globals() and isinstance(count, int), \"请把个数存入整数 count\"",
+        "assert count == 3, f\"count 应为 3,实际 {count}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c12",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "code",
+    "objective_id": "09-json-and-storage-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c12",
+      "type": "code",
+      "prompt": "给定 <code>(id, name)</code> 元组列表 <code>records</code>,以 id 为键、name 为值构建字典 <code>store</code>(重复 id 由后者覆盖),并打印。",
+      "starter": "records = [(1, '苹果'), (2, '香蕉'), (1, '红富士')]\n\n# TODO: 以 id 为键构建字典 store,重复 id 后者覆盖\n# store = ...\nprint(store)",
+      "check": "assert 'store' in globals() and isinstance(store, dict), \"请把结果存入字典 store\"\nassert store == {1: '红富士', 2: '香蕉'}, f\"store 不符: {store}\"",
+      "codeChecks": [
+        "assert 'store' in globals() and isinstance(store, dict), \"请把结果存入字典 store\"",
+        "assert store == {1: '红富士', 2: '香蕉'}, f\"store 不符: {store}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c13",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "code",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c13",
+      "type": "code",
+      "prompt": "给定 HTML 字符串 <code>html</code>,用 <code>re.sub</code> 去掉所有类似 <code>&lt;...&gt;</code> 的标签,得到纯文本存入 <code>plain</code> 并打印。",
+      "starter": "import re\nhtml = \"<div><p>标题</p><p>正文</p></div>\"\n\n# TODO: 用 re.sub 把 < 开头、> 结尾的标签替换为空串,纯文本存入 plain\n# plain = ...\nprint(plain)",
+      "check": "assert 'plain' in globals() and isinstance(plain, str), \"请把纯文本存入字符串 plain\"\nassert plain == '标题正文', f\"plain 应为 '标题正文',实际 {plain!r}\"",
+      "codeChecks": [
+        "assert 'plain' in globals() and isinstance(plain, str), \"请把纯文本存入字符串 plain\"",
+        "assert plain == '标题正文', f\"plain 应为 '标题正文',实际 {plain!r}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c14",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "code",
+    "objective_id": "11-anti-crawling-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c14",
+      "type": "code",
+      "prompt": "给定请求头字典 <code>headers</code> 与 Cookie 字符串 <code>cookie</code>,把 Cookie 写入 headers 的 <code>Cookie</code> 键(若已有则覆盖),并打印 headers。",
+      "starter": "headers = {'User-Agent': 'Mozilla/5.0'}\ncookie = 'session=abc123; token=xyz'\n\n# TODO: 把 cookie 存入 headers['Cookie']\n# ...\nprint(headers)",
+      "check": "assert isinstance(headers, dict), \"headers 应保持字典\"\nassert headers.get('Cookie') == 'session=abc123; token=xyz', f\"Cookie 不符: {headers}\"",
+      "codeChecks": [
+        "assert isinstance(headers, dict), \"headers 应保持字典\"",
+        "assert headers.get('Cookie') == 'session=abc123; token=xyz', f\"Cookie 不符: {headers}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c15",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "code",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c15",
+      "type": "code",
+      "prompt": "给定渲染后的 HTML 字符串 <code>html</code> 与标记串 <code>marker</code>,判断 html 中是否包含 marker,把布尔结果存入 <code>has_marker</code> 并打印。",
+      "starter": "html = \"<html><body><div id='app'></div></body></html>\"\nmarker = \"<\" + \"script\"\n\n# TODO: 判断 html 是否包含 marker,布尔值存入 has_marker\n# has_marker = ...\nprint(has_marker)",
+      "check": "assert 'has_marker' in globals() and isinstance(has_marker, bool), \"请把结果存入布尔变量 has_marker\"\nassert has_marker is False, f\"has_marker 应为 False,实际 {has_marker}\"",
+      "codeChecks": [
+        "assert 'has_marker' in globals() and isinstance(has_marker, bool), \"请把结果存入布尔变量 has_marker\"",
+        "assert has_marker is False, f\"has_marker 应为 False,实际 {has_marker}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c16",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "code",
+    "objective_id": "11-anti-crawling-4",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c16",
+      "type": "code",
+      "prompt": "给定初始等待 <code>base</code> 与重试次数 <code>retries</code>,用列表推导式生成指数退避秒数(共 retries 项),存入 <code>delays</code> 并打印。",
+      "starter": "base = 1\nretries = 4\n\n# TODO: 生成指数退避秒数 [1, 2, 4, 8] 存入 delays\n# delays = ...\nprint(delays)",
+      "check": "assert 'delays' in globals() and isinstance(delays, list), \"请把结果存入列表 delays\"\nassert delays == [1, 2, 4, 8], f\"delays 应为 [1,2,4,8],实际 {delays}\"",
+      "codeChecks": [
+        "assert 'delays' in globals() and isinstance(delays, list), \"请把结果存入列表 delays\"",
+        "assert delays == [1, 2, 4, 8], f\"delays 应为 [1,2,4,8],实际 {delays}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  }
+]

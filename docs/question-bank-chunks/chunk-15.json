@@ -1,0 +1,102 @@
+[
+  {
+    "id": "exm-y2-c17",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "code",
+    "objective_id": "12-ethics-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c17",
+      "type": "code",
+      "prompt": "给定 robots.txt 的行列表 <code>lines</code>,提取所有 <code>Disallow:</code> 路径(去掉前缀并 strip),存入列表 <code>blocked</code> 并打印。",
+      "starter": "lines = ['User-agent: *', 'Disallow: /admin', 'Disallow: /private', 'Allow: /']\n\n# TODO: 提取所有 Disallow 路径存入 blocked\n# blocked = ...\nprint(blocked)",
+      "check": "assert 'blocked' in globals() and isinstance(blocked, list), \"请把路径存入列表 blocked\"\nassert blocked == ['/admin', '/private'], f\"blocked 不符: {blocked}\"",
+      "codeChecks": [
+        "assert 'blocked' in globals() and isinstance(blocked, list), \"请把路径存入列表 blocked\"",
+        "assert blocked == ['/admin', '/private'], f\"blocked 不符: {blocked}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c18",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "code",
+    "objective_id": "13-final-project-4",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c18",
+      "type": "code",
+      "prompt": "给定日志行列表 <code>logs</code>,统计其中包含字符串 <code>ERROR</code> 的行数,存入整数 <code>err_count</code> 并打印。",
+      "starter": "logs = ['INFO ok', 'ERROR failed', 'ERROR retry', 'INFO done']\n\n# TODO: 统计包含 'ERROR' 的行数存入 err_count\n# err_count = ...\nprint(err_count)",
+      "check": "assert 'err_count' in globals() and isinstance(err_count, int), \"请把条数存入整数 err_count\"\nassert err_count == 2, f\"err_count 应为 2,实际 {err_count}\"",
+      "codeChecks": [
+        "assert 'err_count' in globals() and isinstance(err_count, int), \"请把条数存入整数 err_count\"",
+        "assert err_count == 2, f\"err_count 应为 2,实际 {err_count}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c19",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "code",
+    "objective_id": "12-ethics-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c19",
+      "type": "code",
+      "prompt": "给定数据字典 <code>data</code> 与敏感字段集合 <code>sensitive</code>,生成去掉敏感字段的新字典 <code>clean</code>(不修改原字典),并打印。",
+      "starter": "data = {'title': '新闻', 'phone': '13800000000', 'id_card': 'X', 'author': '张三'}\nsensitive = {'phone', 'id_card'}\n\n# TODO: 过滤掉敏感字段,结果存入新字典 clean\n# clean = ...\nprint(clean)",
+      "check": "assert 'clean' in globals() and isinstance(clean, dict), \"请把结果存入字典 clean\"\nassert clean == {'title': '新闻', 'author': '张三'}, f\"clean 不符: {clean}\"",
+      "codeChecks": [
+        "assert 'clean' in globals() and isinstance(clean, dict), \"请把结果存入字典 clean\"",
+        "assert clean == {'title': '新闻', 'author': '张三'}, f\"clean 不符: {clean}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c20",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "code",
+    "objective_id": "13-final-project-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c20",
+      "type": "code",
+      "prompt": "给定已抓取 URL 集合 <code>crawled</code> 与候选 URL 列表 <code>candidates</code>,找出尚未抓取的 URL(保持原有顺序),存入列表 <code>todo</code> 并打印。",
+      "starter": "crawled = {'/p/1', '/p/2'}\ncandidates = ['/p/1', '/p/2', '/p/3', '/p/4']\n\n# TODO: 找出未抓取的 URL 存入 todo(保持顺序)\n# todo = ...\nprint(todo)",
+      "check": "assert 'todo' in globals() and isinstance(todo, list), \"请把结果存入列表 todo\"\nassert todo == ['/p/3', '/p/4'], f\"todo 不符: {todo}\"",
+      "codeChecks": [
+        "assert 'todo' in globals() and isinstance(todo, list), \"请把结果存入列表 todo\"",
+        "assert todo == ['/p/3', '/p/4'], f\"todo 不符: {todo}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  }
+]
