@@ -144,12 +144,17 @@ function renderChoices(options: string[], selected: string[]): void {
     .join('');
 }
 
+function closeEditor(): void {
+  el('qb-editor-modal').hidden = true;
+  editing = null;
+}
+
 function openEditor(id: string): void {
   const row = rows.find((r) => r.id === id);
   if (!row) return;
   editing = row;
   const type = row.type;
-  el('qb-editor').hidden = false;
+  el('qb-editor-modal').hidden = false;
   el('qb-edit-title').textContent = `编辑题目 · ${row.id} · ${TYPE_LABEL[type] ?? type}`;
   el<HTMLTextAreaElement>('qb-prompt').value = row.paperBase?.prompt ?? '';
   el<HTMLInputElement>('qb-points').value = String(row.objectiveBase?.points ?? 10);
@@ -184,7 +189,6 @@ function openEditor(id: string): void {
     el<HTMLTextAreaElement>('qb-check').value = row.paperBase?.check ?? '';
     updateCheckCount();
   }
-  el('qb-editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function lines(id: string): string[] {
@@ -252,8 +256,7 @@ async function save(): Promise<void> {
   });
   if (error) { editorSay(`保存失败:${errorMessage(error)}`, 'error'); return; }
   editorSay('已保存。新创建的考试将使用新题目;已发布/已组卷的考试保留原卷快照。');
-  el('qb-editor').hidden = true;
-  editing = null;
+  closeEditor();
   await load();
 }
 
@@ -269,7 +272,14 @@ function bind(): void {
   });
   el<HTMLTextAreaElement>('qb-check').addEventListener('input', updateCheckCount);
   el('qb-save').addEventListener('click', () => void save());
-  el('qb-cancel').addEventListener('click', () => { el('qb-editor').hidden = true; editing = null; });
+  el('qb-cancel').addEventListener('click', closeEditor);
+  el('qb-close').addEventListener('click', closeEditor);
+  el('qb-editor-modal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeEditor();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeEditor();
+  });
 }
 
 function renderAuth(next: CloudSessionData): void {
@@ -277,7 +287,7 @@ function renderAuth(next: CloudSessionData): void {
   const allowed = Boolean(next);
   el('qb-locked').hidden = allowed;
   el('qb-body').hidden = !allowed;
-  el('qb-editor').hidden = true;
+  el('qb-editor-modal').hidden = true;
   editing = null;
   if (!allowed) return;
   void isTeacher(next).then((teacher) => {

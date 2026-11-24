@@ -53,41 +53,49 @@ const units = unitOptions();
       </div>
     </section>
 
-    <section id="qb-editor" class="report-card" hidden>
-      <div class="report-card-title" id="qb-edit-title">编辑题目</div>
-      <div class="account-form">
-        <label>题干(支持 HTML,如 &lt;code&gt;) <textarea id="qb-prompt" rows="4"></textarea></label>
-        <label>分值 <input id="qb-points" type="number" min="1" max="100" value="10" /></label>
+  </div>
 
-        <label id="qb-options-row" hidden>选项(每行一个) <textarea id="qb-options" rows="6" spellcheck="false"></textarea></label>
-        <div id="qb-answer-row" class="qb-answer-box" hidden>
-          <span class="qb-label">正确答案(勾选)</span>
-          <div id="qb-answer-choices" class="qb-choices"></div>
-        </div>
-        <div id="qb-truefalse-row" class="qb-answer-box" hidden>
-          <span class="qb-label">正确答案</span>
-          <label class="qb-choice"><input id="qb-tf-true" type="radio" name="qb-tf" value="T" /> 正确</label>
-          <label class="qb-choice"><input id="qb-tf-false" type="radio" name="qb-tf" value="F" /> 错误</label>
-        </div>
+  <div id="qb-editor-modal" class="exam-preview-modal" hidden>
+    <div class="exam-preview-dialog qb-editor-dialog">
+      <div class="exam-preview-head">
+        <h3 id="qb-edit-title">编辑题目</h3>
+        <button id="qb-close" type="button" class="btn sm">关闭</button>
+      </div>
+      <div class="exam-preview-body qb-editor-body">
+        <div class="account-form">
+          <label>题干(支持 HTML,如 &lt;code&gt;) <textarea id="qb-prompt" rows="4"></textarea></label>
+          <label>分值 <input id="qb-points" type="number" min="1" max="100" value="10" /></label>
 
-        <label id="qb-accept-row" hidden>可接受答案(每行一个,忽略大小写与首尾空白) <textarea id="qb-accept" rows="4"></textarea></label>
-        <label id="qb-keywords-row" hidden>命中关键词(每行一个) <textarea id="qb-keywords" rows="4"></textarea></label>
+          <label id="qb-options-row" hidden>选项(每行一个) <textarea id="qb-options" rows="6" spellcheck="false"></textarea></label>
+          <div id="qb-answer-row" class="qb-answer-box" hidden>
+            <span class="qb-label">正确答案(勾选)</span>
+            <div id="qb-answer-choices" class="qb-choices"></div>
+          </div>
+          <div id="qb-truefalse-row" class="qb-answer-box" hidden>
+            <span class="qb-label">正确答案</span>
+            <label class="qb-choice"><input id="qb-tf-true" type="radio" name="qb-tf" value="T" /> 正确</label>
+            <label class="qb-choice"><input id="qb-tf-false" type="radio" name="qb-tf" value="F" /> 错误</label>
+          </div>
 
-        <div id="qb-code-row" hidden>
-          <label>预置代码(学生编辑器初始内容) <textarea id="qb-starter" rows="8" spellcheck="false" class="mono"></textarea></label>
-          <label>隐藏判分断言(每行一条 assert;前置变量行会并入下一条断言) <textarea id="qb-check" rows="8" spellcheck="false" class="mono"></textarea></label>
-          <p id="qb-check-count" class="report-hint"></p>
-        </div>
+          <label id="qb-accept-row" hidden>可接受答案(每行一个,忽略大小写与首尾空白) <textarea id="qb-accept" rows="4"></textarea></label>
+          <label id="qb-keywords-row" hidden>命中关键词(每行一个) <textarea id="qb-keywords" rows="4"></textarea></label>
 
-        <label>解析(仅教师可见,可留空) <textarea id="qb-explanation" rows="2"></textarea></label>
-        <p class="report-hint">保存时会同步更新卷面字段、判分规则与教师元数据;编程题评分点按 assert 自动切分。</p>
-        <p id="qb-save-msg" class="report-hint" role="status" aria-live="polite"></p>
-        <div class="btn-row">
-          <button id="qb-save" type="button" class="btn primary">保存题目</button>
-          <button id="qb-cancel" type="button" class="btn">取消</button>
+          <div id="qb-code-row" hidden>
+            <label>预置代码(学生编辑器初始内容) <textarea id="qb-starter" rows="8" spellcheck="false" class="mono"></textarea></label>
+            <label>隐藏判分断言(每行一条 assert;前置变量行会并入下一条断言) <textarea id="qb-check" rows="8" spellcheck="false" class="mono"></textarea></label>
+            <p id="qb-check-count" class="report-hint"></p>
+          </div>
+
+          <label>解析(仅教师可见,可留空) <textarea id="qb-explanation" rows="2"></textarea></label>
+          <p class="report-hint">保存时会同步更新卷面字段、判分规则与教师元数据;编程题评分点按 assert 自动切分。</p>
+          <p id="qb-save-msg" class="report-hint" role="status" aria-live="polite"></p>
+          <div class="btn-row">
+            <button id="qb-save" type="button" class="btn primary">保存题目</button>
+            <button id="qb-cancel" type="button" class="btn">取消</button>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
   </div>
 </Site>
 

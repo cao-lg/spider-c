@@ -4011,3 +4011,20 @@ button {
   font-size: 0.9rem;
   line-height: 1.6;
 }
+
+/* 题库编辑弹窗 */
+.qb-editor-dialog {
+  width: min(720px, 100%);
+}
+.qb-editor-body {
+  max-height: 80vh;
+}
+.qb-editor-body .account-form > label,
+.qb-editor-body .qb-answer-box,
+.qb-editor-body #qb-code-row {
+  display: block;
+  margin-bottom: 0.9rem;
+}
+.qb-editor-body .btn-row {
+  margin-top: 1rem;
+}
