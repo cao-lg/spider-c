@@ -286,6 +286,17 @@ export function variantLabel(index: number): string {
   return String.fromCharCode(65 + index);
 }
 
+/**
+ * 把数组切成不超过 size 的连续小块。
+ * 用于把整套试卷切成小块分批写入,规避云端网关的请求体体积阈值。
+ */
+export function chunkArray<T>(items: T[], size: number): T[][] {
+  const n = Math.max(1, Math.floor(size));
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += n) out.push(items.slice(i, i + n));
+  return out;
+}
+
 export interface PaperVariant {
   label: string;
   paper: ExamQuestion[];

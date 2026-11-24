@@ -14,7 +14,7 @@ import { examQuestionsExtra } from '../../src/data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../../src/data/exam-questions-extra2.ts';
 import { conceptQuestions } from '../../src/data/questions.ts';
 import { lessons } from '../../src/data/course.ts';
-import { buildPaper, buildVariants, assignVariant, hashSeed, seededShuffle, variantLabel, gradeQuestion, countQuestionsByType, splitCheckPoints, codeRatioValue, DEFAULT_POINTS_BY_TYPE } from '../../src/lib/exam-data.ts';
+import { buildPaper, buildVariants, assignVariant, hashSeed, seededShuffle, variantLabel, gradeQuestion, countQuestionsByType, chunkArray, splitCheckPoints, codeRatioValue, DEFAULT_POINTS_BY_TYPE } from '../../src/lib/exam-data.ts';
 
 const extQuestions = [...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
 const EXT_TYPES = ['multi', 'fill', 'short', 'code'] as const;
@@ -260,3 +260,51 @@ test('countQuestionsByType:单个单元只统计该单元题目', () => {
   const none = countQuestionsByType('__not_exist__');
   assert.deepEqual(none, { choice: 0, truefalse: 0, multi: 0, fill: 0, short: 0, code: 0 });
 });
+
+
+// ── 分块写入:把整卷切成小块规避 WAF 体积阈值 ──
+test('chunkArray:按大小切块,不丢题不重复,末块可不足', () => {
+  const xs = Array.from({ length: 44 }, (_, i) => i);
+  const chunks = chunkArray(xs, 16);
+  assert.equal(chunks.length, 3);
+  assert.deepEqual(chunks.map((c) => c.length), [16, 16, 12]);
+  assert.deepEqual(chunks.flat(), xs, '切块后重新拼接必须与原数组完全一致');
+  assert.deepEqual(chunkArray([], 16), []);
+  assert.deepEqual(chunkArray([1, 2, 3], 10), [[1, 2, 3]]);
+});
+
+test('每套卷分块后每块体积都低于网关阈值(按用户44题配置实测)', () => {
+  const plan = { choice: 10, truefalse: 10, multi: 10, fill: 10, short: 0, code: 4 };
+  const pts = { choice: 1, truefalse: 1, multi: 2, fill: 2, short: 10, code: 10 };
+  const built = buildVariants('', 44, 1, plan, 3, pts);
+  const objFor = (paper: { id: string }[]) => {
+    const o: Record<string, unknown> = {};
+    for (const q of paper) if (built.objective[q.id]) o[q.id] = built.objective[q.id];
+    return o;
+  };
+  const bytes = (o: unknown) => Buffer.byteLength(escapeJsonForWafForTest(JSON.stringify(o)));
+  const LIMIT = 16 * 1024;
+  // 每套卷的每一块单独估算请求体(复刻 exam_append_variant_chunk 参数)
+  for (const v of built.variants) {
+    for (const part of chunkArray(v.paper, 16)) {
+      const body = { p_exam_id: 999, p_label: v.label, p_paper: part, p_objective: objFor(part) };
+      assert.ok(bytes(body) < LIMIT, `${v.label} 卷一块 ${(bytes(body)/1024).toFixed(1)}KB 应低于 ${LIMIT/1024}KB`);
+    }
+  }
+  // A→B→C 顺序写入后恰好三套,下标与卷别一致
+  assert.deepEqual(built.variants.map((v) => v.label), ['A', 'B', 'C']);
+});
+
+// 与生产一致的转义估算(内联,避免测试依赖 fetch 环境)
+function escapeJsonForWafForTest(json: string): string {
+  const bad = new Set(['<', '>', '{', '}', '|', '&', '`', '$', '(', ')', ';', '=', "'", '"']);
+  let out = '', inStr = false;
+  for (let i = 0; i < json.length; i++) {
+    const ch = json[i];
+    if (!inStr) { out += ch; if (ch === '"') inStr = true; continue; }
+    if (ch === '\\') { out += ch; i += 1; if (i < json.length) out += json[i]; continue; }
+    if (ch === '"') { inStr = false; out += ch; continue; }
+    out += bad.has(ch) ? `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}` : ch;
+  }
+  return out;
+}

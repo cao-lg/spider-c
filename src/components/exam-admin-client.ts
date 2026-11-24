@@ -6,7 +6,7 @@
  */
 import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '../lib/cloud';
 import type { CloudSessionData } from '../lib/cloud';
-import { buildVariants, gradeQuestion, countQuestionsByType, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
+import { buildVariants, gradeQuestion, countQuestionsByType, chunkArray, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
 import type { ExamQuestion } from '../lib/exam-data';
 
 interface ExamAdminRow {
@@ -342,7 +342,7 @@ async function createExam(): Promise<void> {
   }
 
   const examId = (created.data[0] as { id: number }).id;
-  // 答案表先只放主卷规则;后续每追加一套卷,服务端会把该套规则合并进来。
+  // 答案表先只放主卷规则;后续每写入一块题目,服务端会把该块规则合并进来。
   const key = await cloud.database.from('exam_keys').insert({
     exam_id: examId,
     objective: objectiveFor(primaryPaper),
@@ -357,21 +357,28 @@ async function createExam(): Promise<void> {
     return;
   }
 
-  // 逐套追加平行卷(B/C/...):每次只提交一套卷,请求体约 18KB,远低于网关阈值。
+  // 分块写入平行卷(A/B/C 全部):每块约 16 题 / 7.7KB,远低于网关约 16KB 的体积阈值。
+  // 关键:服务端 exam_start 按 variants 数组"下标"分配卷,必须把 A 卷也写进去,
+  // 否则学生只能拿到 B/C 两套。按 A→B→C 顺序追加,保证数组下标与卷别一致。
   if (isMulti) {
-    for (let i = 1; i < built.variants.length; i += 1) {
-      const variant = built.variants[i];
-      msg('exam-create-msg', `正在追加第 ${i + 1}/${built.variants.length} 套卷…`);
-      const { error } = await cloud.database.rpc('exam_append_variant', {
-        p_exam_id: examId,
-        p_variant: variant,
-        p_objective: objectiveFor(variant.paper),
-      });
-      if (error) {
-        button.disabled = false;
-        msg('exam-create-msg', `第 ${i + 1} 套卷追加失败:${errorMessage(error)}(试卷保持草稿,可删除后重试)`, 'error');
-        await loadExams();
-        return;
+    const CHUNK = 16;
+    for (const variant of built.variants) {
+      const parts = chunkArray(variant.paper, CHUNK);
+      for (let c = 0; c < parts.length; c += 1) {
+        const part = parts[c];
+        msg('exam-create-msg', `正在写入 ${variant.label} 卷 第 ${c + 1}/${parts.length} 块…`);
+        const { error } = await cloud.database.rpc('exam_append_variant_chunk', {
+          p_exam_id: examId,
+          p_label: variant.label,
+          p_paper: part,
+          p_objective: objectiveFor(part),
+        });
+        if (error) {
+          button.disabled = false;
+          msg('exam-create-msg', `${variant.label} 卷写入失败:${errorMessage(error)}(试卷保持草稿,可删除后重试)`, 'error');
+          await loadExams();
+          return;
+        }
       }
     }
   }
