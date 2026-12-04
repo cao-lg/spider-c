@@ -12,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { lessons, units, unitTests, courseTests } from '../src/data/course.ts';
-import { lessonTasks, unitTestTasks } from '../src/data/tasks.ts';
+import { lessonTasks, lessonTaskList, allLessonTasks, unitTestTasks } from '../src/data/tasks.ts';
 import { conceptQuestions, misconceptionLabels } from '../src/data/questions.ts';
 import { designList } from '../src/data/design.ts';
 import { examQuestions } from '../src/data/exam-questions.ts';
@@ -112,12 +112,26 @@ for (const lesson of lessons) {
 const lessonIds = new Set(lessons.map((l) => l.id));
 const unitIds = new Set(units.map((u) => u.id));
 
+const taskIds = new Set<string>();
 for (const key of Object.keys(lessonTasks)) {
   if (!lessonIds.has(key)) fail(`tasks.ts 中的 lessonTasks['${key}'] 没有对应课程`);
-  const t = lessonTasks[key];
-  if (!t.starter?.trim()) fail(`任务 ${t.id} 缺少 starter`);
-  if (!t.check?.trim()) fail(`任务 ${t.id} 缺少 check 判分逻辑`);
-  if (!(t.maxScore > 0)) fail(`任务 ${t.id} 的 maxScore 非法`);
+  const list = lessonTaskList(key);
+  if (list.length === 0) fail(`课程 ${key} 的任务列表为空`);
+  // 分层步骤要能按序号读:多任务课的标题必须带「步骤 k/n」
+  if (list.length > 1) {
+    list.forEach((t, i) => {
+      if (!t.title.includes(`步骤 ${i + 1}/${list.length}`)) {
+        fail(`多任务课 ${key} 的第 ${i + 1} 个任务标题应含「步骤 ${i + 1}/${list.length}」`);
+      }
+    });
+  }
+  for (const t of list) {
+    if (taskIds.has(t.id)) fail(`任务 id 重复:${t.id}`);
+    taskIds.add(t.id);
+    if (!t.starter?.trim()) fail(`任务 ${t.id} 缺少 starter`);
+    if (!t.check?.trim()) fail(`任务 ${t.id} 缺少 check 判分逻辑`);
+    if (!(t.maxScore > 0)) fail(`任务 ${t.id} 的 maxScore 非法`);
+  }
 }
 
 for (const key of Object.keys(unitTestTasks)) {
@@ -189,7 +203,7 @@ for (const q of conceptQuestions) {
 }
 for (const [objectiveId, lessonId] of lessonOfObjective) {
   const hasConcept = (conceptByObjective.get(objectiveId) ?? 0) > 0;
-  const hasTask = Boolean(lessonTasks[lessonId]);
+  const hasTask = lessonTaskList(lessonId).length > 0;
   if (!hasConcept && !hasTask) {
     fail(`目标 ${objectiveId} 既没有概念题,也没有课内实操任务,无法评价`);
   }
@@ -323,6 +337,6 @@ if (errors.length > 0) {
 console.log(
   `✓ 目录校验通过:${lessons.length} 课 / ${units.length} 单元 / ${unitTests.length} 单元测 / ` +
     `${courseTestTargets} 套综合测试 / ${conceptQuestions.length} 道概念题 / ` +
-    `${Object.keys(lessonTasks).length + taskCount} 个实操任务 / ${designList.length} 张设计卡 / ` +
+    `${allLessonTasks().length + taskCount} 个实操任务 / ${designList.length} 张设计卡 / ` +
     `教师数据链路 ${teacherChainFiles.length} 个文件齐备`,
 );

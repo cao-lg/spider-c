@@ -1269,6 +1269,30 @@ button {
   overflow: hidden;
 }
 
+/* 一课多任务(如结课项目分步交付)的总说明 */
+.task-steps-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 1.6em 0 -0.6em;
+  padding: 0.75em 1em;
+  border-left: 3px solid var(--primary);
+  background: var(--primary-soft);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+
+.task-steps-head strong {
+  font-size: 0.95rem;
+  color: var(--text-1);
+}
+
+/* 步骤卡之间的间隔略收紧,视觉上更像一组 */
+.task-steps-head + .code-exercise {
+  margin-top: 1em;
+}
+
 .code-exercise-head {
   display: flex;
   align-items: center;

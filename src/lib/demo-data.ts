@@ -6,7 +6,7 @@ import type { LearningData, MistakeRecord, QuestionAnswer } from './types.ts';
 import { defaultData } from './schema.ts';
 import { lessons } from '../data/course.ts';
 import { conceptQuestions, lessonQuizId } from '../data/questions.ts';
-import { lessonTasks } from '../data/tasks.ts';
+import { lessonTaskList } from '../data/tasks.ts';
 import {
   DEFAULT_CLASS_A,
   DEFAULT_CLASS_B,
@@ -79,17 +79,19 @@ function demoLearningData(spec: Spec, now: number, index: number): LearningData 
         lessonId: l.id,
       },
     ];
-    d.practice[lessonTasks[l.id]?.id ?? `ex-${l.id}`] = [
-      {
-        ts: now - (spec.completed - i) * 86400000 + 1000,
-        score: Math.round(spec.mastery * 10),
-        maxScore: 10,
-        ratio: spec.mastery,
-        passed: spec.mastery >= 0.6,
-        skills: l.skills,
-        lessonId: l.id,
-      },
-    ];
+    for (const t of lessonTaskList(l.id)) {
+      d.practice[t.id] = [
+        {
+          ts: now - (spec.completed - i) * 86400000 + 1000,
+          score: Math.round(spec.mastery * t.maxScore),
+          maxScore: t.maxScore,
+          ratio: spec.mastery,
+          passed: spec.mastery >= 0.6,
+          skills: t.skills.length > 0 ? t.skills : l.skills,
+          lessonId: l.id,
+        },
+      ];
+    }
   });
 
   const addMistake = (key: string, resolved: boolean, seq: number) => {

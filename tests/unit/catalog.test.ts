@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { lessons, units, skillDomains } from '../../src/data/course.ts';
 import { conceptQuestions, misconceptionLabels, pickUnitConceptQuestions } from '../../src/data/questions.ts';
 import { lessonDesigns, designList } from '../../src/data/design.ts';
-import { lessonTasks } from '../../src/data/tasks.ts';
+import { lessonTaskList, allLessonTasks, lessonTasks } from '../../src/data/tasks.ts';
 
 const lessonIds = new Set(lessons.map((l) => l.id));
 const unitIds = new Set(units.map((u) => u.id));
@@ -149,7 +149,7 @@ test('每个目标都被至少一种评价覆盖(概念题或实操任务)', () 
   for (const d of designList) {
     for (const o of d.objectives) {
       const concept = conceptQuestions.filter((q) => q.objectiveId === o.id).length;
-      const task = Boolean(lessonTasks[d.lessonId]);
+      const task = lessonTaskList(d.lessonId).length > 0;
       assert.ok(concept > 0 || task, `${o.id} 既无概念题也无实操任务覆盖——"教了但不评"`);
     }
   }
@@ -243,4 +243,41 @@ test('单元概念卷:卷面按课时先后排序', () => {
   const lessonsOrder = lessons.map((l) => l.id);
   const seq = picked.map((q) => lessonsOrder.indexOf(q.lessonId));
   assert.deepEqual(seq, [...seq].sort((x, y) => x - y), '卷面应按课时顺序排列');
+});
+
+// ── 课内任务结构:一课可以有多个步骤任务 ──────────────────────────
+
+test('课内任务 id 全局唯一', () => {
+  const seen = new Set<string>();
+  for (const t of allLessonTasks()) {
+    assert.ok(!seen.has(t.id), `任务 id 重复:${t.id}`);
+    seen.add(t.id);
+  }
+});
+
+test('多步骤课的每一步都带步骤序号,且各自可独立判分', () => {
+  for (const entry of Object.values(lessonTasks)) {
+    const list = Array.isArray(entry) ? entry : [entry];
+    if (list.length < 2) continue;
+    list.forEach((t, i) => {
+      assert.ok(t.title.includes(`步骤 ${i + 1}/${list.length}`), `${t.id} 标题缺少「步骤 ${i + 1}/${list.length}」`);
+      assert.ok(t.starter.trim().length > 0, `${t.id} 缺少 starter`);
+      assert.ok(t.check.trim().length > 0, `${t.id} 缺少 check`);
+      assert.ok(t.maxScore > 0, `${t.id} 分值非法`);
+    });
+  }
+});
+
+test('结课项目:三步合计 20 分,与拆分前一致', () => {
+  const steps = lessonTaskList('13-final-project');
+  assert.equal(steps.length, 3, '结课项目应为三步交付');
+  assert.equal(
+    steps.reduce((s, t) => s + t.maxScore, 0),
+    20,
+    '三步合计应保持 20 分',
+  );
+  // 第 1 步必须落库、第 2 步必须续爬、第 3 步必须过合规——三步各管一件事
+  assert.ok(steps[0].check.includes('pragma index_list'), '步骤 1 应校验主键/唯一约束');
+  assert.ok(steps[1].check.includes('run.log') || steps[1].check.includes('LOG_PATH'), '步骤 2 应校验运行日志');
+  assert.ok(steps[2].check.includes('allowed_private'), '步骤 3 应校验 robots 判定');
 });

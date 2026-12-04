@@ -17,7 +17,7 @@ import {
   unitQuizId,
 } from '../data/questions.ts';
 import { designList, type Objective } from '../data/design.ts';
-import { lessonTasks } from '../data/tasks.ts';
+import { lessonTaskList } from '../data/tasks.ts';
 import { migrate } from './schema.ts';
 import { countAttempts, inferRoster, mergeLearningData } from './merge.ts';
 
@@ -163,7 +163,7 @@ const objectiveMeta: ObjectiveMeta[] = designList.flatMap((d) => {
       lessonTitle: lesson?.title ?? d.lessonId,
       unitTitle: lesson ? getUnit(lesson.unitId).title : '',
       questionIds: qs.map((q) => q.id),
-      practiceKeys: lessonTasks[d.lessonId] ? [lessonTasks[d.lessonId].id] : [],
+      practiceKeys: lessonTaskList(d.lessonId).map((t) => t.id),
       anchor: qs[0]?.anchor,
     };
   });

@@ -8,7 +8,7 @@
 import { lessons, units, unitTests, courseTests, skillDomains } from '../src/data/course.ts';
 import { designList } from '../src/data/design.ts';
 import { conceptQuestions } from '../src/data/questions.ts';
-import { lessonTasks, unitTestTasks, courseTestTasks } from '../src/data/tasks.ts';
+import { allLessonTasks, lessonTaskList, lessonTasks, unitTestTasks, courseTestTasks } from '../src/data/tasks.ts';
 import { examQuestions } from '../src/data/exam-questions.ts';
 import { examQuestionsExtra } from '../src/data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../src/data/exam-questions-extra2.ts';
@@ -41,7 +41,7 @@ for (const lesson of lessons) {
   const timeline = (design?.timeline ?? []).reduce((s, b) => s + b.min, 0);
   const drift = timeline !== lesson.duration ? `⚠ ${timeline}/${lesson.duration}` : `${timeline}`;
   console.log(
-    `| ${lesson.id} | ${lesson.duration} | ${objs.length} | ${quiz.length} | ${covered.length}/${objs.length} (${pct(covered.length, objs.length)}) | ${lessonTasks[lesson.id] ? '有' : '✗ 无'} | ${lesson.practiceTarget ? '有' : '—'} | ${drift} |`,
+    `| ${lesson.id} | ${lesson.duration} | ${objs.length} | ${quiz.length} | ${covered.length}/${objs.length} (${pct(covered.length, objs.length)}) | ${lessonTaskList(lesson.id).length > 0 ? '有' : '✗ 无'} | ${lesson.practiceTarget ? '有' : '—'} | ${drift} |`,
   );
 }
 
@@ -131,7 +131,7 @@ console.log('|---|---|---|---|');
 for (const skill of skillDomains) {
   const lessonN = lessons.filter((l) => l.skills.includes(skill)).length;
   const quizN = conceptQuestions.filter((q) => (q.skills ?? []).includes(skill)).length;
-  const taskN = Object.values(lessonTasks).filter((t) => t.skills.includes(skill)).length;
+  const taskN = allLessonTasks().filter((t) => t.skills.includes(skill)).length;
   console.log(`| ${skill} | ${lessonN} | ${quizN} | ${taskN} |`);
 }
 
@@ -139,7 +139,7 @@ for (const skill of skillDomains) {
 console.log('\n## 9. 关键计数\n');
 console.log(`- 教学目标:${objectives.length} 条,其中 0 覆盖 ${uncoveredObjectives.length} 条`);
 console.log(`- 概念题:${conceptQuestions.length} 道,其中未关联目标 ${noObj.length} 道`);
-console.log(`- 课内实操任务:${Object.keys(lessonTasks).length} 个(覆盖 ${Object.keys(lessonTasks).length}/${lessons.length} 课)`);
+console.log(`- 课内实操任务:${allLessonTasks().length} 个(覆盖 ${Object.keys(lessonTasks).length}/${lessons.length} 课)`);
 console.log(`- 单元测实操:${Object.values(unitTestTasks).reduce((s, a) => s + a.length, 0)} 个`);
 console.log(`- 综合测试实操:${Object.values(courseTestTasks).reduce((s, a) => s + a.length, 0)} 个`);
 console.log(`- 有靶站的课:${lessons.filter((l) => l.practiceTarget).length}/${lessons.length}`);

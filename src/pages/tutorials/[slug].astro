@@ -4,7 +4,7 @@ import CodeExercise from '../../components/CodeExercise.astro';
 import Quiz from '../../components/Quiz.astro';
 import { getCollection, render } from 'astro:content';
 import { getUnit, lessons, unitIndexOfLesson, getLessonById } from '../../data/course';
-import { lessonTasks } from '../../data/tasks';
+import { lessonTaskList } from '../../data/tasks';
 import { questionsOfLesson, lessonQuizId } from '../../data/questions';
 import { lessonDesigns } from '../../data/design';
 import { BLOOM_LABEL } from '../../lib/types';
@@ -29,7 +29,9 @@ const unit = getUnit(lesson.unitId);
 const idx = unitIndexOfLesson(lesson.id);
 const prev = idx > 0 ? lessons[idx - 1] : undefined;
 const next = idx < lessons.length - 1 ? lessons[idx + 1] : undefined;
-const task = lessonTasks[lesson.id];
+const tasks = lessonTaskList(lesson.id);
+const multiStep = tasks.length > 1;
+const taskTotal = tasks.reduce((sum, t) => sum + t.maxScore, 0);
 const quiz = questionsOfLesson(lesson.id);
 const design = lessonDesigns[lesson.id];
 const objectives = design?.objectives ?? [];
@@ -119,7 +121,19 @@ const goalItems = objectives.length > 0 ? objectives.map((o) => o.statement) : l
   }
 
   {
-    task && (
+    multiStep && (
+      <div class="task-steps-head">
+        <strong>🧩 分步交付</strong>
+        <span>
+          共 {tasks.length} 步、{taskTotal} 分。前一步的产物是后一步的输入,建议按顺序做;
+          每步单独判分,卡住只影响那一步。
+        </span>
+      </div>
+    )
+  }
+
+  {
+    tasks.map((task) => (
       <CodeExercise
         id={task.id}
         title={task.title}
@@ -135,7 +149,7 @@ const goalItems = objectives.length > 0 ? objectives.map((o) => o.statement) : l
         recordKey="practice"
         lesson={lesson.id}
       />
-    )
+    ))
   }
 
   {

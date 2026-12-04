@@ -2,6 +2,7 @@
 // 全部在浏览器运行器(Pyodide)里真写代码、真打靶站,由 check 自动判定。
 
 import { courseTestExtraTasks } from './course-test-extra.ts';
+import { finalProjectTasks } from './tasks-final-project.ts';
 
 export interface TaskDef {
   id: string;
@@ -24,8 +25,11 @@ export interface TaskDef {
   guard?: Record<string, string[]>;
 }
 
+/** 一课可以有多个任务(如结课项目分步交付);单任务也可以只写一个对象 */
+export type LessonTaskEntry = TaskDef | TaskDef[];
+
 /** 课程代码实战:刻意练习骨架(每个 starter 都含 # TODO 占位符) */
-export const lessonTasks: Record<string, TaskDef> = {
+export const lessonTasks: Record<string, LessonTaskEntry> = {
   '01-environment': {
     id: 'ex-01-environment',
       question: `<h4>任务:验证环境就绪</h4><p>确认 <code>requests</code> 与 <code>BeautifulSoup</code> 已经加载到 Pyodide 中。</p><p><strong>要点:</strong></p><ul><li>第三方库通常暴露 <code>__version__</code> 属性</li><li>用 <code>bool()</code> 判断导入名是否可用</li></ul><p class="ce-q-spec">判定标准:两个库都正确导入并通过断言。</p>`,
@@ -449,63 +453,22 @@ assert not rp.can_fetch("Crawler", SITE_BASE + "/private/"), "应禁止抓取 /p
     ],
     explanation: 'robots.txt 是站长的访问声明。用 RobotFileParser 解析后,can_fetch 一查就知道能不能抓——这是合规爬虫的第一步,也是判断"对方是否愿意被爬"的标准答案。注意它拦不住请求:本站的 /private/ 被 Disallow,却依然返回 200;抓取方主动遵守,才是它生效的方式。',
   },
-  '13-final-project': {
-    id: 'ex-13-project',
-      question: `<h4>任务:全量抓取并导出 CSV</h4><p>翻遍 Level 2 的 10 页,抓取 100 条记录,用 <code>csv</code> 模块导出。</p><p><strong>要点:</strong></p><ul><li>每条 dict:<code>{"编号","书名","价格"}</code></li><li><code>csv.DictWriter</code> 先 <code>writeheader()</code> 再 <code>writerows()</code></li></ul><p class="ce-q-spec">判定标准:100 条记录,CSV 1 行表头 + 100 行数据。</p>`,
-    title: '综合实战:全量抓取并导出 CSV',
-    skills: ['请求', '解析', '分页', '反爬', '存储'],
-    maxScore: 20,
-    starter: `import requests
-import csv
-import io
-from bs4 import BeautifulSoup
-
-records = []
-# TODO 1: 写 for 循环遍历 page=1 到 10
-# 每个 page 请求 /practice/level2-pagination/page/{page}.html(记得 r.encoding = "utf-8")
-# 解析后遍历 tbody tr,把每行组成 dict {"编号": ..., "书名": ..., "价格": ...} 追加到 records
-# (提示:编号/书名/价格分别对应 td[0]、td[1]、td[5])
-
-# TODO 2: 用 io.StringIO + csv.DictWriter 写入字段 ["编号", "书名", "价格"]
-# writeheader() 后 writerows(records),把最终 CSV 文本存入变量 csv_text
-# (提示:csv.DictWriter 需要先 writeheader 才能写数据,字段顺序写在 fieldnames 里)
-
-out = io.StringIO()
-# w = ...
-# w.writeheader()
-# w.writerows(...)
-csv_text = out.getvalue()
-
-print("写入记录数:", len(records))
-print("文件行数(含表头):", len(csv_text.strip().splitlines()))`,
-      check: `import requests as _rq
-from bs4 import BeautifulSoup as _bs
-import csv as _csv
-import io as _io
-_expect_records = []
-for _p in range(1, 11):
-    _src = _rq.get(f"{SITE_BASE}/practice/level2-pagination/page/{_p}.html", timeout=10)
-    _src.encoding = "utf-8"
-    for _tr in _bs(_src.text, "html.parser").select("tbody tr"):
-        _td = _tr.select("td")
-        _expect_records.append({"编号": _td[0].get_text().strip(), "书名": _td[1].get_text().strip(), "价格": _td[5].get_text().strip()})
-assert 'records' in globals() and isinstance(records, list), "请把记录存入变量 records"
-assert len(records) == len(_expect_records), f"应抓取 {len(_expect_records)} 条,实际 {len(records)}"
-assert records == _expect_records, "records 与靶站真实数据不一致"
-assert 'csv_text' in globals() and csv_text.startswith("编号"), "CSV 缺少表头"
-_expect_csv = _io.StringIO()
-_w = _csv.DictWriter(_expect_csv, fieldnames=["编号", "书名", "价格"])
-_w.writeheader()
-_w.writerows(_expect_records)
-assert csv_text.strip() == _expect_csv.getvalue().strip(), "CSV 内容与 records 不一致(应为表头 + 100 行真实数据)"`,
-    hintSteps: [
-      '你已掌握 ex-07(分页)与 ex-06(单页解析),这里就是"分页 + 单页"的拼装。',
-      'csv.DictWriter 必须先 writeheader(),再 writerows(rows)——顺序反了会写出空文件。',
-      'csv_text.strip().splitlines() 切出所有行,含表头 101 行。',
-    ],
-    explanation: '这是综合大结局:把前 9 道题的技能(请求、解析、分页、存储)拼成一个完整数据管道。生产爬虫无非就是这种"循环 + 解析 + 持久化"的套路,只是更多异常处理和重试逻辑。',
-  },
+  // 结课项目拆成三步交付(8 + 8 + 4 = 20 分),详情见 tasks-final-project.ts
+  '13-final-project': finalProjectTasks,
 };
+
+/** 取某课的全部任务(统一成数组;单任务课也返回长度 1 的数组) */
+export function lessonTaskList(lessonId: string): TaskDef[] {
+  const entry = lessonTasks[lessonId];
+  if (!entry) return [];
+  return Array.isArray(entry) ? entry : [entry];
+}
+
+/** 全部课内任务摊平(校验、统计、报告共用) */
+export function allLessonTasks(): TaskDef[] {
+  return Object.values(lessonTasks).flatMap((entry) => (Array.isArray(entry) ? entry : [entry]));
+}
+
 /** 单元测试 · 实操题(带 TODO,需学生补全代码) */
 export const unitTestTasks: Record<string, TaskDef[]> = {
   'unit-test-1': [

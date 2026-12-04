@@ -10,7 +10,7 @@ import Site from '../layouts/Site.astro';
 import { units, lessons, getUnit } from '../data/course';
 import { lessonDesigns, designList } from '../data/design';
 import { conceptQuestions } from '../data/questions';
-import { lessonTasks } from '../data/tasks';
+import { lessonTaskList } from '../data/tasks';
 import { BLOOM_LABEL, type BloomLevel } from '../lib/types';
 
 const bloomOrder: BloomLevel[] = ['remember', 'understand', 'apply', 'analyze'];
@@ -34,7 +34,7 @@ const higherOrder = allObjectives.filter((o) => o.bloom === 'apply' || o.bloom =
 // ── 目标覆盖:每个目标被几道概念题 / 有无实操任务覆盖 ──────────
 function coverageOf(lessonId: string, objectiveId: string) {
   const q = conceptQuestions.filter((x) => x.objectiveId === objectiveId).length;
-  return { concept: q, task: Boolean(lessonTasks[lessonId]) };
+  return { concept: q, task: lessonTaskList(lessonId).length > 0 };
 }
 
 // ── 先修图坐标:按单元分列,单元内按顺序分行 ──────────────────
