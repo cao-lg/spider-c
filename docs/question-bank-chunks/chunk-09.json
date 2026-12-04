@@ -118,7 +118,7 @@
     "unit_id": "unit-1",
     "lesson_id": "01-environment",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "01-environment-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-m01",
@@ -145,7 +145,7 @@
     "unit_id": "unit-1",
     "lesson_id": "03-requests-basics",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "03-requests-basics-4",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-m02",
@@ -172,7 +172,7 @@
     "unit_id": "unit-2",
     "lesson_id": "04-beautifulsoup",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "04-beautifulsoup-3",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-m03",
@@ -199,7 +199,7 @@
     "unit_id": "unit-2",
     "lesson_id": "06-single-page",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "06-single-page-2",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-m04",
@@ -226,7 +226,7 @@
     "unit_id": "unit-3",
     "lesson_id": "07-pagination",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "07-pagination-1",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-m05",
@@ -253,7 +253,7 @@
     "unit_id": "unit-3",
     "lesson_id": "09-json-and-storage",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "09-json-and-storage-1",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-m06",
@@ -280,7 +280,7 @@
     "unit_id": "unit-4",
     "lesson_id": "10-dynamic-pages",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "10-dynamic-pages-3",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-m07",
@@ -307,7 +307,7 @@
     "unit_id": "unit-4",
     "lesson_id": "11-anti-crawling",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "11-anti-crawling-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-m08",
@@ -334,7 +334,7 @@
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "12-ethics-2",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-m09",
@@ -361,7 +361,7 @@
     "unit_id": "unit-5",
     "lesson_id": "13-final-project",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "13-final-project-1",
     "level": "analyze",
     "paper_base": {
       "id": "exm-x-m10",
@@ -388,7 +388,7 @@
     "unit_id": "unit-1",
     "lesson_id": "02-http-basics",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "02-http-basics-1",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f01",
@@ -412,7 +412,7 @@
     "unit_id": "unit-1",
     "lesson_id": "03-requests-basics",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "03-requests-basics-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-f02",
@@ -434,7 +434,7 @@
     "unit_id": "unit-2",
     "lesson_id": "04-beautifulsoup",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "04-beautifulsoup-2",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f03",
@@ -460,7 +460,7 @@
     "unit_id": "unit-2",
     "lesson_id": "05-xpath",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "05-xpath-1",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f04",
@@ -482,7 +482,7 @@
     "unit_id": "unit-3",
     "lesson_id": "07-pagination",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "07-pagination-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-f05",
@@ -508,7 +508,7 @@
     "unit_id": "unit-3",
     "lesson_id": "09-json-and-storage",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "09-json-and-storage-3",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f06",

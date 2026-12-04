@@ -296,10 +296,14 @@ function objectiveEvidence(d: LearningData, meta: ObjectiveMeta): Evidence {
   // ① 有逐题明细 —— 最硬的证据
   if (direct.length > 0) {
     const ratio = direct.filter((a) => a.correct).length / direct.length;
-    return { kind: 'direct', achieved: ratio >= RETEACH_THRESHOLD && open === 0 };
+    // 样本门槛:目标只有 1–2 道题时,"答对 1 题 = 100%" 会把测量误差当成达成。
+    // 因此至少要有 2 道题有作答记录(题库不足 2 题的以题库上限为准)才算达成。
+    const needed = Math.min(2, meta.questionIds.length);
+    const enoughSample = direct.length >= needed;
+    return { kind: 'direct', achieved: enoughSample && ratio >= RETEACH_THRESHOLD && open === 0 };
   }
 
-  // ② 该目标没有概念题(44 个里有 17 个由代码实战评价)。
+  // ② 该目标没有任何概念题(当前 44 个目标都有题,这条是为将来新增目标留的兜底)。
   //    绝不能拿"参与过别的概念卷且没错题"当达成证据 —— 那是"教了但没评",
   //    看起来会是虚假的 100%。只认该课实操任务的通过记录。
   if (meta.questionIds.length === 0) {

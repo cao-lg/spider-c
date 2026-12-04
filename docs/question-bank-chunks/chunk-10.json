@@ -4,7 +4,7 @@
     "unit_id": "unit-4",
     "lesson_id": "10-dynamic-pages",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "10-dynamic-pages-3",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-f07",
@@ -28,7 +28,7 @@
     "unit_id": "unit-4",
     "lesson_id": "11-anti-crawling",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "11-anti-crawling-3",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f08",
@@ -52,7 +52,7 @@
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "12-ethics-1",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f09",
@@ -74,7 +74,7 @@
     "unit_id": "unit-5",
     "lesson_id": "13-final-project",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "13-final-project-3",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f10",
@@ -96,7 +96,7 @@
     "unit_id": "unit-1",
     "lesson_id": "01-environment",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "01-environment-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s01",
@@ -126,7 +126,7 @@
     "unit_id": "unit-1",
     "lesson_id": "02-http-basics",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "02-http-basics-2",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s02",
@@ -156,7 +156,7 @@
     "unit_id": "unit-2",
     "lesson_id": "04-beautifulsoup",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "04-beautifulsoup-2",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s03",
@@ -186,7 +186,7 @@
     "unit_id": "unit-2",
     "lesson_id": "06-single-page",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "06-single-page-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-s04",
@@ -214,7 +214,7 @@
     "unit_id": "unit-3",
     "lesson_id": "08-multi-level",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "08-multi-level-2",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s05",
@@ -244,7 +244,7 @@
     "unit_id": "unit-3",
     "lesson_id": "09-json-and-storage",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "09-json-and-storage-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s06",
@@ -272,7 +272,7 @@
     "unit_id": "unit-4",
     "lesson_id": "10-dynamic-pages",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "10-dynamic-pages-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s07",
@@ -304,7 +304,7 @@
     "unit_id": "unit-4",
     "lesson_id": "11-anti-crawling",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "07-pagination-3",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s08",
@@ -336,7 +336,7 @@
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "12-ethics-3",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s09",
@@ -368,7 +368,7 @@
     "unit_id": "unit-5",
     "lesson_id": "13-final-project",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "13-final-project-2",
     "level": "analyze",
     "paper_base": {
       "id": "exm-x-s10",
@@ -400,7 +400,7 @@
     "unit_id": "unit-1",
     "lesson_id": "01-environment",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "01-environment-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c01",
@@ -425,7 +425,7 @@
     "unit_id": "unit-1",
     "lesson_id": "03-requests-basics",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "03-requests-basics-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c02",
@@ -450,7 +450,7 @@
     "unit_id": "unit-2",
     "lesson_id": "05-xpath",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "05-xpath-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c03",
@@ -475,7 +475,7 @@
     "unit_id": "unit-2",
     "lesson_id": "06-single-page",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "06-single-page-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c04",
@@ -500,7 +500,7 @@
     "unit_id": "unit-3",
     "lesson_id": "07-pagination",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "07-pagination-1",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c05",
@@ -525,7 +525,7 @@
     "unit_id": "unit-3",
     "lesson_id": "09-json-and-storage",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "09-json-and-storage-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c06",

@@ -2,9 +2,11 @@
 
 import { store } from '../lib/store';
 import { migrate } from '../lib/schema';
-import { units, lessons, unitTests, skillDomains, totalLessons } from '../data/course';
+import { units, lessons, unitTests, courseTests, skillDomains, totalLessons } from '../data/course';
 import { pct as pctOf } from '../lib/scoring';
-import { gradeLevel } from '../lib/types';
+import { gradeLevel, BLOOM_LABEL } from '../lib/types';
+import { objectiveProgress, objectiveSummary } from '../lib/objective-progress';
+import type { ObjectiveProgress } from '../lib/objective-progress';
 import type { Attempt, LearningData, RecordKind } from '../lib/types';
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -43,6 +45,11 @@ function allAttempts(d: LearningData): { kind: RecordKind; id: string; attempt: 
 
 function resolveTitle(kind: RecordKind, id: string): string {
   if (kind === 'unitTest') {
+    const ct = courseTests.find((x) => id.startsWith(`course-test-${x.id}-`));
+    if (ct) {
+      const tail = id.replace(`course-test-${ct.id}-`, '');
+      return `${ct.title} · 实操${tail.replace(/^t/, '#')}`;
+    }
     const t = unitTests.find((x) => id === x.id || id.startsWith(x.id + '-'));
     if (t) {
       const suffix = id.replace(t.id + '-', '');
@@ -51,9 +58,11 @@ function resolveTitle(kind: RecordKind, id: string): string {
     return id;
   }
   if (kind === 'concept') {
-    const slug = id.replace(/^quiz-/, '');
+    const raw = id.replace(/^quiz-/, '');
+    const isExtra = raw.endsWith('-extra');
+    const slug = isExtra ? raw.slice(0, -'-extra'.length) : raw;
     const lesson = lessons.find((l) => l.id === slug);
-    if (lesson) return `${lesson.title} · 概念检查点`;
+    if (lesson) return `${lesson.title} · ${isExtra ? '课后巩固' : '概念检查点'}`;
     const unitTest = unitTests.find((t) => t.unitId === slug);
     if (unitTest) return `${unitTest.title} · 概念卷`;
     return `${slug} · 概念卷`;
@@ -436,10 +445,74 @@ function bindDataActions() {
   });
 }
 
+
+const OBJECTIVE_STATUS_LABEL: Record<ObjectiveProgress['status'], string> = {
+  achieved: '已达成',
+  partial: '待巩固',
+  'not-started': '未评估',
+};
+
+/** 教学目标达成清单:按课分组,未达成的给出回看锚点 */
+function renderObjectives(d: LearningData) {
+  const box = el('objective-progress');
+  if (!box) return;
+  const list = objectiveProgress(d);
+  const sum = objectiveSummary(list);
+
+  const summary = el('objective-summary');
+  if (summary) {
+    summary.innerHTML =
+      `<span class="objective-chip achieved">已达成 ${sum.achieved}</span>` +
+      `<span class="objective-chip partial">待巩固 ${sum.partial}</span>` +
+      `<span class="objective-chip not-started">未评估 ${sum.notStarted}</span>` +
+      `<span class="objective-chip total">共 ${sum.total} 条目标</span>`;
+  }
+
+  const groups = new Map<string, ObjectiveProgress[]>();
+  for (const o of list) {
+    const arr = groups.get(o.lessonId) ?? [];
+    arr.push(o);
+    groups.set(o.lessonId, arr);
+  }
+
+  box.innerHTML = [...groups.values()]
+    .map((items) => {
+      const first = items[0];
+      const done = items.filter((i) => i.status === 'achieved').length;
+      const rows = items
+        .map((o) => {
+          const count = o.total > 0 ? `${o.correct}/${o.total}` : '—';
+          const anchor =
+            o.status === 'achieved' || !o.anchor
+              ? ''
+              : `<span class="objective-anchor">回看「${esc(o.anchor)}」</span>`;
+          const openMistakes = o.openMistakes ? ` · 待清除 ${o.openMistakes} 题` : '';
+          return (
+            `<li class="objective-row status-${o.status}">` +
+            `<span class="objective-chip ${o.status}">${OBJECTIVE_STATUS_LABEL[o.status]}</span>` +
+            `<span class="objective-text">${esc(o.statement)}</span>` +
+            `<span class="objective-meta">${BLOOM_LABEL[o.bloom]} · 答对 ${count}${openMistakes}</span>` +
+            anchor +
+            `</li>`
+          );
+        })
+        .join('');
+      return (
+        `<details class="objective-lesson"${done < items.length ? ' open' : ''}>` +
+        `<summary>${esc(first.lessonTitle)} <span class="objective-lesson-meta">${done}/${items.length} 达成 · ${esc(first.unitTitle)}</span></summary>` +
+        `<ul class="objective-rows">${rows}</ul>` +
+        `<p class="objective-link"><a href="/tutorials/${first.lessonSlug}/">回看本课 →</a></p>` +
+        `</details>`
+      );
+    })
+    .join('');
+}
+
 function renderAll() {
   const d = store.getData();
   renderStats(d);
   renderUnitProgress(d);
+  renderObjectives(d);
   renderRadar(d);
   renderTrend(d);
   renderRecent(d);

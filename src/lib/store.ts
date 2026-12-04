@@ -15,7 +15,6 @@ import type {
 import { masteryFromAttempts } from './scoring';
 import { defaultData, migrate, SCHEMA_VERSION } from './schema';
 import { mergeLearningData } from './merge';
-import { lessons as courseLessons } from '../data/course';
 
 const STORAGE_KEY = `crawler-course:v${SCHEMA_VERSION}`;
 const LEGACY_KEYS = ['crawler-course:v1'];
@@ -135,7 +134,7 @@ export const store = {
     });
   },
 
-  /** 记录一次练习/测试成绩;skills 用于提升对应课程的掌握度 */
+  /** 记录一次练习/测试成绩;只有能确定归属课程的作答才会更新掌握度 */
   recordAttempt(kind: RecordKind, id: string, attempt: Attempt, skills: string[] = []) {
     mutate(() => {
       const map = attemptsMap(data, kind);
@@ -143,24 +142,20 @@ export const store = {
       list.push({ ...attempt, skills });
       map[id] = list;
 
-      // 掌握度归因:优先当前课程 > 作答自带课程 > 按技能匹配相关课程
-      const targets = new Set<string>();
-      const current = this.pendingLesson;
-      if (current) {
-        targets.add(current);
-      } else if (attempt.lessonId) {
-        targets.add(attempt.lessonId);
-      } else if (skills.length > 0) {
-        for (const l of courseLessons) {
-          if ((l.skills ?? []).some((s) => skills.includes(s))) targets.add(l.id);
-        }
-      }
-      const mastery = masteryFromAttempts(list);
-      for (const lid of targets) {
-        const p = data.lessons[lid] ?? { status: 'in_progress' as const, mastery: 0 };
-        p.mastery = Math.max(p.mastery, mastery);
-        data.lessons[lid] = p;
-      }
+      // 掌握度归因规则(2026-12 修订):
+      //   1) 只认"确定属于哪一课"的证据 —— 当前正在学的课,或作答自带的课。
+      //   2) 单元测/综合测试不直接改课程掌握度:它们能同时命中 6 门课,
+      //      把整卷得分摊给所有含该技能的课,会让"目标达成"看起来虚高。
+      //      这类成绩单独记在 unitTests 里,由报告单列展示。
+      //   3) 合并方式改为滑动平均(旧值 0.5 + 本次 0.5),而不是 Math.max ——
+      //      只升不降会让退步永远不可见,掌握度就不再是"当前状态"。
+      const target = this.pendingLesson ?? attempt.lessonId;
+      if (!target) return;
+      const fresh = masteryFromAttempts(list);
+      const prev = data.lessons[target];
+      const p: LessonProgress = prev ?? { status: 'in_progress' as const, mastery: 0 };
+      p.mastery = prev ? Math.round((0.5 * p.mastery + 0.5 * fresh) * 100) / 100 : fresh;
+      data.lessons[target] = p;
     });
   },
 

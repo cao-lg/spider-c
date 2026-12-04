@@ -15,6 +15,9 @@ import { lessons, units, unitTests, courseTests } from '../src/data/course.ts';
 import { lessonTasks, unitTestTasks } from '../src/data/tasks.ts';
 import { conceptQuestions, misconceptionLabels } from '../src/data/questions.ts';
 import { designList } from '../src/data/design.ts';
+import { examQuestions } from '../src/data/exam-questions.ts';
+import { examQuestionsExtra } from '../src/data/exam-questions-extra.ts';
+import { examQuestionsExtra2 } from '../src/data/exam-questions-extra2.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const errors: string[] = [];
@@ -145,6 +148,85 @@ for (const q of conceptQuestions) {
   if (q.misconception && !misconceptionLabels[q.misconception]) {
     fail(`题目 ${q.id} 使用未登记的误区标签 ${q.misconception}`);
   }
+}
+
+// ── 3b. 目标覆盖:每个目标至少 1 道概念题或 1 个课内实操 ──────────
+// 这条以前只写在注释里,代码没实现:新增目标后没人给它出题,构建照样通过。
+const lessonOfObjective = new Map<string, string>();
+for (const d of designList) {
+  for (const o of d.objectives) lessonOfObjective.set(o.id, d.lessonId);
+}
+const conceptByObjective = new Map<string, number>();
+for (const q of conceptQuestions) {
+  if (!q.objectiveId) continue;
+  conceptByObjective.set(q.objectiveId, (conceptByObjective.get(q.objectiveId) ?? 0) + 1);
+}
+for (const [objectiveId, lessonId] of lessonOfObjective) {
+  const hasConcept = (conceptByObjective.get(objectiveId) ?? 0) > 0;
+  const hasTask = Boolean(lessonTasks[lessonId]);
+  if (!hasConcept && !hasTask) {
+    fail(`目标 ${objectiveId} 既没有概念题,也没有课内实操任务,无法评价`);
+  }
+}
+
+// 课内检查点是「必做 3 题 + 课后巩固」,题量不足 3 题会退化成整卷必做
+for (const lesson of lessons) {
+  const n = conceptQuestions.filter((q) => q.lessonId === lesson.id).length;
+  if (n < 3) fail(`课程 ${lesson.id} 只有 ${n} 道概念题,不足课内检查点要求的 3 题`);
+}
+// 单元概念卷按目标分层抽题,题库太薄会抽不满
+for (const unit of units) {
+  const n = conceptQuestions.filter((q) => q.unitId === unit.id).length;
+  if (n < 10) fail(`单元 ${unit.id} 只有 ${n} 道概念题,不足以支撑单元概念卷抽题`);
+}
+
+// ── 3c. 时间轴与先修关系 ──────────────────────────────────────
+// 「时间轴合计 = 课时时长」也是文档写了但没校验的一条:改课时忘改设计卡,课时就不自洽。
+// 注意 lesson.order 是"单元内序号"(每单元从 1 开始),先修比较必须用全站顺序。
+const lessonSeq = new Map(lessons.map((l, i) => [l.id, i]));
+for (const d of designList) {
+  const lesson = lessons.find((l) => l.id === d.lessonId);
+  if (!lesson) continue;
+  const sum = d.timeline.reduce((s, b) => s + b.min, 0);
+  if (sum !== lesson.duration) {
+    fail(`设计卡 ${d.lessonId} 时间轴合计 ${sum} 分钟,与课时 ${lesson.duration} 分钟不一致`);
+  }
+  if (d.timeline.some((b) => !(b.min > 0))) {
+    fail(`设计卡 ${d.lessonId} 存在非正的环节时长`);
+  }
+  for (const pre of d.prerequisites) {
+    const target = lessons.find((l) => l.id === pre);
+    if (!target) {
+      fail(`设计卡 ${d.lessonId} 的先修课 ${pre} 不存在`);
+      continue;
+    }
+    if ((lessonSeq.get(pre) ?? 0) >= (lessonSeq.get(d.lessonId) ?? 0)) {
+      fail(`设计卡 ${d.lessonId} 的先修课 ${pre} 排在本课之后,先修关系失效`);
+    }
+  }
+}
+
+// ── 3d. 考试题库:目标标注与可抽题池覆盖 ────────────────────────
+// 组卷虽按题型配额抽题,但「这个目标考试里到底考没考」必须可回答:
+// 每道扩展题都要有 objectiveId,每个目标在可抽题池里至少要有一题。
+const examExtras = [...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
+const examIds = new Set<string>();
+for (const q of examExtras) {
+  if (examIds.has(q.id)) fail(`考试题 ${q.id} 重复`);
+  examIds.add(q.id);
+  if (!lessonIds.has(q.lessonId)) fail(`考试题 ${q.id} 指向不存在的课程 ${q.lessonId}`);
+  if (!unitIds.has(q.unitId)) fail(`考试题 ${q.id} 指向不存在的单元 ${q.unitId}`);
+  if (!q.objectiveId) fail(`考试题 ${q.id} 缺少 objectiveId,组卷约束与目标报告都会漏掉它`);
+  else if (!objectiveIds.has(q.objectiveId)) fail(`考试题 ${q.id} 指向不存在的目标 ${q.objectiveId}`);
+}
+if (conceptQuestions.some((q) => !q.objectiveId)) {
+  fail('存在未关联 objectiveId 的概念题');
+}
+const poolObjectives = new Set<string>();
+for (const q of conceptQuestions) if (q.objectiveId) poolObjectives.add(q.objectiveId);
+for (const q of examExtras) if (q.objectiveId) poolObjectives.add(q.objectiveId);
+for (const objectiveId of lessonOfObjective.keys()) {
+  if (!poolObjectives.has(objectiveId)) fail(`目标 ${objectiveId} 在正式考试可抽题池里没有任何题`);
 }
 
 // ── 4. 靶站文件是否真实存在 ───────────────────────────────────

@@ -85,6 +85,14 @@ import Site from '../layouts/Site.astro';
   <h2>单元进度</h2>
   <div id="unit-progress"></div>
 
+  <h2>教学目标达成 <span class="report-hint-inline">对照目标自查,而不是只看分数</span></h2>
+  <p class="report-hint" style="margin-top: 0.2rem">
+    判定口径:同一目标至少 2 道题有作答、正确率 ≥ 60%、且没有未消除的错题,才算达成。
+    未达成的目标会标出回看锚点 —— 直接跳到该重读的那一节,而不是重看整课。
+  </p>
+  <div id="objective-summary" class="objective-summary"></div>
+  <div id="objective-progress" class="objective-list"></div>
+
   <div class="chart-grid">
     <div class="report-card">
       <div class="report-card-title">技能掌握度</div>

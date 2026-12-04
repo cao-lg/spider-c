@@ -11,7 +11,7 @@
  */
 import type { ExamBankQuestion } from './exam-questions';
 
-export const examQuestionsExtra: ExamBankQuestion[] = [
+const rawExamQuestionsExtra: ExamBankQuestion[] = [
   // ══ 多选 · 10 题(每单元 2) ═══════════════════════════════════════
   {
     id: 'exm-x-m01', lessonId: '01-environment', unitId: 'unit-1', type: 'multi', level: 'understand', points: 5,
@@ -424,3 +424,61 @@ assert total == 97, f"total 应为 97,实际 {total}"`,
     skills: [],
   },
 ];
+
+/**
+ * 教学目标回填表 —— 这 40 道扩展题最初只标了课时,没标目标。
+ * 没有 objectiveId,组卷就无法按目标约束、教师端也算不出这些题支撑了哪条目标。
+ * 逐题按"这道题实际考的行为"对齐 design.ts 的 statement,而不是按课时粗配。
+ * 构建期 check-catalog 会校验:这里漏标任何一题、或指向不存在的目标,都会阻断构建。
+ */
+const OBJECTIVE_BY_ID: Record<string, string> = {
+  // 多选 · 概念辨析
+  'exm-x-m01': '01-environment-1', // 虚拟环境隔离了什么
+  'exm-x-m02': '03-requests-basics-4', // 超时/异常/重试
+  'exm-x-m03': '04-beautifulsoup-3', // 取属性 + urljoin 补全
+  'exm-x-m04': '06-single-page-2', // CSV 中文与换行
+  'exm-x-m05': '07-pagination-1', // 判断最后一页的信号
+  'exm-x-m06': '09-json-and-storage-1', // json.dump 中文参数
+  'exm-x-m07': '10-dynamic-pages-3', // Playwright 等待
+  'exm-x-m08': '11-anti-crawling-2', // 429 响应策略
+  'exm-x-m09': '12-ethics-2', // 最小必要原则
+  'exm-x-m10': '13-final-project-1', // 工程化分层
+  // 填空 · 术语与 API
+  'exm-x-f01': '02-http-basics-1', // GET 的幂等语义
+  'exm-x-f02': '03-requests-basics-1', // resp.content
+  'exm-x-f03': '04-beautifulsoup-2', // .class 选择符
+  'exm-x-f04': '05-xpath-1', // last() 谓词
+  'exm-x-f05': '07-pagination-1', // 分页参数
+  'exm-x-f06': '09-json-and-storage-3', // commit 事务
+  'exm-x-f07': '10-dynamic-pages-3', // wait_for_selector
+  'exm-x-f08': '11-anti-crawling-3', // User-Agent 伪装
+  'exm-x-f09': '12-ethics-1', // Disallow 语义
+  'exm-x-f10': '13-final-project-3', // logging 模块
+  // 简答 · 说清原理
+  'exm-x-s01': '01-environment-1',
+  'exm-x-s02': '02-http-basics-2', // 5xx 归因服务端
+  'exm-x-s03': '04-beautifulsoup-2', // 后代 vs 直接子元素
+  'exm-x-s04': '06-single-page-2', // utf-8-sig 与 BOM
+  'exm-x-s05': '08-multi-level-2', // 发请求前去重
+  'exm-x-s06': '09-json-and-storage-1', // ensure_ascii
+  'exm-x-s07': '10-dynamic-pages-1', // 源码 vs 渲染后 DOM
+  'exm-x-s08': '07-pagination-3', // 请求间隔的目的
+  'exm-x-s09': '12-ethics-3', // 公开≠可批量收集
+  'exm-x-s10': '13-final-project-2', // 断点续爬
+  // 编程 · 小步实操
+  'exm-x-c01': '01-environment-2', // 包名规范化(安装与验证的伴生操作)
+  'exm-x-c02': '03-requests-basics-2', // urlencode 构造查询串
+  'exm-x-c03': '05-xpath-2', // lxml 返回列表的取值差异
+  'exm-x-c04': '06-single-page-2', // csv 模块写入
+  'exm-x-c05': '07-pagination-1', // 页码边界
+  'exm-x-c06': '09-json-and-storage-2', // 嵌套 JSON 取值
+  'exm-x-c07': '04-beautifulsoup-3', // 渲染后 HTML 的文本提取
+  'exm-x-c08': '11-anti-crawling-3', // 请求头设置
+  'exm-x-c09': '12-ethics-1', // robots.txt 规则解析
+  'exm-x-c10': '06-single-page-1', // 取—解—存中的清洗求和
+};
+
+export const examQuestionsExtra: ExamBankQuestion[] = rawExamQuestionsExtra.map((q) => ({
+  ...q,
+  objectiveId: q.objectiveId ?? OBJECTIVE_BY_ID[q.id],
+}));

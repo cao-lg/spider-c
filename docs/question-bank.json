@@ -8160,7 +8160,7 @@
     "unit_id": "unit-1",
     "lesson_id": "01-environment",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "01-environment-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-m01",
@@ -8203,7 +8203,8 @@
       ],
       "explanation": "虚拟环境隔离的是\"包\"的安装位置,不复制新的解释器二进制(通常是软链接);删除目录即可清理。",
       "skills": [],
-      "misconception": "env-not-activated"
+      "misconception": "env-not-activated",
+      "objectiveId": "01-environment-1"
     }
   },
   {
@@ -8211,7 +8212,7 @@
     "unit_id": "unit-1",
     "lesson_id": "03-requests-basics",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "03-requests-basics-4",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-m02",
@@ -8254,7 +8255,8 @@
       ],
       "explanation": "超时、异常捕获、有限重试都是健壮性手段;不捕获异常会让批量任务因单点失败而整体崩溃。",
       "skills": [],
-      "misconception": "fault-isolation"
+      "misconception": "fault-isolation",
+      "objectiveId": "03-requests-basics-4"
     }
   },
   {
@@ -8262,7 +8264,7 @@
     "unit_id": "unit-2",
     "lesson_id": "04-beautifulsoup",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "04-beautifulsoup-3",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-m03",
@@ -8305,7 +8307,8 @@
       ],
       "explanation": "get()/[] 都能取属性;相对链接要用 urljoin 补全。get_text() 取的是文本,不是属性值。",
       "skills": [],
-      "misconception": "detail-url-relative"
+      "misconception": "detail-url-relative",
+      "objectiveId": "04-beautifulsoup-3"
     }
   },
   {
@@ -8313,7 +8316,7 @@
     "unit_id": "unit-2",
     "lesson_id": "06-single-page",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "06-single-page-2",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-m04",
@@ -8356,7 +8359,8 @@
       ],
       "explanation": "utf-8-sig 带 BOM 兼容 Excel,newline=\"\" 防空行,csv 模块正确处理逗号与引号。手动拼接字段会破坏 CSV 结构。",
       "skills": [],
-      "misconception": "csv-encoding"
+      "misconception": "csv-encoding",
+      "objectiveId": "06-single-page-2"
     }
   },
   {
@@ -8364,7 +8368,7 @@
     "unit_id": "unit-3",
     "lesson_id": "07-pagination",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "07-pagination-1",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-m05",
@@ -8407,7 +8411,8 @@
       ],
       "explanation": "元信息、分页控件、空数据都是可靠终止信号;硬编码超大页数会浪费请求甚至触发封禁。",
       "skills": [],
-      "misconception": "page-end-condition"
+      "misconception": "page-end-condition",
+      "objectiveId": "07-pagination-1"
     }
   },
   {
@@ -8415,7 +8420,7 @@
     "unit_id": "unit-3",
     "lesson_id": "09-json-and-storage",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "09-json-and-storage-1",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-m06",
@@ -8458,7 +8463,8 @@
       ],
       "explanation": "ensure_ascii=False 保留中文,utf-8 编码,indent 便于阅读。文件应显式关闭或用 with 管理,不能依赖系统回收。",
       "skills": [],
-      "misconception": "json-ensure-ascii"
+      "misconception": "json-ensure-ascii",
+      "objectiveId": "09-json-and-storage-1"
     }
   },
   {
@@ -8466,7 +8472,7 @@
     "unit_id": "unit-4",
     "lesson_id": "10-dynamic-pages",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "10-dynamic-pages-3",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-m07",
@@ -8509,7 +8515,8 @@
       ],
       "explanation": "Playwright 驱动真实浏览器,能等待元素、监听网络响应;但它更慢、更耗资源,不是\"更快更轻量\"。",
       "skills": [],
-      "misconception": "dynamic-wait"
+      "misconception": "dynamic-wait",
+      "objectiveId": "10-dynamic-pages-3"
     }
   },
   {
@@ -8517,7 +8524,7 @@
     "unit_id": "unit-4",
     "lesson_id": "11-anti-crawling",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "11-anti-crawling-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-m08",
@@ -8560,7 +8567,8 @@
       ],
       "explanation": "降频、遵循 Retry-After、指数退避都是标准做法;并发猛冲只会更快触发更严的封禁。",
       "skills": [],
-      "misconception": "crawl-delay"
+      "misconception": "crawl-delay",
+      "objectiveId": "11-anti-crawling-2"
     }
   },
   {
@@ -8568,7 +8576,7 @@
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "12-ethics-2",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-m09",
@@ -8611,7 +8619,8 @@
       ],
       "explanation": "最小必要 = 只采必需字段、脱敏、限定用途。无目的长期留存全部原始数据违背最小必要原则。",
       "skills": [],
-      "misconception": "personal-info"
+      "misconception": "personal-info",
+      "objectiveId": "12-ethics-2"
     }
   },
   {
@@ -8619,7 +8628,7 @@
     "unit_id": "unit-5",
     "lesson_id": "13-final-project",
     "type": "multi",
-    "objective_id": null,
+    "objective_id": "13-final-project-1",
     "level": "analyze",
     "paper_base": {
       "id": "exm-x-m10",
@@ -8662,7 +8671,8 @@
       ],
       "explanation": "日志、续爬去重、配置分离都是长期运行的关键;状态只存内存会导致重启后从头开始,无法续爬。",
       "skills": [],
-      "misconception": "no-resume"
+      "misconception": "no-resume",
+      "objectiveId": "13-final-project-1"
     }
   },
   {
@@ -8670,7 +8680,7 @@
     "unit_id": "unit-1",
     "lesson_id": "02-http-basics",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "02-http-basics-1",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f01",
@@ -8703,7 +8713,8 @@
       ],
       "explanation": "GET 用于读取,语义上幂等且可缓存;POST 用于提交或改变状态。",
       "skills": [],
-      "misconception": "http-method-semantics"
+      "misconception": "http-method-semantics",
+      "objectiveId": "02-http-basics-1"
     }
   },
   {
@@ -8711,7 +8722,7 @@
     "unit_id": "unit-1",
     "lesson_id": "03-requests-basics",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "03-requests-basics-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-f02",
@@ -8741,7 +8752,8 @@
       ],
       "explanation": "resp.content 是 bytes,resp.text 是解码后的字符串。下载图片用 content。",
       "skills": [],
-      "misconception": "resp-content-vs-text"
+      "misconception": "resp-content-vs-text",
+      "objectiveId": "03-requests-basics-1"
     }
   },
   {
@@ -8749,7 +8761,7 @@
     "unit_id": "unit-2",
     "lesson_id": "04-beautifulsoup",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "04-beautifulsoup-2",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f03",
@@ -8785,7 +8797,8 @@
       ],
       "explanation": "<code>.item</code> 选 class,#id 选 id,裸名称选标签。",
       "skills": [],
-      "misconception": "css-combinator"
+      "misconception": "css-combinator",
+      "objectiveId": "04-beautifulsoup-2"
     }
   },
   {
@@ -8793,7 +8806,7 @@
     "unit_id": "unit-2",
     "lesson_id": "05-xpath",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "05-xpath-1",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f04",
@@ -8823,7 +8836,8 @@
       ],
       "explanation": "<code>//li[last()]</code> 选取最后一个 li;XPath 位置下标从 1 开始。",
       "skills": [],
-      "misconception": "xpath-index-base"
+      "misconception": "xpath-index-base",
+      "objectiveId": "05-xpath-1"
     }
   },
   {
@@ -8831,7 +8845,7 @@
     "unit_id": "unit-3",
     "lesson_id": "07-pagination",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "07-pagination-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-f05",
@@ -8867,7 +8881,8 @@
       ],
       "explanation": "识别变化参数后用 params 传入循环即可翻页,比拼字符串更稳。",
       "skills": [],
-      "misconception": "page-param"
+      "misconception": "page-param",
+      "objectiveId": "07-pagination-1"
     }
   },
   {
@@ -8875,7 +8890,7 @@
     "unit_id": "unit-3",
     "lesson_id": "09-json-and-storage",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "09-json-and-storage-3",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f06",
@@ -8905,7 +8920,8 @@
       ],
       "explanation": "conn.commit() 提交事务;用 with conn 上下文会自动提交。",
       "skills": [],
-      "misconception": "sqlite-commit"
+      "misconception": "sqlite-commit",
+      "objectiveId": "09-json-and-storage-3"
     }
   },
   {
@@ -8913,7 +8929,7 @@
     "unit_id": "unit-4",
     "lesson_id": "10-dynamic-pages",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "10-dynamic-pages-3",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-f07",
@@ -8946,7 +8962,8 @@
       ],
       "explanation": "wait_for_selector 属于条件等待,比固定 sleep 更稳更快。",
       "skills": [],
-      "misconception": "wait-condition"
+      "misconception": "wait-condition",
+      "objectiveId": "10-dynamic-pages-3"
     }
   },
   {
@@ -8954,7 +8971,7 @@
     "unit_id": "unit-4",
     "lesson_id": "11-anti-crawling",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "11-anti-crawling-3",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f08",
@@ -8987,7 +9004,8 @@
       ],
       "explanation": "User-Agent 声明客户端类型,是最基础的请求头伪装字段。",
       "skills": [],
-      "misconception": "ua-only"
+      "misconception": "ua-only",
+      "objectiveId": "11-anti-crawling-3"
     }
   },
   {
@@ -8995,7 +9013,7 @@
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "12-ethics-1",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f09",
@@ -9025,7 +9043,8 @@
       ],
       "explanation": "Disallow 声明禁止路径,Allow 声明允许路径,可按 User-agent 分段。",
       "skills": [],
-      "misconception": "robots-scope"
+      "misconception": "robots-scope",
+      "objectiveId": "12-ethics-1"
     }
   },
   {
@@ -9033,7 +9052,7 @@
     "unit_id": "unit-5",
     "lesson_id": "13-final-project",
     "type": "fill",
-    "objective_id": null,
+    "objective_id": "13-final-project-3",
     "level": "remember",
     "paper_base": {
       "id": "exm-x-f10",
@@ -9063,7 +9082,8 @@
       ],
       "explanation": "logging 支持分级、时间戳、文件输出与过滤,优于 print。",
       "skills": [],
-      "misconception": "log-vs-print"
+      "misconception": "log-vs-print",
+      "objectiveId": "13-final-project-3"
     }
   },
   {
@@ -9071,7 +9091,7 @@
     "unit_id": "unit-1",
     "lesson_id": "01-environment",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "01-environment-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s01",
@@ -9113,7 +9133,8 @@
       ],
       "explanation": "虚拟环境隔离各项目的依赖与版本,避免相互冲突。",
       "skills": [],
-      "misconception": "pip-global-vs-venv"
+      "misconception": "pip-global-vs-venv",
+      "objectiveId": "01-environment-1"
     }
   },
   {
@@ -9121,7 +9142,7 @@
     "unit_id": "unit-1",
     "lesson_id": "02-http-basics",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "02-http-basics-2",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s02",
@@ -9163,7 +9184,8 @@
       ],
       "explanation": "5xx 表示服务端自身出错,与客户端请求特征无关。",
       "skills": [],
-      "misconception": "status-code-confusion"
+      "misconception": "status-code-confusion",
+      "objectiveId": "02-http-basics-2"
     }
   },
   {
@@ -9171,7 +9193,7 @@
     "unit_id": "unit-2",
     "lesson_id": "04-beautifulsoup",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "04-beautifulsoup-2",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s03",
@@ -9213,7 +9235,8 @@
       ],
       "explanation": "> 只选直接子元素,空格选任意层级后代。",
       "skills": [],
-      "misconception": "css-combinator"
+      "misconception": "css-combinator",
+      "objectiveId": "04-beautifulsoup-2"
     }
   },
   {
@@ -9221,7 +9244,7 @@
     "unit_id": "unit-2",
     "lesson_id": "06-single-page",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "06-single-page-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-s04",
@@ -9260,7 +9283,8 @@
       ],
       "explanation": "utf-8-sig 带 BOM,Excel 才能正确识别中文,否则可能乱码。",
       "skills": [],
-      "misconception": "csv-encoding"
+      "misconception": "csv-encoding",
+      "objectiveId": "06-single-page-2"
     }
   },
   {
@@ -9268,7 +9292,7 @@
     "unit_id": "unit-3",
     "lesson_id": "08-multi-level",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "08-multi-level-2",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s05",
@@ -9310,7 +9334,8 @@
       ],
       "explanation": "去重避免重复请求同一详情,节省资源并保证数据唯一。",
       "skills": [],
-      "misconception": "dedupe-placement"
+      "misconception": "dedupe-placement",
+      "objectiveId": "08-multi-level-2"
     }
   },
   {
@@ -9318,7 +9343,7 @@
     "unit_id": "unit-3",
     "lesson_id": "09-json-and-storage",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "09-json-and-storage-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s06",
@@ -9357,7 +9382,8 @@
       ],
       "explanation": "ensure_ascii=False 让中文按原样写入而不是转成 \\u 转义,便于阅读。",
       "skills": [],
-      "misconception": "json-ensure-ascii"
+      "misconception": "json-ensure-ascii",
+      "objectiveId": "09-json-and-storage-1"
     }
   },
   {
@@ -9365,7 +9391,7 @@
     "unit_id": "unit-4",
     "lesson_id": "10-dynamic-pages",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "10-dynamic-pages-1",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s07",
@@ -9410,7 +9436,8 @@
       ],
       "explanation": "对比\"查看源代码\"与元素面板:源码搜不到而面板能看到,多半是 JS 动态渲染。",
       "skills": [],
-      "misconception": "js-render-source"
+      "misconception": "js-render-source",
+      "objectiveId": "10-dynamic-pages-1"
     }
   },
   {
@@ -9418,7 +9445,7 @@
     "unit_id": "unit-4",
     "lesson_id": "11-anti-crawling",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "07-pagination-3",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s08",
@@ -9463,7 +9490,8 @@
       ],
       "explanation": "控制频率降低对服务器压力,避免触发限流与封禁。",
       "skills": [],
-      "misconception": "sleep-purpose"
+      "misconception": "sleep-purpose",
+      "objectiveId": "07-pagination-3"
     }
   },
   {
@@ -9471,7 +9499,7 @@
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "12-ethics-3",
     "level": "understand",
     "paper_base": {
       "id": "exm-x-s09",
@@ -9516,7 +9544,8 @@
       ],
       "explanation": "页面公开不等于可任意收集使用,仍须遵守合法、正当、必要与用途限制。",
       "skills": [],
-      "misconception": "public-equals-free"
+      "misconception": "public-equals-free",
+      "objectiveId": "12-ethics-3"
     }
   },
   {
@@ -9524,7 +9553,7 @@
     "unit_id": "unit-5",
     "lesson_id": "13-final-project",
     "type": "short",
-    "objective_id": null,
+    "objective_id": "13-final-project-2",
     "level": "analyze",
     "paper_base": {
       "id": "exm-x-s10",
@@ -9569,7 +9598,8 @@
       ],
       "explanation": "长任务难免中断,断点续爬让程序从上次进度继续,避免从头重来。",
       "skills": [],
-      "misconception": "no-resume"
+      "misconception": "no-resume",
+      "objectiveId": "13-final-project-2"
     }
   },
   {
@@ -9577,7 +9607,7 @@
     "unit_id": "unit-1",
     "lesson_id": "01-environment",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "01-environment-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c01",
@@ -9608,7 +9638,8 @@
       "starter": "names = ['Requests', 'BEAUTIFULSOUP4', 'lxml']\n\n# TODO: 转成全小写存入 lower_names\n# lower_names = ...\nprint(lower_names)",
       "check": "assert 'lower_names' in globals() and isinstance(lower_names, list), \"请把结果存入列表 lower_names\"\nassert lower_names == ['requests', 'beautifulsoup4', 'lxml'], f\"结果不符: {lower_names}\"",
       "explanation": "<code>[n.lower() for n in names]</code> 可批量转小写。",
-      "skills": []
+      "skills": [],
+      "objectiveId": "01-environment-2"
     }
   },
   {
@@ -9616,7 +9647,7 @@
     "unit_id": "unit-1",
     "lesson_id": "03-requests-basics",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "03-requests-basics-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c02",
@@ -9647,7 +9678,8 @@
       "starter": "from urllib.parse import urlencode\n\nparams = {'q': 'python 爬虫', 'page': 2}\n\n# TODO: 编码成查询串存入 query\n# query = ...\nprint(query)",
       "check": "assert 'query' in globals() and isinstance(query, str), \"请把结果存入字符串 query\"\nassert 'q=python' in query and '%E7%88%AC%E8%99%AB' in query and 'page=2' in query, f\"编码不符: {query}\"",
       "explanation": "urlencode 会把中文编码为 %E7%88%AC%E8%99%AB,空格编码为 +,这正是 params 内部做的事。",
-      "skills": []
+      "skills": [],
+      "objectiveId": "03-requests-basics-2"
     }
   },
   {
@@ -9655,7 +9687,7 @@
     "unit_id": "unit-2",
     "lesson_id": "05-xpath",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "05-xpath-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c03",
@@ -9686,7 +9718,8 @@
       "starter": "from lxml import etree\n\nhtml = \"<div><a>甲</a><a>乙</a></div>\"\nroot = etree.HTML(html)\n\n# TODO: 用 xpath 取所有 a 的文本存入 texts\n# texts = ...\nprint(texts)",
       "check": "assert 'texts' in globals() and isinstance(texts, list), \"请把文本存入列表 texts\"\nassert texts == ['甲', '乙'], f\"texts 应为 ['甲','乙'],实际 {texts}\"",
       "explanation": "<code>root.xpath(\"//a/text()\")</code> 直接取所有 a 的文本节点。",
-      "skills": []
+      "skills": [],
+      "objectiveId": "05-xpath-2"
     }
   },
   {
@@ -9694,7 +9727,7 @@
     "unit_id": "unit-2",
     "lesson_id": "06-single-page",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "06-single-page-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c04",
@@ -9725,7 +9758,8 @@
       "starter": "import csv, io\n\nrows = [('Java', '59'), ('Python', '69')]\nbuf = io.StringIO()\nwriter = csv.writer(buf)\n\n# TODO: 把每行写入 writer\n# ...\nresult = buf.getvalue()\nprint(result)",
       "check": "assert 'result' in globals() and isinstance(result, str), \"请确保写入后得到 result\"\nassert 'Java,59' in result and 'Python,69' in result, f\"CSV 内容不符: {result}\"",
       "explanation": "用 <code>writer.writerow(row)</code> 逐行写入,csv 模块会正确处理分隔符与转义。",
-      "skills": []
+      "skills": [],
+      "objectiveId": "06-single-page-2"
     }
   },
   {
@@ -9733,7 +9767,7 @@
     "unit_id": "unit-3",
     "lesson_id": "07-pagination",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "07-pagination-1",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c05",
@@ -9764,7 +9798,8 @@
       "starter": "total = 5\n\n# TODO: 生成页码列表 [1, 2, 3, 4, 5] 存入 pages\n# pages = ...\nprint(pages)",
       "check": "assert 'pages' in globals() and isinstance(pages, list), \"请把页码存入列表 pages\"\nassert pages == [1, 2, 3, 4, 5], f\"pages 应为 [1..5],实际 {pages}\"",
       "explanation": "<code>list(range(1, total + 1))</code> 注意右端点是排他的,所以要 +1。",
-      "skills": []
+      "skills": [],
+      "objectiveId": "07-pagination-1"
     }
   },
   {
@@ -9772,7 +9807,7 @@
     "unit_id": "unit-3",
     "lesson_id": "09-json-and-storage",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "09-json-and-storage-2",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c06",
@@ -9803,7 +9838,8 @@
       "starter": "import json\nraw = '{\"items\": [{\"price\": 8}, {\"price\": 15}, {\"price\": 20}]}'\nobj = json.loads(raw)\n\n# TODO: 统计 price > 10 的个数存入 count\n# count = ...\nprint(count)",
       "check": "assert 'count' in globals() and isinstance(count, int), \"请把个数存入整数 count\"\nassert count == 2, f\"count 应为 2,实际 {count}\"",
       "explanation": "<code>sum(1 for it in obj[\"items\"] if it[\"price\"] > 10)</code> 可统计满足条件的个数。",
-      "skills": []
+      "skills": [],
+      "objectiveId": "09-json-and-storage-2"
     }
   },
   {
@@ -9811,7 +9847,7 @@
     "unit_id": "unit-4",
     "lesson_id": "10-dynamic-pages",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "04-beautifulsoup-3",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c07",
@@ -9842,7 +9878,8 @@
       "starter": "from bs4 import BeautifulSoup\nhtml = \"<ul><li class='name'>A</li><li class='name'>B</li></ul>\"\nsoup = BeautifulSoup(html, 'html.parser')\n\n# TODO: 提取所有 .name 文本存入 names\n# names = ...\nprint(names)",
       "check": "assert 'names' in globals() and isinstance(names, list), \"请把文本存入列表 names\"\nassert names == ['A', 'B'], f\"names 应为 ['A','B'],实际 {names}\"",
       "explanation": "<code>[t.get_text() for t in soup.select(\".name\")]</code> 可批量提取文本。",
-      "skills": []
+      "skills": [],
+      "objectiveId": "04-beautifulsoup-3"
     }
   },
   {
@@ -9850,7 +9887,7 @@
     "unit_id": "unit-4",
     "lesson_id": "11-anti-crawling",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "11-anti-crawling-3",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c08",
@@ -9881,7 +9918,8 @@
       "starter": "headers = {'User-Agent': 'Mozilla/5.0'}\n\n# TODO: 增加 Accept-Language 头,值为 zh-CN\n# ...\nprint(headers)",
       "check": "assert isinstance(headers, dict), \"headers 应保持字典\"\nassert headers.get('Accept-Language') == 'zh-CN', f\"缺少正确的 Accept-Language: {headers}\"",
       "explanation": "直接赋值 <code>headers[\"Accept-Language\"] = \"zh-CN\"</code> 即可。",
-      "skills": []
+      "skills": [],
+      "objectiveId": "11-anti-crawling-3"
     }
   },
   {
@@ -9889,7 +9927,7 @@
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "12-ethics-1",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c09",
@@ -9920,7 +9958,8 @@
       "starter": "lines = ['User-agent: *', 'Disallow: /admin', 'Allow: /public']\n\n# TODO: 提取所有 Allow 路径存入 allowed\n# allowed = ...\nprint(allowed)",
       "check": "assert 'allowed' in globals() and isinstance(allowed, list), \"请把路径存入列表 allowed\"\nassert allowed == ['/public'], f\"allowed 应为 ['/public'],实际 {allowed}\"",
       "explanation": "用 <code>line.startswith(\"Allow:\")</code> 判断,切片去前缀后 <code>strip()</code>。",
-      "skills": []
+      "skills": [],
+      "objectiveId": "12-ethics-1"
     }
   },
   {
@@ -9928,7 +9967,7 @@
     "unit_id": "unit-5",
     "lesson_id": "13-final-project",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "06-single-page-1",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c10",
@@ -9959,7 +9998,8 @@
       "starter": "raw = ['￥39', '￥58']\n\n# TODO: 提取数字求和存入 total\n# total = ...\nprint(total)",
       "check": "assert 'total' in globals(), \"请把结果存入变量 total\"\nassert total == 97, f\"total 应为 97,实际 {total}\"",
       "explanation": "可用 <code>sum(int(s.strip(\"￥\")) for s in raw)</code> 提取并求和。",
-      "skills": []
+      "skills": [],
+      "objectiveId": "06-single-page-1"
     }
   },
   {

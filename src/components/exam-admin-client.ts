@@ -437,6 +437,14 @@ async function createExam(): Promise<void> {
     return;
   }
 
+  // 组卷 RPC 会回报"这套卷覆盖了多少个教学目标",直接写进成功提示,
+  // 教师不必再人工数题就能判断这套卷是否真的考到了本单元的核心目标。
+  const built = (Array.isArray(build.data) ? build.data[0] : build.data) as
+    | { objectivesCovered?: number }
+    | undefined;
+  const covered = Number(built?.objectivesCovered ?? 0);
+  const coverNote = covered > 0 ? `,覆盖 ${covered} 个教学目标` : '';
+
   const published = await cloud.database.from('exams').update({ published: true }).eq('id', examId).select('id');
   button.disabled = false;
   msg(
@@ -444,8 +452,8 @@ async function createExam(): Promise<void> {
     published.error
       ? `试卷已创建但发布失败:${errorMessage(published.error)}`
       : isMulti
-        ? `已发布:${variantCount} 套平行卷(考生按 uid 自动分配),每套 ${count} 题,满分 ${fullScore} 分。`
-        : `已发布:${count} 题,满分 ${fullScore} 分。`,
+        ? `已发布:${variantCount} 套平行卷(考生按 uid 自动分配),每套 ${count} 题,满分 ${fullScore} 分${coverNote}。`
+        : `已发布:${count} 题,满分 ${fullScore} 分${coverNote}。`,
     published.error ? 'error' : 'info',
   );
   await loadExams();

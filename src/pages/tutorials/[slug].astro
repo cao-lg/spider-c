@@ -92,10 +92,29 @@ const goalItems = objectives.length > 0 ? objectives.map((o) => o.statement) : l
       <Quiz
         id={lessonQuizId(lesson.id)}
         title="概念检查点 · 先确认理解,再动手"
-        questions={quiz}
+        questions={quiz.slice(0, 3)}
         lessonId={lesson.id}
         mode="lesson"
       />
+    )
+  }
+
+  {
+    quiz.length > 3 && (
+      <details class="lesson-quiz-extra">
+        <summary>课后巩固 · 加练 {quiz.length - 3} 题(不影响检查点成绩)</summary>
+        <p class="report-hint">
+          这些题覆盖同一批教学目标的其它角度,建议在完成检查点和代码实战后再做;
+          作答同样进入错题本,但单独记分,不拉低本课检查点成绩。
+        </p>
+        <Quiz
+          id={`${lessonQuizId(lesson.id)}-extra`}
+          title={`课后巩固 · ${lesson.title}`}
+          questions={quiz.slice(3)}
+          lessonId={lesson.id}
+          mode="lesson"
+        />
+      </details>
     )
   }
 

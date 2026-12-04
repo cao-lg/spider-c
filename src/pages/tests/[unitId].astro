@@ -4,7 +4,7 @@ import CodeExercise from '../../components/CodeExercise.astro';
 import Quiz from '../../components/Quiz.astro';
 import { getUnitTestByUnitId, getUnit, units } from '../../data/course';
 import { unitTestTasks } from '../../data/tasks';
-import { questionsOfUnit, unitQuizId } from '../../data/questions';
+import { questionsOfUnit, pickUnitConceptQuestions, unitQuizId } from '../../data/questions';
 
 export function getStaticPaths() {
   return units.map((unit) => ({ params: { unitId: unit.id } }));
@@ -13,20 +13,26 @@ export function getStaticPaths() {
 const { unitId } = Astro.params;
 const test = getUnitTestByUnitId(unitId!)!;
 const unit = getUnit(unitId!);
-const tasks = unitTestTasks[test.id] ?? [];
-const concept = questionsOfUnit(unitId!);
-const totalPoints = tasks.reduce((s, t) => s + t.maxScore, 0);
+const allTasks = unitTestTasks[test.id] ?? [];
+// 单元测定位:限时综合测。概念卷按目标分层抽样(默认 10 题,目标更多时以覆盖为准),
+// 实操卷拆成「必做 3 题」+「进阶 2 题」,必做题构成基准分,进阶题用于拔高。
+const concept = pickUnitConceptQuestions(unitId!, 10);
+const coreTasks = allTasks.slice(0, 3);
+const advancedTasks = allTasks.slice(3);
 const conceptPoints = concept.reduce((s, q) => s + q.points, 0);
+const corePoints = coreTasks.reduce((s, t) => s + t.maxScore, 0);
+const advancedPoints = advancedTasks.reduce((s, t) => s + t.maxScore, 0);
+const bankSize = questionsOfUnit(unitId!).length;
 ---
 
 <Site title={test.title}>
   <h1>{test.title}</h1>
   <p style="color: var(--text-2)">
-    属于「{unit.title}」单元。分两部分:<strong>概念卷</strong>
-    {concept.length} 题({conceptPoints} 分),考察"讲得清";
+    属于「{unit.title}」单元,建议限时 {test.minutes} 分钟完成。分两部分:<strong>概念卷</strong>
+    {concept.length} 题({conceptPoints} 分,从本单元 {bankSize} 道概念题中按教学目标抽题),考察"讲得清";
     <strong>实操卷</strong>
-    {tasks.length} 题({totalPoints} 分),考察"做得对"。两部分独立记分,都会汇总到
-    <a href="/report/">学习中心</a>。
+    必做 {coreTasks.length} 题({corePoints} 分) + 进阶 {advancedTasks.length} 题({advancedPoints} 分),考察"做得对"。
+    两部分独立记分,都会汇总到 <a href="/report/">学习中心</a>。
   </p>
 
   {
@@ -43,27 +49,58 @@ const conceptPoints = concept.reduce((s, q) => s + q.points, 0);
 
   <h2 id="hands-on">实操卷 · 在浏览器里真写代码</h2>
   <p style="color: var(--text-2)">
-    下方运行器会真实请求本站靶站,由判定器自动判分,可反复作答。满分 {totalPoints} 分。
+    下方运行器会真实请求本站靶站,由判定器自动判分,可反复作答。必做 {coreTasks.length} 题共 {corePoints} 分。
   </p>
 
-  {tasks.map((task) => (
-    <div class="unit-test-task">
-      <CodeExercise
-        id={task.id}
-        title={`${task.title}(${task.maxScore} 分)`}
-        question={task.question ?? ''}
-        starter={task.starter}
-        check={task.check}
-        hint={task.hint ?? ''}
-        hintSteps={task.hintSteps ?? []}
-        explanation={task.explanation ?? ''}
-        skills={task.skills}
-        maxScore={task.maxScore}
-        guard={task.guard ?? {}}
-        recordKey="unitTest"
-      />
-    </div>
-  ))}
+  {
+    coreTasks.map((task) => (
+      <div class="unit-test-task">
+        <CodeExercise
+          id={task.id}
+          title={`${task.title}(${task.maxScore} 分)`}
+          question={task.question ?? ''}
+          starter={task.starter}
+          check={task.check}
+          hint={task.hint ?? ''}
+          hintSteps={task.hintSteps ?? []}
+          explanation={task.explanation ?? ''}
+          skills={task.skills}
+          maxScore={task.maxScore}
+          guard={task.guard ?? {}}
+          recordKey="unitTest"
+        />
+      </div>
+    ))
+  }
+
+  {
+    advancedTasks.length > 0 && (
+      <details class="unit-test-advanced">
+        <summary>进阶选做 {advancedTasks.length} 题(共 {advancedPoints} 分,时间紧可跳过)</summary>
+        <p style="color: var(--text-2)">
+          这部分用于拔高与自测,建议在必做题全部通过后再挑战;作答同样会计入本单元成绩。
+        </p>
+        {advancedTasks.map((task) => (
+          <div class="unit-test-task">
+            <CodeExercise
+              id={task.id}
+              title={`${task.title}(${task.maxScore} 分)`}
+              question={task.question ?? ''}
+              starter={task.starter}
+              check={task.check}
+              hint={task.hint ?? ''}
+              hintSteps={task.hintSteps ?? []}
+              explanation={task.explanation ?? ''}
+              skills={task.skills}
+              maxScore={task.maxScore}
+              guard={task.guard ?? {}}
+              recordKey="unitTest"
+            />
+          </div>
+        ))}
+      </details>
+    )
+  }
 
   <div class="callout info">
     <strong>答题提示:</strong>

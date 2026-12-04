@@ -29,7 +29,7 @@ const next = courseTests.find((c) => c.number === test.number + 1);
     </div>
     <ol class="lesson-path-goals">
       <li>打开对应靶站 <a href={test.practicePath} target="_blank" rel="noopener">{test.siteTitle} →</a>,先观察页面/接口结构</li>
-      <li>在下方运行器里完成 3 道实践题:列表解析 → 字段提取 → JSON 直连</li>
+      <li>在下方运行器里完成 {tasks.length} 道实践题:列表解析 → 字段提取 → JSON 直连 → <strong>技能轮换题</strong>(两级抓取 / 数量核对 / 合规判断,逐套轮换)</li>
       <li>每道题都有关键变量待补全(<code># TODO</code>),写不出来先看分步提示,不要直接抄答案</li>
       <li>全部通过即完成本套测试,成绩自动记入学习中心</li>
     </ol>

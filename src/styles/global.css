@@ -4028,3 +4028,155 @@ button {
 .qb-editor-body .btn-row {
   margin-top: 1rem;
 }
+
+/* 单元测:实操进阶选做折叠区 */
+.unit-test-advanced {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--border, #d1d5db);
+  border-radius: 10px;
+  background: var(--bg-2, #f9fafb);
+}
+.unit-test-advanced > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-1, inherit);
+}
+.unit-test-advanced > summary::marker {
+  color: var(--accent, #2563eb);
+}
+.unit-test-advanced[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+/* 课内检查点:课后巩固折叠区 */
+.lesson-quiz-extra {
+  margin: 1.5rem 0 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--border, #d1d5db);
+  border-radius: 10px;
+  background: var(--bg-2, #f9fafb);
+}
+.lesson-quiz-extra > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.lesson-quiz-extra > summary::marker {
+  color: var(--accent, #2563eb);
+}
+.lesson-quiz-extra[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+/* 学习中心:教学目标达成清单 */
+.objective-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.6rem 0 1rem;
+}
+.objective-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.objective-chip.achieved {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
+}
+.objective-chip.partial {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: color-mix(in srgb, var(--warning) 30%, transparent);
+}
+.objective-chip.not-started,
+.objective-chip.total {
+  color: var(--text-3);
+  background: var(--surface-2);
+}
+
+.objective-list {
+  display: grid;
+  gap: 0.7rem;
+}
+.objective-lesson {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 0.7rem 0.9rem;
+  box-shadow: var(--shadow);
+}
+.objective-lesson > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: baseline;
+}
+.objective-lesson-meta {
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--text-3);
+}
+.objective-rows {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.objective-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--border);
+  background: var(--surface-2);
+}
+.objective-row.status-achieved {
+  border-left-color: var(--success);
+}
+.objective-row.status-partial {
+  border-left-color: var(--warning);
+}
+.objective-row.status-not-started {
+  border-left-color: var(--border);
+}
+.objective-text {
+  font-size: 0.92rem;
+  color: var(--text);
+}
+.objective-meta,
+.objective-anchor {
+  grid-column: 2;
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+.objective-anchor {
+  color: var(--primary);
+}
+.objective-link {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+}
+@media (max-width: 640px) {
+  .objective-row {
+    grid-template-columns: 1fr;
+  }
+  .objective-meta,
+  .objective-anchor {
+    grid-column: 1;
+  }
+}

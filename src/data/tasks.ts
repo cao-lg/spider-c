@@ -1,6 +1,8 @@
 // 实操题题库 —— 每课一个代码实战,每个单元测试一组自动判定的实操题
 // 全部在浏览器运行器(Pyodide)里真写代码、真打靶站,由 check 自动判定。
 
+import { courseTestExtraTasks } from './course-test-extra.ts';
+
 export interface TaskDef {
   id: string;
   title: string;
@@ -1127,7 +1129,7 @@ assert ratings == _expect, "评分与接口真实返回不一致"`,
   ],
 };
 
-export const courseTestTasks: Record<string, TaskDef[]> = {
+const courseTestBaseTasks: Record<string, TaskDef[]> = {
   '01': [
     {
       id: 'course-test-01-t1',
@@ -2029,3 +2031,17 @@ assert items == _exp["data"], "items 与接口真实数据不一致,请检查取
     }
   ]
 };
+
+/**
+ * 综合测试任务 = 原有「列表 / 字段 / JSON」三题 + 一道技能轮换题。
+ *
+ * 为什么要在导出层合并,而不是把第 4 题塞进上面的大表:
+ * 上面那张表是由 scripts/gen-course-tests-v2.py 生成的,重新生成会覆盖手写内容;
+ * 轮换题放在独立的 course-test-extra.ts 里,生成脚本重跑也不会丢。
+ */
+export const courseTestTasks: Record<string, TaskDef[]> = Object.fromEntries(
+  Object.entries(courseTestBaseTasks).map(([id, tasks]) => [
+    id,
+    [...tasks, ...(courseTestExtraTasks[id] ?? [])],
+  ]),
+);

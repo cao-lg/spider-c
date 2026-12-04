@@ -1455,9 +1455,90 @@ export function questionsOfLesson(lessonId: string): ConceptQuestion[] {
   return conceptQuestions.filter((q) => q.lessonId === lessonId);
 }
 
-/** 按单元取题(单元概念卷) */
+/** 按单元取题(该单元全部概念题,用于统计与题库浏览) */
 export function questionsOfUnit(unitId: string): ConceptQuestion[] {
   return conceptQuestions.filter((q) => q.unitId === unitId);
+}
+
+/** FNV-1a 32 位哈希:只用于给抽题一个稳定次序,不参与安全用途 */
+function stableHash(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
+ * 单元概念卷抽题 —— 按教学目标分层抽样,而不是把整单元题目全出。
+ *
+ * 规则(教学视角,勿随意破坏):
+ * 1. 目标覆盖优先:单元内每个教学目标至少 1 题;目标数超过 limit 时,以覆盖为准向上取整。
+ * 2. 课时分散:同一目标下优先选"本卷还没出现过的课时"的题,避免卷面挤在某一课。
+ * 3. 补位均衡:剩余名额优先给"题量少的目标",再优先给未覆盖的课时。
+ * 4. 稳定可复现:排序用题号哈希而非随机数,同一份题库每次构建抽到的卷子完全一致;
+ *    新题入库会自然进入抽样池,不会让旧卷面无故变化。
+ */
+export function pickUnitConceptQuestions(unitId: string, limit = 10): ConceptQuestion[] {
+  const pool = questionsOfUnit(unitId);
+  if (pool.length === 0) return [];
+
+  const ordered = [...pool].sort(
+    (a, b) => stableHash(`${unitId}:${a.id}`) - stableHash(`${unitId}:${b.id}`) || a.id.localeCompare(b.id),
+  );
+
+  const byObjective = new Map<string, ConceptQuestion[]>();
+  for (const q of ordered) {
+    const key = q.objectiveId ?? q.id;
+    const group = byObjective.get(key) ?? [];
+    group.push(q);
+    byObjective.set(key, group);
+  }
+
+  const picked: ConceptQuestion[] = [];
+  const chosen = new Set<string>();
+  const usedLessons = new Set<string>();
+  const countByObjective = new Map<string, number>();
+
+  // 第一轮:每个目标 1 题(覆盖兜底)
+  for (const [key, group] of byObjective) {
+    const fresh = group.find((q) => !usedLessons.has(q.lessonId)) ?? group[0];
+    picked.push(fresh);
+    chosen.add(fresh.id);
+    usedLessons.add(fresh.lessonId);
+    countByObjective.set(key, 1);
+  }
+
+  // 第二轮:补齐到 limit(目标多时以覆盖数为下限)
+  const target = Math.max(limit, picked.length);
+  const rest = ordered
+    .filter((q) => !chosen.has(q.id))
+    .sort((a, b) => {
+      const ka = a.objectiveId ?? a.id;
+      const kb = b.objectiveId ?? b.id;
+      const ca = countByObjective.get(ka) ?? 0;
+      const cb = countByObjective.get(kb) ?? 0;
+      if (ca !== cb) return ca - cb;
+      const fa = usedLessons.has(a.lessonId) ? 1 : 0;
+      const fb = usedLessons.has(b.lessonId) ? 1 : 0;
+      if (fa !== fb) return fa - fb;
+      return stableHash(`${unitId}:${a.id}`) - stableHash(`${unitId}:${b.id}`);
+    });
+
+  for (const q of rest) {
+    if (picked.length >= target) break;
+    picked.push(q);
+    chosen.add(q.id);
+    usedLessons.add(q.lessonId);
+    const key = q.objectiveId ?? q.id;
+    countByObjective.set(key, (countByObjective.get(key) ?? 0) + 1);
+  }
+
+  // 卷面顺序按课时先后 + 题号,答题节奏与学习顺序一致
+  return picked.sort(
+    (a, b) => a.lessonId.localeCompare(b.lessonId) || a.id.localeCompare(b.id),
+  );
 }
 
 export function getQuestion(id: string): ConceptQuestion | undefined {

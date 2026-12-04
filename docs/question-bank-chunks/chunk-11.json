@@ -4,7 +4,7 @@
     "unit_id": "unit-4",
     "lesson_id": "10-dynamic-pages",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "04-beautifulsoup-3",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c07",
@@ -29,7 +29,7 @@
     "unit_id": "unit-4",
     "lesson_id": "11-anti-crawling",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "11-anti-crawling-3",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c08",
@@ -54,7 +54,7 @@
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "12-ethics-1",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c09",
@@ -79,7 +79,7 @@
     "unit_id": "unit-5",
     "lesson_id": "13-final-project",
     "type": "code",
-    "objective_id": null,
+    "objective_id": "06-single-page-1",
     "level": "apply",
     "paper_base": {
       "id": "exm-x-c10",

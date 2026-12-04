@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { lessons, units, skillDomains } from '../../src/data/course.ts';
-import { conceptQuestions, misconceptionLabels } from '../../src/data/questions.ts';
+import { conceptQuestions, misconceptionLabels, pickUnitConceptQuestions } from '../../src/data/questions.ts';
 import { lessonDesigns, designList } from '../../src/data/design.ts';
 import { lessonTasks } from '../../src/data/tasks.ts';
 
@@ -176,4 +176,42 @@ test('每课都有驱动性问题与迁移问题', () => {
     assert.ok(d.transfer.length >= 8, `${d.lessonId} 迁移问题太短`);
     assert.ok(d.pitfalls.length >= 2, `${d.lessonId} 至少列 2 个课堂误区`);
   }
+});
+
+
+// ── 单元概念卷抽题(按目标分层) ───────────────────────────────
+// 旧实现把整单元题目全出(19–31 题),标称 15–20 分钟根本做不完;
+// 新实现必须做到:每个目标至少 1 题、总量可控、同一份题库结果稳定可复现。
+test('单元概念卷:每个目标至少 1 题,且总量受控', () => {
+  for (const unit of units) {
+    const picked = pickUnitConceptQuestions(unit.id, 10);
+    const lessonIdsOfUnit = new Set(lessons.filter((l) => l.unitId === unit.id).map((l) => l.id));
+    const objectives = designList
+      .filter((d) => lessonIdsOfUnit.has(d.lessonId))
+      .flatMap((d) => d.objectives.map((o) => o.id));
+    const covered = new Set(picked.map((q) => q.objectiveId));
+    for (const oid of objectives) {
+      assert.ok(covered.has(oid), `${unit.id} 的目标 ${oid} 没有被抽到`);
+    }
+    assert.ok(
+      picked.length <= Math.max(10, objectives.length),
+      `${unit.id} 抽了 ${picked.length} 题,超出上限`,
+    );
+    // 题量与课时时长要匹配:概念题 5 分一题,量太大就做不完
+    assert.ok(picked.length <= 12, `${unit.id} 概念卷 ${picked.length} 题过多`);
+  }
+});
+
+test('单元概念卷:同一题库多次抽题结果一致(可复现)', () => {
+  const a = pickUnitConceptQuestions('unit-1', 10).map((q) => q.id);
+  const b = pickUnitConceptQuestions('unit-1', 10).map((q) => q.id);
+  assert.deepEqual(a, b);
+  assert.equal(new Set(a).size, a.length, '抽题结果不应重复');
+});
+
+test('单元概念卷:卷面按课时先后排序', () => {
+  const picked = pickUnitConceptQuestions('unit-2', 10);
+  const lessonsOrder = lessons.map((l) => l.id);
+  const seq = picked.map((q) => lessonsOrder.indexOf(q.lessonId));
+  assert.deepEqual(seq, [...seq].sort((x, y) => x - y), '卷面应按课时顺序排列');
 });
