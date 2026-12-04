@@ -30,6 +30,16 @@ const choice: Question = {
 const tf: Question = { id: 'q2', type: 'truefalse', prompt: 'p', answer: ['T'], points: 5 };
 const fill: Question = { id: 'q3', type: 'fill', prompt: 'p', answer: ['Session'], points: 5 };
 
+const multi: Question = {
+  id: 'q4',
+  type: 'multi',
+  prompt: 'p',
+  options: ['A', 'B', 'C', 'D'],
+  answer: ['0', '2'],
+  points: 5,
+  optionFeedback: ['', 'fb-b', '', 'fb-d'],
+};
+
 test('normalizeAnswer 去掉首尾空白并压缩内部空白', () => {
   assert.equal(normalizeAnswer('  Hello   World '), 'hello world');
 });
@@ -59,6 +69,25 @@ test('判断题与填空题共用字符串匹配', () => {
 
 test('未作答一律不得分', () => {
   assert.equal(gradeQuestion(fill, '').points, 0);
+});
+
+test('多选按集合判分:顺序无关,少选多选都算错', () => {
+  assert.equal(gradeQuestion(multi, '0,2').correct, true);
+  assert.equal(gradeQuestion(multi, '2,0').correct, true);
+  assert.equal(gradeQuestion(multi, '0').correct, false);
+  assert.equal(gradeQuestion(multi, '0,1,2').correct, false);
+  assert.equal(gradeQuestion(multi, '1,3').correct, false);
+  assert.equal(gradeQuestion(multi, '').correct, false);
+});
+
+test('多选诊断只解释选了但不该选的项', () => {
+  assert.equal(optionDiagnosis(multi, '0,1'), 'fb-b');
+  assert.equal(optionDiagnosis(multi, '1,3'), 'fb-b fb-d');
+  assert.equal(optionDiagnosis(multi, '0,2'), undefined);
+});
+
+test('多选正答文本按选项拼接', () => {
+  assert.equal(correctAnswerText(multi), 'A、C');
 });
 
 test('批量判分汇总分数与满分', () => {

@@ -145,6 +145,32 @@ for (const q of conceptQuestions) {
       fail(`题目 ${q.id} 诊断反馈数量与选项不一致`);
     }
   }
+  if (q.type === 'multi') {
+    // 多选按集合判分:正确项至少 2 个,且每个"错误选项"都要写诊断,
+    // 否则学生多选了也只会看到"正确答案是…",失去诊断价值。
+    const opts = q.options ?? [];
+    if (opts.length < 3) fail(`多选题 ${q.id} 至少需要 3 个选项`);
+    if (q.answer.length < 2) fail(`多选题 ${q.id} 的正确项少于 2 个,应改用单选`);
+    if ((q.optionFeedback ?? []).length !== opts.length) {
+      fail(`多选题 ${q.id} 诊断反馈数量与选项不一致`);
+    }
+    for (const a of q.answer) {
+      const idx = Number(a);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= opts.length) fail(`多选题 ${q.id} 答案索引越界:${a}`);
+    }
+    for (let i = 0; i < opts.length; i += 1) {
+      if (q.answer.includes(String(i))) continue;
+      if (!(q.optionFeedback?.[i] ?? '').trim()) {
+        fail(`多选题 ${q.id} 的第 ${String.fromCharCode(65 + i)} 项是错误选项,但缺少诊断反馈`);
+      }
+    }
+  }
+  if (q.type === 'fill') {
+    const accept = q.accept ?? q.answer;
+    if (!accept || accept.length === 0 || accept.some((a) => !String(a).trim())) {
+      fail(`填空题 ${q.id} 缺少可接受答案(accept)`);
+    }
+  }
   if (q.misconception && !misconceptionLabels[q.misconception]) {
     fail(`题目 ${q.id} 使用未登记的误区标签 ${q.misconception}`);
   }
@@ -178,6 +204,20 @@ for (const lesson of lessons) {
 for (const unit of units) {
   const n = conceptQuestions.filter((q) => q.unitId === unit.id).length;
   if (n < 10) fail(`单元 ${unit.id} 只有 ${n} 道概念题,不足以支撑单元概念卷抽题`);
+}
+
+// 题型与认知层级匹配:标为"分析"的目标不能只用单选/判断题评价。
+// 单选只要认出关键词就能选对,测不到"同时判断多个命题";多选/填空才要求自己产出判断。
+const analyticObjectives = new Set(
+  designList.flatMap((d) => d.objectives.filter((o) => o.bloom === 'analyze').map((o) => o.id)),
+);
+const nonChoiceObjectives = new Set(
+  conceptQuestions.filter((q) => q.type === 'multi' || q.type === 'fill').map((q) => q.objectiveId ?? ''),
+);
+for (const objectiveId of analyticObjectives) {
+  if (!nonChoiceObjectives.has(objectiveId)) {
+    fail(`分析层目标 ${objectiveId} 只有单选/判断题,题型与认知层级不匹配`);
+  }
 }
 
 // ── 3c. 时间轴与先修关系 ──────────────────────────────────────

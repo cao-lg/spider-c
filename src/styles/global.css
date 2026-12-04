@@ -1958,6 +1958,18 @@ button {
   gap: 0.45rem;
 }
 
+/* 多选题提示:让学生知道"少选/多选都不得分",避免以为是单选 */
+.quiz-q-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+
+.quiz-opt.is-multi .quiz-opt-mark {
+  border-radius: 4px;
+}
+
+
 .quiz-opt {
   display: flex;
   align-items: flex-start;
@@ -2225,6 +2237,34 @@ button {
 .retry-opt.wrong {
   border-color: #f0b4b4;
   background: #fdf7f7;
+}
+
+.retry-opt.picked {
+  border-color: var(--primary);
+  background: #f5f9ff;
+}
+
+.retry-opt.picked .retry-mark {
+  color: var(--primary);
+}
+
+/* 多选/填空的重练:需要在选项之后单独提交 */
+.retry-submit {
+  align-self: flex-start;
+  font-weight: 600;
+  color: var(--primary);
+  border-style: dashed;
+}
+
+.retry-input {
+  width: 100%;
+  padding: 0.5em 0.7em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  background: var(--surface);
+  color: var(--text);
 }
 
 .retry-mark {

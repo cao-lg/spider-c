@@ -18,6 +18,15 @@ export function answersMatch(given: string, accepted: string[]): boolean {
   return accepted.some((a) => normalizeAnswer(a) === g);
 }
 
+/** 多选集合判分:顺序无关,少选/多选都不算对(课程口径见 docs/DESIGN.md「评价口径」) */
+export function multiAnswersMatch(given: string, accepted: string[]): boolean {
+  const g = new Set(given.split(',').map((s) => s.trim()).filter(Boolean));
+  const a = new Set(accepted.map((s) => String(s).trim()).filter(Boolean));
+  if (g.size !== a.size) return false;
+  for (const v of a) if (!g.has(v)) return false;
+  return true;
+}
+
 /** 判单题:返回得分与是否正确 */
 export function gradeQuestion(q: Question, given: string): QuestionAnswer {
   let correct = false;
@@ -25,6 +34,8 @@ export function gradeQuestion(q: Question, given: string): QuestionAnswer {
     const idx = parseInt(given, 10);
     const ans = parseInt(q.answer[0] ?? '-1', 10);
     correct = !Number.isNaN(idx) && idx === ans;
+  } else if (q.type === 'multi') {
+    correct = multiAnswersMatch(given, q.answer);
   } else {
     // truefalse / fill 同一套字符串匹配规则
     correct = answersMatch(given, q.answer);
@@ -55,6 +66,15 @@ export function gradeQuestions(questions: Question[], answers: Record<string, st
  * 这是"诊断性评价"与"只报答案"的分水岭。
  */
 export function optionDiagnosis(q: Question, given: string): string | undefined {
+  if (q.type === 'multi') {
+    // 多选:只解释"选了但不该选"的选项;漏选由调用方单独提示
+    const picked = given.split(',').map((s) => s.trim()).filter(Boolean);
+    const texts = picked
+      .filter((v) => !q.answer.map(String).includes(v))
+      .map((v) => q.optionFeedback?.[Number(v)]?.trim() ?? '')
+      .filter(Boolean);
+    return texts.length > 0 ? texts.join(' ') : undefined;
+  }
   if (q.type !== 'choice') return undefined;
   const idx = parseInt(given, 10);
   if (Number.isNaN(idx)) return undefined;
@@ -67,6 +87,14 @@ export function correctAnswerText(q: Question): string {
   if (q.type === 'choice') {
     const idx = parseInt(q.answer[0] ?? '-1', 10);
     return q.options?.[idx] ?? '—';
+  }
+  if (q.type === 'multi') {
+    return q.answer
+      .map((a) => {
+        const i = Number(a);
+        return Number.isInteger(i) && q.options?.[i] != null ? q.options[i] : a;
+      })
+      .join('、');
   }
   if (q.type === 'truefalse') {
     return normalizeAnswer(q.answer[0]) === 't' || normalizeAnswer(q.answer[0]) === 'true'

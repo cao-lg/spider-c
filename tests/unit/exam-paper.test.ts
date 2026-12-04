@@ -248,7 +248,9 @@ test('组卷后编程题为 ratio 规则且携带 codeChecks,老卷 set 仍可�
 test('countQuestionsByType:全部范围统计各题型,合计等于题库总量', () => {
   const all = countQuestionsByType('');
   const sum = Object.values(all).reduce((a, b) => a + b, 0);
-  assert.equal(sum, 284, '题库合计应为 284 题');
+  const expected =
+    conceptQuestions.length + examQuestions.length + examQuestionsExtra.length + examQuestionsExtra2.length;
+  assert.equal(sum, expected, `题库合计应为 ${expected} 题`);
   assert.ok(all.code >= 40, '编程题应至少 40 道');
   assert.ok(all.choice >= 60, '单选题应至少 60 道');
 });
@@ -320,8 +322,10 @@ test('默认49题/100分配置:主卷 insert 为空,每块8题均远低于网关
 
 test('题库导出文件可供数据库组卷:题号唯一、快照不含答案、判分规则完整', () => {
   const rows = JSON.parse(readFileSync(new URL('../../docs/question-bank.json', import.meta.url), 'utf8')) as Record<string, any>[];
-  assert.equal(rows.length, 284);
-  assert.equal(new Set(rows.map((r) => r.id)).size, 284);
+  const expected =
+    conceptQuestions.length + examQuestions.length + examQuestionsExtra.length + examQuestionsExtra2.length;
+  assert.equal(rows.length, expected, '导出文件必须覆盖源码题库全部题目');
+  assert.equal(new Set(rows.map((r) => r.id)).size, expected, '题号必须唯一');
   const modes = new Set(['set', 'any', 'keyword', 'ratio']);
   for (const row of rows) {
     const paper = row.paper_base as Record<string, unknown>;

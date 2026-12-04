@@ -10,6 +10,7 @@
 
 import type { Question } from '../lib/types';
 import { extraConceptQuestions } from './questions-extra.ts';
+import { multiFillQuestions } from './questions-multi.ts';
 
 export interface ConceptQuestion extends Question {
   lessonId: string;
@@ -1446,8 +1447,10 @@ export const conceptQuestions: ConceptQuestion[] = [
     explanation: '数据来源与合规判断说明"能不能抓、能不能用",字段含义方便他人理解数据,已知缺陷让使用者了解局限——这些是项目可交付、可维护的一部分。',
     misconception: 'public-equals-free',
   },
-  // 第三批扩充题(独立文件,便于维护):全站概念题达 124 题
+  // 第三批扩充题(独立文件,便于维护)
   ...extraConceptQuestions,
+  // 第四批:多选与填空,补足分析层目标的题型匹配
+  ...multiFillQuestions,
 ];
 
 /** 按课程取题(课内检查点) */
@@ -1499,14 +1502,26 @@ export function pickUnitConceptQuestions(unitId: string, limit = 10): ConceptQue
   const picked: ConceptQuestion[] = [];
   const chosen = new Set<string>();
   const usedLessons = new Set<string>();
+  const usedTypes = new Set<string>();
   const countByObjective = new Map<string, number>();
 
-  // 第一轮:每个目标 1 题(覆盖兜底)
+  // 第一轮:每个目标 1 题(覆盖兜底)。
+  // 同一目标有多个题型时,优先选"本卷还没出现过的题型"——
+  // 否则目标数接近题量上限时,卷面会退化成清一色单选,多选/填空永远抽不到。
   for (const [key, group] of byObjective) {
-    const fresh = group.find((q) => !usedLessons.has(q.lessonId)) ?? group[0];
+    const fresh = [...group].sort((a, b) => {
+      const ta = usedTypes.has(a.type) ? 1 : 0;
+      const tb = usedTypes.has(b.type) ? 1 : 0;
+      if (ta !== tb) return ta - tb;
+      const fa = usedLessons.has(a.lessonId) ? 1 : 0;
+      const fb = usedLessons.has(b.lessonId) ? 1 : 0;
+      if (fa !== fb) return fa - fb;
+      return stableHash(`${unitId}:${a.id}`) - stableHash(`${unitId}:${b.id}`);
+    })[0];
     picked.push(fresh);
     chosen.add(fresh.id);
     usedLessons.add(fresh.lessonId);
+    usedTypes.add(fresh.type);
     countByObjective.set(key, 1);
   }
 
@@ -1520,6 +1535,9 @@ export function pickUnitConceptQuestions(unitId: string, limit = 10): ConceptQue
       const ca = countByObjective.get(ka) ?? 0;
       const cb = countByObjective.get(kb) ?? 0;
       if (ca !== cb) return ca - cb;
+      const ta = usedTypes.has(a.type) ? 1 : 0;
+      const tb = usedTypes.has(b.type) ? 1 : 0;
+      if (ta !== tb) return ta - tb;
       const fa = usedLessons.has(a.lessonId) ? 1 : 0;
       const fb = usedLessons.has(b.lessonId) ? 1 : 0;
       if (fa !== fb) return fa - fb;

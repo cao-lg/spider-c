@@ -65,11 +65,15 @@ const totalPoints = questions.reduce((s, q) => s + q.points, 0);
             <span class="quiz-q-points">{q.points} 分</span>
           </legend>
 
+          {q.type === 'multi' && (
+            <p class="quiz-q-hint">多选题:选出所有正确项,少选、多选都不得分</p>
+          )}
+
           <div class="quiz-opts">
-            {q.type === 'choice' &&
+            {(q.type === 'choice' || q.type === 'multi') &&
               (q.options ?? []).map((opt, oi) => (
-                <label class="quiz-opt" data-opt={oi} data-fb={q.optionFeedback?.[oi] ?? ''}>
-                  <input type="radio" name={`${q.id}`} value={oi} />
+                <label class:list={['quiz-opt', q.type === 'multi' && 'is-multi']} data-opt={oi} data-fb={q.optionFeedback?.[oi] ?? ''}>
+                  <input type={q.type === 'multi' ? 'checkbox' : 'radio'} name={`${q.id}`} value={oi} />
                   <span class="quiz-opt-mark" aria-hidden="true">{String.fromCharCode(65 + oi)}</span>
                   <span class="quiz-opt-text" set:html={opt} />
                 </label>

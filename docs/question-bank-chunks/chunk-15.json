@@ -1,70 +1,492 @@
 [
   {
-    "id": "exm-y2-c17",
+    "id": "exm-y2-s06",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "short",
+    "objective_id": "05-xpath-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s06",
+      "type": "short",
+      "prompt": "一句话说明 XPath 中 // 与 / 的区别(写出关键词即可)。",
+      "keywords": [
+        "任意",
+        "层级",
+        "根",
+        "直接",
+        "逐级",
+        "子"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "任意",
+        "层级",
+        "根",
+        "直接",
+        "逐级",
+        "子"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s07",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "short",
+    "objective_id": "06-single-page-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s07",
+      "type": "short",
+      "prompt": "一句话说明\"抓取—解析—存储\"三段式的好处(写出关键词即可)。",
+      "keywords": [
+        "抓取",
+        "解析",
+        "存储",
+        "分离",
+        "解耦",
+        "复用"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "抓取",
+        "解析",
+        "存储",
+        "分离",
+        "解耦",
+        "复用"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s08",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "short",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s08",
+      "type": "short",
+      "prompt": "一句话说明 get_text() 与 str(tag) 的区别(写出关键词即可)。",
+      "keywords": [
+        "文本",
+        "标签",
+        "属性",
+        "字符串",
+        "子节点"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "文本",
+        "标签",
+        "属性",
+        "字符串",
+        "子节点"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s09",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "short",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-s09",
+      "type": "short",
+      "prompt": "一句话说明如何判断分页已到最后一页(写出关键词即可)。",
+      "keywords": [
+        "下一页",
+        "空",
+        "禁用",
+        "终止",
+        "结束",
+        "has_next"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "下一页",
+        "空",
+        "禁用",
+        "终止",
+        "结束",
+        "has_next"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s10",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "short",
+    "objective_id": "08-multi-level-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-s10",
+      "type": "short",
+      "prompt": "一句话说明为什么多级抓取中要隔离单条失败(写出关键词即可)。",
+      "keywords": [
+        "异常",
+        "捕获",
+        "try",
+        "跳过",
+        "重试",
+        "隔离"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "异常",
+        "捕获",
+        "try",
+        "跳过",
+        "重试",
+        "隔离"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s11",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "short",
+    "objective_id": "09-json-and-storage-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s11",
+      "type": "short",
+      "prompt": "一句话说明 json.loads 的作用(写出关键词即可)。",
+      "keywords": [
+        "字符串",
+        "对象",
+        "解析",
+        "字典",
+        "loads"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "字符串",
+        "对象",
+        "解析",
+        "字典",
+        "loads"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s12",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "short",
+    "objective_id": "09-json-and-storage-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s12",
+      "type": "short",
+      "prompt": "一句话说明为什么要做幂等入库(UPSERT)(写出关键词即可)。",
+      "keywords": [
+        "幂等",
+        "重复",
+        "更新",
+        "插入",
+        "主键",
+        "覆盖"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "幂等",
+        "重复",
+        "更新",
+        "插入",
+        "主键",
+        "覆盖"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s13",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "short",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s13",
+      "type": "short",
+      "prompt": "一句话说明为什么 requests 抓到的页面没有浏览器里能看到的数据(写出关键词即可)。",
+      "keywords": [
+        "JavaScript",
+        "js",
+        "渲染",
+        "动态",
+        "执行"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "JavaScript",
+        "js",
+        "渲染",
+        "动态",
+        "执行"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s14",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "short",
+    "objective_id": "11-anti-crawling-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s14",
+      "type": "short",
+      "prompt": "一句话说明 403 状态码通常意味着什么(写出关键词即可)。",
+      "keywords": [
+        "禁止",
+        "拒绝",
+        "权限",
+        "身份",
+        "访问"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "禁止",
+        "拒绝",
+        "权限",
+        "身份",
+        "访问"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s15",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "short",
+    "objective_id": "11-anti-crawling-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s15",
+      "type": "short",
+      "prompt": "一句话说明为什么只改 User-Agent 往往不够(写出关键词即可)。",
+      "keywords": [
+        "请求头",
+        "cookie",
+        "指纹",
+        "特征",
+        "浏览器",
+        "referer"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "请求头",
+        "cookie",
+        "指纹",
+        "特征",
+        "浏览器",
+        "referer"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s16",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "short",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-s16",
+      "type": "short",
+      "prompt": "一句话说明条件等待(如 wait_for_selector)优于固定 sleep 的原因(写出关键词即可)。",
+      "keywords": [
+        "条件",
+        "元素",
+        "固定",
+        "sleep",
+        "稳定",
+        "效率"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "条件",
+        "元素",
+        "固定",
+        "sleep",
+        "稳定",
+        "效率"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s17",
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
-    "type": "code",
+    "type": "short",
     "objective_id": "12-ethics-1",
-    "level": "apply",
+    "level": "understand",
     "paper_base": {
-      "id": "exm-y2-c17",
-      "type": "code",
-      "prompt": "给定 robots.txt 的行列表 <code>lines</code>,提取所有 <code>Disallow:</code> 路径(去掉前缀并 strip),存入列表 <code>blocked</code> 并打印。",
-      "starter": "lines = ['User-agent: *', 'Disallow: /admin', 'Disallow: /private', 'Allow: /']\n\n# TODO: 提取所有 Disallow 路径存入 blocked\n# blocked = ...\nprint(blocked)",
-      "check": "assert 'blocked' in globals() and isinstance(blocked, list), \"请把路径存入列表 blocked\"\nassert blocked == ['/admin', '/private'], f\"blocked 不符: {blocked}\"",
-      "codeChecks": [
-        "assert 'blocked' in globals() and isinstance(blocked, list), \"请把路径存入列表 blocked\"",
-        "assert blocked == ['/admin', '/private'], f\"blocked 不符: {blocked}\""
+      "id": "exm-y2-s17",
+      "type": "short",
+      "prompt": "一句话说明 robots.txt 的法律/约束地位(写出关键词即可)。",
+      "keywords": [
+        "协议",
+        "规范",
+        "约定",
+        "自愿",
+        "效力",
+        "法律"
       ]
     },
     "objective_base": {
-      "mode": "ratio",
+      "mode": "keyword",
       "answer": [
-        "2"
+        "协议",
+        "规范",
+        "约定",
+        "自愿",
+        "效力",
+        "法律"
       ]
     }
   },
   {
-    "id": "exm-y2-c18",
-    "unit_id": "unit-5",
-    "lesson_id": "13-final-project",
-    "type": "code",
-    "objective_id": "13-final-project-4",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-y2-c18",
-      "type": "code",
-      "prompt": "给定日志行列表 <code>logs</code>,统计其中包含字符串 <code>ERROR</code> 的行数,存入整数 <code>err_count</code> 并打印。",
-      "starter": "logs = ['INFO ok', 'ERROR failed', 'ERROR retry', 'INFO done']\n\n# TODO: 统计包含 'ERROR' 的行数存入 err_count\n# err_count = ...\nprint(err_count)",
-      "check": "assert 'err_count' in globals() and isinstance(err_count, int), \"请把条数存入整数 err_count\"\nassert err_count == 2, f\"err_count 应为 2,实际 {err_count}\"",
-      "codeChecks": [
-        "assert 'err_count' in globals() and isinstance(err_count, int), \"请把条数存入整数 err_count\"",
-        "assert err_count == 2, f\"err_count 应为 2,实际 {err_count}\""
-      ]
-    },
-    "objective_base": {
-      "mode": "ratio",
-      "answer": [
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-y2-c19",
+    "id": "exm-y2-s18",
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
-    "type": "code",
+    "type": "short",
     "objective_id": "12-ethics-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s18",
+      "type": "short",
+      "prompt": "一句话说明\"公开数据不等于可随意收集\"的道理(写出关键词即可)。",
+      "keywords": [
+        "公开",
+        "授权",
+        "合规",
+        "个人信息",
+        "最小",
+        "用途"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "公开",
+        "授权",
+        "合规",
+        "个人信息",
+        "最小",
+        "用途"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s19",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "short",
+    "objective_id": "13-final-project-1",
+    "level": "analyze",
+    "paper_base": {
+      "id": "exm-y2-s19",
+      "type": "short",
+      "prompt": "一句话说明为什么不建议把所有爬虫逻辑写在一个脚本里(写出关键词即可)。",
+      "keywords": [
+        "模块",
+        "分层",
+        "维护",
+        "复用",
+        "调试",
+        "结构"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "模块",
+        "分层",
+        "维护",
+        "复用",
+        "调试",
+        "结构"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-s20",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "short",
+    "objective_id": "13-final-project-4",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-y2-s20",
+      "type": "short",
+      "prompt": "一句话说明用 logging 代替 print 的好处(写出关键词即可)。",
+      "keywords": [
+        "分级",
+        "日志",
+        "时间",
+        "文件",
+        "过滤",
+        "输出"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "分级",
+        "日志",
+        "时间",
+        "文件",
+        "过滤",
+        "输出"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "code",
+    "objective_id": "01-environment-1",
     "level": "apply",
     "paper_base": {
-      "id": "exm-y2-c19",
+      "id": "exm-y2-c01",
       "type": "code",
-      "prompt": "给定数据字典 <code>data</code> 与敏感字段集合 <code>sensitive</code>,生成去掉敏感字段的新字典 <code>clean</code>(不修改原字典),并打印。",
-      "starter": "data = {'title': '新闻', 'phone': '13800000000', 'id_card': 'X', 'author': '张三'}\nsensitive = {'phone', 'id_card'}\n\n# TODO: 过滤掉敏感字段,结果存入新字典 clean\n# clean = ...\nprint(clean)",
-      "check": "assert 'clean' in globals() and isinstance(clean, dict), \"请把结果存入字典 clean\"\nassert clean == {'title': '新闻', 'author': '张三'}, f\"clean 不符: {clean}\"",
+      "prompt": "给定依赖字符串列表 <code>deps</code>(形如 <code>requests==2.28.0</code>、<code>lxml&gt;=4.9</code>),提取每个字符串里的包名(<code>==</code> 或 <code>&gt;=</code> 前的部分),存入列表 <code>names</code> 并打印。",
+      "starter": "deps = ['requests==2.28.0', 'beautifulsoup4==4.11.1', 'lxml>=4.9']\n\n# TODO: 提取每个依赖的包名存入列表 names\n# 提示: 可用 re.split 按 = < > 切分后取第一段\n# names = ...\nprint(names)",
+      "check": "assert 'names' in globals() and isinstance(names, list), \"请把包名存入列表 names\"\nassert names == ['requests', 'beautifulsoup4', 'lxml'], f\"names 应为 ['requests','beautifulsoup4','lxml'],实际 {names}\"",
       "codeChecks": [
-        "assert 'clean' in globals() and isinstance(clean, dict), \"请把结果存入字典 clean\"",
-        "assert clean == {'title': '新闻', 'author': '张三'}, f\"clean 不符: {clean}\""
+        "assert 'names' in globals() and isinstance(names, list), \"请把包名存入列表 names\"",
+        "assert names == ['requests', 'beautifulsoup4', 'lxml'], f\"names 应为 ['requests','beautifulsoup4','lxml'],实际 {names}\""
       ]
     },
     "objective_base": {
@@ -75,21 +497,96 @@
     }
   },
   {
-    "id": "exm-y2-c20",
-    "unit_id": "unit-5",
-    "lesson_id": "13-final-project",
+    "id": "exm-y2-c02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
     "type": "code",
-    "objective_id": "13-final-project-3",
+    "objective_id": "02-http-basics-2",
     "level": "apply",
     "paper_base": {
-      "id": "exm-y2-c20",
+      "id": "exm-y2-c02",
       "type": "code",
-      "prompt": "给定已抓取 URL 集合 <code>crawled</code> 与候选 URL 列表 <code>candidates</code>,找出尚未抓取的 URL(保持原有顺序),存入列表 <code>todo</code> 并打印。",
-      "starter": "crawled = {'/p/1', '/p/2'}\ncandidates = ['/p/1', '/p/2', '/p/3', '/p/4']\n\n# TODO: 找出未抓取的 URL 存入 todo(保持顺序)\n# todo = ...\nprint(todo)",
-      "check": "assert 'todo' in globals() and isinstance(todo, list), \"请把结果存入列表 todo\"\nassert todo == ['/p/3', '/p/4'], f\"todo 不符: {todo}\"",
+      "prompt": "给定状态码列表 <code>codes</code>,统计其中 4xx 与 5xx(即 &gt;=400)的个数,存入整数 <code>error_count</code> 并打印。",
+      "starter": "codes = [200, 301, 404, 500, 204, 403]\n\n# TODO: 统计 >=400 的状态码个数存入 error_count\n# error_count = ...\nprint(error_count)",
+      "check": "assert 'error_count' in globals() and isinstance(error_count, int), \"请把个数存入整数 error_count\"\nassert error_count == 3, f\"error_count 应为 3,实际 {error_count}\"",
       "codeChecks": [
-        "assert 'todo' in globals() and isinstance(todo, list), \"请把结果存入列表 todo\"",
-        "assert todo == ['/p/3', '/p/4'], f\"todo 不符: {todo}\""
+        "assert 'error_count' in globals() and isinstance(error_count, int), \"请把个数存入整数 error_count\"",
+        "assert error_count == 3, f\"error_count 应为 3,实际 {error_count}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "code",
+    "objective_id": "03-requests-basics-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c03",
+      "type": "code",
+      "prompt": "给定查询参数字典 <code>params</code>,按 key 排序后拼成 <code>key=value</code> 形式、用 <code>&amp;</code> 连接的查询串,存入 <code>query</code> 并打印。",
+      "starter": "params = {'page': 2, 'q': 'python', 'sort': 'new'}\n\n# TODO: 按 key 排序拼成查询串存入 query\n# 例: 'page=2&q=python&sort=new'\n# query = ...\nprint(query)",
+      "check": "assert 'query' in globals() and isinstance(query, str), \"请把查询串存入字符串 query\"\nassert query == 'page=2&q=python&sort=new', f\"query 不符: {query}\"",
+      "codeChecks": [
+        "assert 'query' in globals() and isinstance(query, str), \"请把查询串存入字符串 query\"",
+        "assert query == 'page=2&q=python&sort=new', f\"query 不符: {query}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c04",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "code",
+    "objective_id": "03-requests-basics-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c04",
+      "type": "code",
+      "prompt": "给定空格分隔的词串 <code>text</code>,统计每个单词出现次数,存入字典 <code>freq</code> 并打印。",
+      "starter": "text = \"python requests python json python\"\n\n# TODO: 统计每个单词出现次数存入字典 freq\n# freq = ...\nprint(freq)",
+      "check": "assert 'freq' in globals() and isinstance(freq, dict), \"请把词频存入字典 freq\"\nassert freq == {'python': 3, 'requests': 1, 'json': 1}, f\"freq 不符: {freq}\"",
+      "codeChecks": [
+        "assert 'freq' in globals() and isinstance(freq, dict), \"请把词频存入字典 freq\"",
+        "assert freq == {'python': 3, 'requests': 1, 'json': 1}, f\"freq 不符: {freq}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-y2-c05",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "code",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-y2-c05",
+      "type": "code",
+      "prompt": "给定 HTML 字符串 <code>html</code>,用 <code>re.findall</code> 提取所有 <code>&lt;li&gt;</code> 标签之间的文本,存入列表 <code>fruits</code> 并打印。",
+      "starter": "import re\nhtml = \"<li>苹果</li><li>香蕉</li><li>橘子</li>\"\n\n# TODO: 用 re.findall 提取所有 li 标签之间的文本存入 fruits\n# 提示: 匹配 <li> 与 </li> 之间的任意内容\n# fruits = ...\nprint(fruits)",
+      "check": "assert 'fruits' in globals() and isinstance(fruits, list), \"请把文本存入列表 fruits\"\nassert fruits == ['苹果', '香蕉', '橘子'], f\"fruits 不符: {fruits}\"",
+      "codeChecks": [
+        "assert 'fruits' in globals() and isinstance(fruits, list), \"请把文本存入列表 fruits\"",
+        "assert fruits == ['苹果', '香蕉', '橘子'], f\"fruits 不符: {fruits}\""
       ]
     },
     "objective_base": {

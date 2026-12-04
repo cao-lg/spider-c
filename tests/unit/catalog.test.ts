@@ -69,6 +69,35 @@ test('判断题与填空题有可匹配的答案', () => {
   }
 });
 
+test('多选题:至少 2 个正确项,每个错误选项都有诊断', () => {
+  const multis = conceptQuestions.filter((q) => q.type === 'multi');
+  assert.ok(multis.length >= 20, `多选题只有 ${multis.length} 道,不足以覆盖分析层目标`);
+  for (const q of multis) {
+    const opts = q.options ?? [];
+    assert.ok(opts.length >= 3, `${q.id} 选项少于 3 个`);
+    assert.ok(q.answer.length >= 2, `${q.id} 正确项少于 2 个`);
+    assert.equal(new Set(q.answer).size, q.answer.length, `${q.id} 正确项重复`);
+    for (const a of q.answer) {
+      const i = Number(a);
+      assert.ok(Number.isInteger(i) && i >= 0 && i < opts.length, `${q.id} 答案索引越界: ${a}`);
+    }
+    assert.equal((q.optionFeedback ?? []).length, opts.length, `${q.id} 诊断数量与选项不一致`);
+    opts.forEach((_, i) => {
+      if (q.answer.includes(String(i))) return;
+      assert.ok((q.optionFeedback?.[i] ?? '').trim().length >= 8, `${q.id} 第 ${i} 个错误选项缺少诊断`);
+    });
+  }
+});
+
+test('填空题:accept 至少一个非空答案', () => {
+  const fills = conceptQuestions.filter((q) => q.type === 'fill');
+  assert.ok(fills.length >= 8, `填空题只有 ${fills.length} 道`);
+  for (const q of fills) {
+    const accept = q.accept ?? q.answer;
+    assert.ok(accept.length > 0 && accept.every((a) => String(a).trim().length > 0), `${q.id} accept 为空`);
+  }
+});
+
 test('每道题都有解析与课内锚点', () => {
   for (const q of conceptQuestions) {
     assert.ok((q.explanation ?? '').length >= 15, `${q.id} 缺少解析`);

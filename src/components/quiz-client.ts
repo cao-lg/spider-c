@@ -54,27 +54,71 @@ function givenValue(q: QState): string {
     const input = q.el.querySelector<HTMLInputElement>('.quiz-fill input');
     return input?.value ?? '';
   }
+  if (q.type === 'multi') {
+    // 多选:多个值用逗号拼成一条,和单选的 "0" / "1" 保持同一种数据结构
+    const checked = Array.from(q.el.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked'));
+    return checked
+      .map((i) => i.value)
+      .sort((a, b) => Number(a) - Number(b))
+      .join(',');
+  }
   const checked = q.el.querySelector<HTMLInputElement>('input[type="radio"]:checked');
   return checked?.value ?? '';
+}
+
+/** 多选判分用集合相等:顺序无关,少选/多选都算错 */
+function sameSet(given: string, accepted: string[]): boolean {
+  const g = new Set(given.split(',').map((s) => s.trim()).filter(Boolean));
+  const a = new Set(accepted.map((s) => String(s).trim()).filter(Boolean));
+  if (g.size !== a.size) return false;
+  for (const v of a) if (!g.has(v)) return false;
+  return true;
 }
 
 function isCorrect(q: QState, given: string): boolean {
   if (!given) return false;
   if (q.type === 'choice') return q.answers[0] === given;
+  if (q.type === 'multi') return sameSet(given, q.answers);
   return answersMatch(given, q.answers);
 }
 
-/** 取所选选项上的诊断文本(仅单选/判断题有) */
+/** 取所选选项上的诊断文本(单选/判断/多选均有) */
 function pickedFeedback(q: QState, given: string): string {
-  if (q.type !== 'choice') return '';
-  const label = q.el.querySelector<HTMLElement>(`.quiz-opt[data-opt="${given}"]`);
-  return label?.dataset.fb?.trim() ?? '';
+  if (q.type !== 'choice' && q.type !== 'multi') return '';
+  const values = q.type === 'multi' ? given.split(',').filter(Boolean) : [given];
+  return values
+    .map((v) => q.el.querySelector<HTMLElement>(`.quiz-opt[data-opt="${v}"]`)?.dataset.fb?.trim() ?? '')
+    .filter(Boolean)
+    .join(' ');
 }
 
-/** 从 DOM 里取正确选项的可见文本(选项内容只在服务端渲染的 HTML 里) */function correctText(q: QState): string {
+/** 多选漏选了哪些正确项,用于"你可能漏掉"的提示 */
+function missedOptions(q: QState, given: string): string {
+  if (q.type !== 'multi') return '';
+  const picked = new Set(given.split(',').filter(Boolean));
+  return q.answers
+    .filter((a) => !picked.has(a))
+    .map((a) => {
+      const label = q.el.querySelector<HTMLElement>(`.quiz-opt[data-opt="${a}"] .quiz-opt-text`);
+      const letter = String.fromCharCode(65 + Number(a));
+      return `${letter}. ${label?.textContent?.trim() ?? ''}`;
+    })
+    .join(';');
+}
+
+/** 从 DOM 里取正确选项的可见文本(选项内容只在服务端渲染的 HTML 里) */
+function correctText(q: QState): string {
   if (q.type === 'choice') {
     const label = q.el.querySelector<HTMLElement>(`.quiz-opt[data-opt="${q.answers[0]}"] .quiz-opt-text`);
     return label?.textContent?.trim() || '—';
+  }
+  if (q.type === 'multi') {
+    return q.answers
+      .map((a) => {
+        const label = q.el.querySelector<HTMLElement>(`.quiz-opt[data-opt="${a}"] .quiz-opt-text`);
+        return `${String.fromCharCode(65 + Number(a))}. ${label?.textContent?.trim() ?? ''}`;
+      })
+      .join(';');
   }
   if (q.type === 'truefalse') {
     return q.answers[0] === 'T' ? '正确' : '错误';
@@ -106,6 +150,14 @@ function renderFeedback(q: QState, given: string, correct: boolean) {
       skip.className = 'quiz-fb-diag';
       skip.textContent = '还没有作答。先凭理解选一个,错了比空着更有价值。';
       box.appendChild(skip);
+    }
+
+    const missed = missedOptions(q, given);
+    if (missed) {
+      const note = document.createElement('p');
+      note.className = 'quiz-fb-diag';
+      note.innerHTML = `<strong>漏选:</strong>${missed}`;
+      box.appendChild(note);
     }
 
     const ans = document.createElement('p');
@@ -158,13 +210,17 @@ function initQuiz(root: HTMLElement) {
 
   updateProgress(root, states, correctIds);
 
-  // 选中态:单选变化时高亮
+  // 选中态:单选/多选变化时高亮
   root.addEventListener('change', (ev) => {
     const input = ev.target as HTMLInputElement;
-    if (!input || input.type !== 'radio') return;
+    if (!input) return;
     const fieldset = input.closest('.quiz-q');
-    fieldset?.querySelectorAll('.quiz-opt').forEach((l) => l.classList.remove('picked'));
-    input.closest('.quiz-opt')?.classList.add('picked');
+    if (input.type === 'radio') {
+      fieldset?.querySelectorAll('.quiz-opt').forEach((l) => l.classList.remove('picked'));
+      input.closest('.quiz-opt')?.classList.add('picked');
+    } else if (input.type === 'checkbox') {
+      input.closest('.quiz-opt')?.classList.toggle('picked', input.checked);
+    }
   });
 
   form?.addEventListener('submit', (ev) => {
@@ -246,7 +302,7 @@ function initQuiz(root: HTMLElement) {
     for (const q of states) {
       clearFeedback(q);
       q.el.querySelectorAll<HTMLInputElement>('input').forEach((i) => {
-        if (i.type === 'radio') i.checked = false;
+        if (i.type === 'radio' || i.type === 'checkbox') i.checked = false;
         else i.value = '';
       });
     }

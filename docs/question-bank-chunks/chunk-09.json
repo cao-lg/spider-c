@@ -1,20 +1,98 @@
 [
   {
-    "id": "exm-13-m1",
-    "unit_id": "unit-5",
-    "lesson_id": "13-final-project",
-    "type": "multi",
-    "objective_id": "13-final-project-3",
-    "level": "analyze",
+    "id": "exm-03-c1",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "code",
+    "objective_id": "03-requests-basics-3",
+    "level": "apply",
     "paper_base": {
-      "id": "exm-13-m1",
+      "id": "exm-03-c1",
+      "type": "code",
+      "prompt": "给定一段 JSON 字符串,解析它并把其中的 <code>total</code> 数值存入变量 <code>total</code>,再打印出来。",
+      "starter": "import json\n\npayload = '{\"code\": 0, \"total\": \"56\", \"data\": []}'\ndata = json.loads(payload)\n\n# TODO: 取出 total 并转成整数存入变量 total\n# total = ...\nprint(\"total =\", total)",
+      "check": "assert 'total' in globals(), \"请把 total 存入变量\"\nassert isinstance(total, int), \"total 需要是整数(用 int() 转换)\"\nassert total == 56, f\"total 应为 56,实际 {total}\"",
+      "codeChecks": [
+        "assert 'total' in globals(), \"请把 total 存入变量\"",
+        "assert isinstance(total, int), \"total 需要是整数(用 int() 转换)\"",
+        "assert total == 56, f\"total 应为 56,实际 {total}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-03-f1",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "fill",
+    "objective_id": "03-requests-basics-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-03-f1",
+      "type": "fill",
+      "prompt": "requests 中,通过 <code>requests.get(url, ______=..., timeout=10)</code> 传入键值对形式的请求参数。",
+      "accept": [
+        "params"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "params"
+      ]
+    }
+  },
+  {
+    "id": "exm-03-s1",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "short",
+    "objective_id": "03-requests-basics-4",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-03-s1",
+      "type": "short",
+      "prompt": "一句话说明 requests.Session 的主要作用(写出关键词即可)。",
+      "keywords": [
+        "保持",
+        "会话",
+        "cookie",
+        "状态",
+        "复用连接"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "保持",
+        "会话",
+        "cookie",
+        "状态",
+        "复用连接"
+      ]
+    }
+  },
+  {
+    "id": "exm-04-m1",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "multi",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-04-m1",
       "type": "multi",
-      "prompt": "写一个可长期稳定运行的爬虫,以下哪些属于必要的工程化措施?(多选)",
+      "prompt": "用 BeautifulSoup 定位一个元素,以下哪些写法是合法的?(多选)",
       "options": [
-        "异常捕获与重试",
-        "结构化日志",
-        "去重与断点续爬",
-        "把所有代码写进一个巨型函数"
+        "<code>soup.find(\"div\")</code>",
+        "<code>soup.select(\"div.item\")</code>",
+        "<code>soup.css(\"div\")</code>",
+        "<code>soup.select_one(\".title\")</code>"
       ]
     },
     "objective_base": {
@@ -22,88 +100,26 @@
       "answer": [
         "0",
         "1",
-        "2"
+        "3"
       ]
     }
   },
   {
-    "id": "exm-13-f1",
-    "unit_id": "unit-5",
-    "lesson_id": "13-final-project",
-    "type": "fill",
-    "objective_id": "13-final-project-3",
-    "level": "remember",
-    "paper_base": {
-      "id": "exm-13-f1",
-      "type": "fill",
-      "prompt": "Python 标准库中记录日志常用的模块名是 ______。",
-      "accept": [
-        "logging",
-        "log"
-      ]
-    },
-    "objective_base": {
-      "mode": "any",
-      "answer": [
-        "logging",
-        "log"
-      ]
-    }
-  },
-  {
-    "id": "exm-13-s1",
-    "unit_id": "unit-5",
-    "lesson_id": "13-final-project",
-    "type": "short",
-    "objective_id": "13-final-project-2",
-    "level": "analyze",
-    "paper_base": {
-      "id": "exm-13-s1",
-      "type": "short",
-      "prompt": "写一个稳定的爬虫,除了抓取逻辑外还应考虑哪两类问题?(写出任意一个关键词)",
-      "keywords": [
-        "频率",
-        "控频",
-        "限流",
-        "sleep",
-        "异常处理",
-        "重试",
-        "去重",
-        "断点",
-        "合规"
-      ]
-    },
-    "objective_base": {
-      "mode": "keyword",
-      "answer": [
-        "频率",
-        "控频",
-        "限流",
-        "sleep",
-        "异常处理",
-        "重试",
-        "去重",
-        "断点",
-        "合规"
-      ]
-    }
-  },
-  {
-    "id": "exm-13-c1",
-    "unit_id": "unit-5",
-    "lesson_id": "13-final-project",
+    "id": "exm-04-c1",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
     "type": "code",
-    "objective_id": "13-final-project-2",
+    "objective_id": "04-beautifulsoup-2",
     "level": "apply",
     "paper_base": {
-      "id": "exm-13-c1",
+      "id": "exm-04-c1",
       "type": "code",
-      "prompt": "给定商品列表 HTML,用 BeautifulSoup 统计 class 为 <code>item</code> 的 <code>&lt;li&gt;</code> 元素个数,存入整数变量 <code>count</code> 并打印。",
-      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<ul><li class='item'>A<span>10</span></li><li class='item'>B<span>20</span></li></ul>\"\nsoup = BeautifulSoup(html, 'html.parser')\n\n# TODO: 统计 .item 元素个数,存入整数 count\n# count = ...\nprint(count)",
-      "check": "assert 'count' in globals() and isinstance(count, int), \"请把数量存入整数变量 count\"\nassert count == 2, f\"count 应为 2,实际 {count}\"",
+      "prompt": "用 BeautifulSoup 解析下面 HTML,把所有 <code>&lt;li class=\"book\"&gt;</code> 里的书名(<code>.title</code>)提取出来,存入列表变量 <code>titles</code>。",
+      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<ul class='books'><li class='book'><span class='title'>Python 入门</span></li><li class='book'><span class='title'>爬虫实战</span></li></ul>\"\nsoup = BeautifulSoup(html, \"html.parser\")\n\n# TODO: 遍历 li.book,取 .title 文本存入列表 titles\n# titles = ...\nprint(\"书名:\", titles)",
+      "check": "_expect = [\"Python 入门\", \"爬虫实战\"]\nassert 'titles' in globals() and isinstance(titles, list), \"请把书名存入列表 titles\"\nassert titles == _expect, f\"应为 {_expect},实际 {titles}\"",
       "codeChecks": [
-        "assert 'count' in globals() and isinstance(count, int), \"请把数量存入整数变量 count\"",
-        "assert count == 2, f\"count 应为 2,实际 {count}\""
+        "_expect = [\"Python 入门\", \"爬虫实战\"]\nassert 'titles' in globals() and isinstance(titles, list), \"请把书名存入列表 titles\"",
+        "assert titles == _expect, f\"应为 {_expect},实际 {titles}\""
       ]
     },
     "objective_base": {
@@ -114,414 +130,399 @@
     }
   },
   {
-    "id": "exm-x-m01",
-    "unit_id": "unit-1",
-    "lesson_id": "01-environment",
-    "type": "multi",
-    "objective_id": "01-environment-1",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-x-m01",
-      "type": "multi",
-      "prompt": "关于虚拟环境,下列说法正确的有哪些?(多选)",
-      "options": [
-        "不同项目可用不同版本依赖而互不干扰",
-        "激活后 pip install 的包装在该环境的 site-packages",
-        "虚拟环境会复制一份新的 Python 解释器二进制",
-        "删除 .venv 目录即可移除该环境的依赖"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "1",
-        "3"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-m02",
-    "unit_id": "unit-1",
-    "lesson_id": "03-requests-basics",
-    "type": "multi",
-    "objective_id": "03-requests-basics-4",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-x-m02",
-      "type": "multi",
-      "prompt": "使用 requests 时,哪些做法有助于提升脚本健壮性?(多选)",
-      "options": [
-        "为每个请求设置 timeout",
-        "用 try/except 捕获 RequestException",
-        "对每个请求都关闭异常处理,让错误直接暴露给用户",
-        "对可重试的失败设置有限次数重试与退避"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "1",
-        "3"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-m03",
-    "unit_id": "unit-2",
-    "lesson_id": "04-beautifulsoup",
-    "type": "multi",
-    "objective_id": "04-beautifulsoup-3",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-x-m03",
-      "type": "multi",
-      "prompt": "用 BeautifulSoup 提取链接绝对地址,哪些做法正确?(多选)",
-      "options": [
-        "用 tag.get(\"href\") 取属性值",
-        "用 tag[\"href\"] 取属性值",
-        "用 urljoin(base, href) 把相对链接补全",
-        "用 tag.get_text() 取 href"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "1",
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-m04",
-    "unit_id": "unit-2",
-    "lesson_id": "06-single-page",
-    "type": "multi",
-    "objective_id": "06-single-page-2",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-x-m04",
-      "type": "multi",
-      "prompt": "用 Python 保存 CSV 时,哪些做法能减少中文与换行问题?(多选)",
-      "options": [
-        "open 时指定 encoding=\"utf-8-sig\" 便于 Excel 识别中文",
-        "open 时加 newline=\"\" 避免多余空行",
-        "用 csv.writer 而不是手动 join 字符串",
-        "把所有字段拼进一个单元格以省事"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "1",
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-m05",
-    "unit_id": "unit-3",
-    "lesson_id": "07-pagination",
-    "type": "multi",
-    "objective_id": "07-pagination-1",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-x-m05",
-      "type": "multi",
-      "prompt": "判断翻页是否已经到最后一页,哪些信号可靠?(多选)",
-      "options": [
-        "接口返回 has_next=false 或类似元信息",
-        "下一页按钮消失或带 disabled 属性",
-        "本页返回空数据列表",
-        "把页数写到 999,抓到报错为止"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "1",
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-m06",
-    "unit_id": "unit-3",
-    "lesson_id": "09-json-and-storage",
-    "type": "multi",
-    "objective_id": "09-json-and-storage-1",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-x-m06",
-      "type": "multi",
-      "prompt": "用 json.dump 把含中文的字典写入文件,哪些参数设置合理?(多选)",
-      "options": [
-        "ensure_ascii=False 保留中文可读",
-        "指定 encoding=\"utf-8\" 打开文件",
-        "用 indent=2 便于人工查看(非必需但合理)",
-        "不关闭文件,让系统稍后自动回收"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "1",
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-m07",
-    "unit_id": "unit-4",
-    "lesson_id": "10-dynamic-pages",
-    "type": "multi",
-    "objective_id": "10-dynamic-pages-3",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-x-m07",
-      "type": "multi",
-      "prompt": "关于 Playwright 抓动态页面,下列说法正确的有哪些?(多选)",
-      "options": [
-        "它启动真实浏览器执行 JS,得到渲染后的 DOM",
-        "可用 wait_for_selector 等待元素出现",
-        "它比纯 requests 更快且资源消耗更低",
-        "可拦截网络请求获取接口返回的 JSON"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "1",
-        "3"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-m08",
-    "unit_id": "unit-4",
-    "lesson_id": "11-anti-crawling",
-    "type": "multi",
-    "objective_id": "11-anti-crawling-2",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-x-m08",
-      "type": "multi",
-      "prompt": "收到 429 限流响应后,哪些处理方式合理?(多选)",
-      "options": [
-        "降低请求频率",
-        "遵循 Retry-After 头指定的等待时间",
-        "采用指数退避重试",
-        "用更多代理并发猛冲直到成功"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "1",
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-m09",
-    "unit_id": "unit-5",
-    "lesson_id": "12-ethics",
-    "type": "multi",
-    "objective_id": "12-ethics-2",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-x-m09",
-      "type": "multi",
-      "prompt": "爬虫处理数据时,哪些做法符合个人信息保护的最小必要原则?(多选)",
-      "options": [
-        "只采集完成目标所必需的字段",
-        "对手机号、身份证等敏感信息做脱敏",
-        "采集后长期留存全部原始数据以备不时之需",
-        "明确数据用途,不超范围使用"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "1",
-        "3"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-m10",
-    "unit_id": "unit-5",
-    "lesson_id": "13-final-project",
-    "type": "multi",
-    "objective_id": "13-final-project-1",
-    "level": "analyze",
-    "paper_base": {
-      "id": "exm-x-m10",
-      "type": "multi",
-      "prompt": "一个可长期稳定运行的爬虫项目,通常应具备哪些工程化能力?(多选)",
-      "options": [
-        "结构化日志与错误告警",
-        "断点续爬与去重",
-        "配置与代码分离",
-        "把所有状态只存在内存里,重启即丢"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "1",
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-f01",
-    "unit_id": "unit-1",
-    "lesson_id": "02-http-basics",
-    "type": "fill",
-    "objective_id": "02-http-basics-1",
-    "level": "remember",
-    "paper_base": {
-      "id": "exm-x-f01",
-      "type": "fill",
-      "prompt": "HTTP 请求方法里,用于\"读取资源、应当幂等\"的最常见方法是 ______。",
-      "accept": [
-        "get",
-        "GET"
-      ]
-    },
-    "objective_base": {
-      "mode": "any",
-      "answer": [
-        "get",
-        "GET"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-f02",
-    "unit_id": "unit-1",
-    "lesson_id": "03-requests-basics",
-    "type": "fill",
-    "objective_id": "03-requests-basics-1",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-x-f02",
-      "type": "fill",
-      "prompt": "requests 响应对象中,返回原始二进制字节的属性是 <code>resp.______</code>。",
-      "accept": [
-        "content"
-      ]
-    },
-    "objective_base": {
-      "mode": "any",
-      "answer": [
-        "content"
-      ]
-    }
-  },
-  {
-    "id": "exm-x-f03",
+    "id": "exm-04-f1",
     "unit_id": "unit-2",
     "lesson_id": "04-beautifulsoup",
     "type": "fill",
     "objective_id": "04-beautifulsoup-2",
-    "level": "remember",
+    "level": "understand",
     "paper_base": {
-      "id": "exm-x-f03",
+      "id": "exm-04-f1",
       "type": "fill",
-      "prompt": "CSS 选择器中,用符号 ______ 表示 class(如选取 class 为 item 的元素)。",
+      "prompt": "<code>soup.find_all(\"li\")</code> 的返回值类型是 ______(填 \"列表\" 或 \"list\" 均可)。",
       "accept": [
-        ".",
-        "点",
-        "点号"
+        "列表",
+        "list",
+        "resultset"
       ]
     },
     "objective_base": {
       "mode": "any",
       "answer": [
-        ".",
-        "点",
-        "点号"
+        "列表",
+        "list",
+        "resultset"
       ]
     }
   },
   {
-    "id": "exm-x-f04",
+    "id": "exm-05-m1",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "multi",
+    "objective_id": "05-xpath-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-05-m1",
+      "type": "multi",
+      "prompt": "以下哪些是合法的 XPath 表达式?(多选)",
+      "options": [
+        "<code>//div</code>",
+        "<code>//a[@href]</code>",
+        "<code>div::class</code>",
+        "<code>//li[3]</code>"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-05-s1",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "short",
+    "objective_id": "05-xpath-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-05-s1",
+      "type": "short",
+      "prompt": "一句话说明 XPath 中 <code>/</code> 与 <code>//</code> 的区别(含关键词即可)。",
+      "keywords": [
+        "根",
+        "任意",
+        "所有",
+        "子",
+        "后代",
+        "整棵"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "根",
+        "任意",
+        "所有",
+        "子",
+        "后代",
+        "整棵"
+      ]
+    }
+  },
+  {
+    "id": "exm-05-f1",
     "unit_id": "unit-2",
     "lesson_id": "05-xpath",
     "type": "fill",
-    "objective_id": "05-xpath-1",
+    "objective_id": "05-xpath-2",
     "level": "remember",
     "paper_base": {
-      "id": "exm-x-f04",
+      "id": "exm-05-f1",
       "type": "fill",
-      "prompt": "XPath 中选取最后一个元素的谓词是 <code>[______()]</code>。",
+      "prompt": "用 lxml 解析 HTML 字符串时,常用 <code>etree.______(html)</code> 生成可调用 xpath() 的对象。",
       "accept": [
-        "last"
+        "html.fromstring",
+        "fromstring",
+        "html"
       ]
     },
     "objective_base": {
       "mode": "any",
       "answer": [
-        "last"
+        "html.fromstring",
+        "fromstring",
+        "html"
       ]
     }
   },
   {
-    "id": "exm-x-f05",
+    "id": "exm-06-c1",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "code",
+    "objective_id": "06-single-page-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-06-c1",
+      "type": "code",
+      "prompt": "给定一个表格 HTML,用 BeautifulSoup 把它每一行的书名与价格提取并配对,存入列表 <code>rows</code>(每个元素是 <code>{\"title\": ..., \"price\": ...}</code>)。",
+      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<table><tr><td>Java</td><td>59</td></tr><tr><td>Python</td><td>69</td></tr></table>\"\nsoup = BeautifulSoup(html, \"html.parser\")\n\n# TODO: 遍历表格行,把书名/价格配对存入 rows\n# rows = []\nprint(\"rows:\", rows)",
+      "check": "_expect = [{\"title\": \"Java\", \"price\": \"59\"}, {\"title\": \"Python\", \"price\": \"69\"}]\nassert 'rows' in globals() and isinstance(rows, list), \"请把每行数据存入 rows\"\nassert rows == _expect, f\"应为 {_expect},实际 {rows}\"",
+      "codeChecks": [
+        "_expect = [{\"title\": \"Java\", \"price\": \"59\"}, {\"title\": \"Python\", \"price\": \"69\"}]\nassert 'rows' in globals() and isinstance(rows, list), \"请把每行数据存入 rows\"",
+        "assert rows == _expect, f\"应为 {_expect},实际 {rows}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-06-s1",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "short",
+    "objective_id": "06-single-page-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-06-s1",
+      "type": "short",
+      "prompt": "用 Python 标准库把列表数据写入 CSV 文件时,通常使用哪个模块?",
+      "keywords": [
+        "csv",
+        "writer",
+        "dictwriter"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "csv",
+        "writer",
+        "dictwriter"
+      ]
+    }
+  },
+  {
+    "id": "exm-07-m1",
     "unit_id": "unit-3",
     "lesson_id": "07-pagination",
-    "type": "fill",
+    "type": "multi",
     "objective_id": "07-pagination-1",
     "level": "understand",
     "paper_base": {
-      "id": "exm-x-f05",
+      "id": "exm-07-m1",
+      "type": "multi",
+      "prompt": "识别分页 URL 规律时,以下哪些做法合理?(多选)",
+      "options": [
+        "对比第 1、2 页 URL 找出变化参数",
+        "直接假定最后一页是第 100 页",
+        "观察是否存在\"下一页\"链接",
+        "检查页码参数是否从 0 或 1 开始"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "2",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-07-c1",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "code",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-07-c1",
+      "type": "code",
+      "prompt": "给定分页 URL 前缀 <code>base</code>,用循环生成第 1 到第 3 页的完整 URL 列表,存入变量 <code>urls</code> 并打印。",
+      "starter": "base = \"https://example.com/books?page=\"\n\n# TODO: 生成第 1~3 页的 URL 列表存入 urls\n# urls = ...\nprint(urls)",
+      "check": "_expect = [\"https://example.com/books?page=1\", \"https://example.com/books?page=2\", \"https://example.com/books?page=3\"]\nassert 'urls' in globals() and isinstance(urls, list), \"请把 URL 存入列表 urls\"\nassert urls == _expect, f\"应为 {_expect},实际 {urls}\"",
+      "codeChecks": [
+        "_expect = [\"https://example.com/books?page=1\", \"https://example.com/books?page=2\", \"https://example.com/books?page=3\"]\nassert 'urls' in globals() and isinstance(urls, list), \"请把 URL 存入列表 urls\"",
+        "assert urls == _expect, f\"应为 {_expect},实际 {urls}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-07-s1",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "short",
+    "objective_id": "07-pagination-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-07-s1",
+      "type": "short",
+      "prompt": "翻页爬取时,判断\"到底了\"最可靠的方式是什么?(一句话即可,含关键词)",
+      "keywords": [
+        "has_next",
+        "空",
+        "返回空",
+        "下一页",
+        "false",
+        "没有下一页"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "has_next",
+        "空",
+        "返回空",
+        "下一页",
+        "false",
+        "没有下一页"
+      ]
+    }
+  },
+  {
+    "id": "exm-08-m1",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "multi",
+    "objective_id": "08-multi-level-1",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-08-m1",
+      "type": "multi",
+      "prompt": "设计\"列表页 + 详情页\"两级抓取时,以下哪些措施能避免重复抓同一详情?(多选)",
+      "options": [
+        "用 set 记录已抓过的详情 URL",
+        "抓之前先判断 ID 是否出现过",
+        "每次都把请求频率提高一倍",
+        "把已抓 URL 持久化到本地文件或数据库"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-08-f1",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "fill",
+    "objective_id": "08-multi-level-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-08-f1",
       "type": "fill",
-      "prompt": "若第 1、2 页 URL 分别是 <code>?page=1</code>、<code>?page=2</code>,变化的 <code>page</code> 称为分页 ______。",
+      "prompt": "多级抓取的基本策略是:先抓列表页拿到每个详情的链接,再逐条请求 ______ 页提取完整字段。",
       "accept": [
-        "参数",
-        "param",
-        "query"
+        "详情"
       ]
     },
     "objective_base": {
       "mode": "any",
       "answer": [
-        "参数",
-        "param",
-        "query"
+        "详情"
       ]
     }
   },
   {
-    "id": "exm-x-f06",
+    "id": "exm-09-c1",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "code",
+    "objective_id": "09-json-and-storage-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-09-c1",
+      "type": "code",
+      "prompt": "给定嵌套 JSON 字符串,解析后把 <code>data.items</code> 里每个元素的 <code>name</code> 依次取出,存入列表 <code>names</code> 并打印。",
+      "starter": "import json\n\nraw = '{\"data\": {\"items\": [{\"name\": \"A\", \"price\": 10}, {\"name\": \"B\", \"price\": 20}]}}'\nobj = json.loads(raw)\n\n# TODO: 取出每个 item 的 name,存入列表 names\n# names = ...\nprint(names)",
+      "check": "assert 'names' in globals() and isinstance(names, list), \"请把名字存入列表 names\"\nassert names == ['A', 'B'], f\"names 应为 ['A', 'B'],实际 {names}\"",
+      "codeChecks": [
+        "assert 'names' in globals() and isinstance(names, list), \"请把名字存入列表 names\"",
+        "assert names == ['A', 'B'], f\"names 应为 ['A', 'B'],实际 {names}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-09-s1",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "short",
+    "objective_id": "09-json-and-storage-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-09-s1",
+      "type": "short",
+      "prompt": "把 Python 字典 <code>data</code> 写入 JSON 文件(含中文),用 <code>json.dump</code>,应设置哪个参数让中文不被转义?",
+      "keywords": [
+        "ensure_ascii",
+        "false",
+        "ensure"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "ensure_ascii",
+        "false",
+        "ensure"
+      ]
+    }
+  },
+  {
+    "id": "exm-09-f1",
     "unit_id": "unit-3",
     "lesson_id": "09-json-and-storage",
     "type": "fill",
     "objective_id": "09-json-and-storage-3",
     "level": "remember",
     "paper_base": {
-      "id": "exm-x-f06",
+      "id": "exm-09-f1",
       "type": "fill",
-      "prompt": "sqlite3 中执行 INSERT 后,需调用连接的 ______() 方法提交事务,数据才会落盘。",
+      "prompt": "Python 标准库中操作 SQLite 的模块名是 ______。",
       "accept": [
-        "commit"
+        "sqlite3",
+        "sqlite"
       ]
     },
     "objective_base": {
       "mode": "any",
       "answer": [
-        "commit"
+        "sqlite3",
+        "sqlite"
+      ]
+    }
+  },
+  {
+    "id": "exm-10-m1",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "multi",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-10-m1",
+      "type": "multi",
+      "prompt": "用 Playwright 抓取动态页面时,以下哪些做法合理?(多选)",
+      "options": [
+        "用 waitForSelector 等待目标元素出现",
+        "打开页面后立即取 HTML,不做任何等待",
+        "等待网络请求返回后再提取",
+        "用 page.content() 获取渲染后的 DOM"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "2",
+        "3"
       ]
     }
   }

@@ -100,71 +100,21 @@
     }
   },
   {
-    "id": "exm-01-m1",
-    "unit_id": "unit-1",
-    "lesson_id": "01-environment",
-    "type": "multi",
-    "objective_id": "01-environment-1",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-01-m1",
-      "type": "multi",
-      "prompt": "以下哪些是 Python 标准库自带、无需另外 pip 安装的模块?(多选)",
-      "options": [
-        "<code>json</code>",
-        "<code>requests</code>",
-        "<code>re</code>",
-        "<code>BeautifulSoup</code>",
-        "<code>urllib</code>"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "2",
-        "4"
-      ]
-    }
-  },
-  {
-    "id": "exm-01-f1",
-    "unit_id": "unit-1",
-    "lesson_id": "01-environment",
-    "type": "fill",
-    "objective_id": "01-environment-1",
-    "level": "remember",
-    "paper_base": {
-      "id": "exm-01-f1",
-      "type": "fill",
-      "prompt": "在终端安装 requests 库,常用的命令是 <code>pip install ______</code>。(填包名,不含命令)",
-      "accept": [
-        "requests"
-      ]
-    },
-    "objective_base": {
-      "mode": "any",
-      "answer": [
-        "requests"
-      ]
-    }
-  },
-  {
-    "id": "exm-02-m1",
+    "id": "qm-02-1",
     "unit_id": "unit-1",
     "lesson_id": "02-http-basics",
     "type": "multi",
     "objective_id": "02-http-basics-2",
-    "level": "apply",
+    "level": "analyze",
     "paper_base": {
-      "id": "exm-02-m1",
+      "id": "qm-02-1",
       "type": "multi",
-      "prompt": "以下哪些状态码表示\"请求成功\"或\"资源可用\"?(多选)",
+      "prompt": "同一个商品页,浏览器能正常打开,脚本却返回 <code>403</code>。以下哪些调整<strong>可能</strong>让请求恢复正常?",
       "options": [
-        "200",
-        "201",
-        "301",
-        "404"
+        "补上常见浏览器的 User-Agent 请求头",
+        "带上 Referer,模拟从站内链接跳转过来",
+        "把 timeout 从 10 秒调大到 60 秒",
+        "不加间隔地连续重试 50 次"
       ]
     },
     "objective_base": {
@@ -176,154 +126,74 @@
     }
   },
   {
-    "id": "exm-02-s1",
+    "id": "qm-02-2",
     "unit_id": "unit-1",
     "lesson_id": "02-http-basics",
-    "type": "short",
-    "objective_id": "02-http-basics-2",
+    "type": "multi",
+    "objective_id": "02-http-basics-1",
     "level": "understand",
     "paper_base": {
-      "id": "exm-02-s1",
-      "type": "short",
-      "prompt": "一句话说明 HTTP 状态码 404 表示什么?",
-      "keywords": [
-        "未找到",
-        "不存在",
-        "没有",
-        "找不",
-        "404"
+      "id": "qm-02-2",
+      "type": "multi",
+      "prompt": "以下哪些字段出现在<strong>请求头</strong>里?",
+      "options": [
+        "User-Agent",
+        "Cookie",
+        "Content-Type",
+        "状态码 200"
       ]
     },
     "objective_base": {
-      "mode": "keyword",
+      "mode": "set",
       "answer": [
-        "未找到",
-        "不存在",
-        "没有",
-        "找不",
-        "404"
-      ]
-    }
-  },
-  {
-    "id": "exm-02-c1",
-    "unit_id": "unit-1",
-    "lesson_id": "02-http-basics",
-    "type": "code",
-    "objective_id": "02-http-basics-2",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-02-c1",
-      "type": "code",
-      "prompt": "给定状态码列表 <code>statuses</code>,用列表推导式筛出所有 2xx(200–299)的状态码,存入变量 <code>success</code> 并打印。",
-      "starter": "statuses = [200, 301, 404, 500, 204]\n\n# TODO: 用列表推导式筛出 200-299 的状态码存入 success\n# success = ...\nprint(\"2xx:\", success)",
-      "check": "assert 'success' in globals() and isinstance(success, list), \"请把结果存入列表 success\"\nassert success == [200, 204], f\"success 应为 [200, 204],实际 {success}\"",
-      "codeChecks": [
-        "assert 'success' in globals() and isinstance(success, list), \"请把结果存入列表 success\"",
-        "assert success == [200, 204], f\"success 应为 [200, 204],实际 {success}\""
-      ]
-    },
-    "objective_base": {
-      "mode": "ratio",
-      "answer": [
+        "0",
+        "1",
         "2"
       ]
     }
   },
   {
-    "id": "exm-03-c1",
+    "id": "qm-01-1",
     "unit_id": "unit-1",
-    "lesson_id": "03-requests-basics",
-    "type": "code",
-    "objective_id": "03-requests-basics-3",
+    "lesson_id": "01-environment",
+    "type": "multi",
+    "objective_id": "01-environment-3",
     "level": "apply",
     "paper_base": {
-      "id": "exm-03-c1",
-      "type": "code",
-      "prompt": "给定一段 JSON 字符串,解析它并把其中的 <code>total</code> 数值存入变量 <code>total</code>,再打印出来。",
-      "starter": "import json\n\npayload = '{\"code\": 0, \"total\": \"56\", \"data\": []}'\ndata = json.loads(payload)\n\n# TODO: 取出 total 并转成整数存入变量 total\n# total = ...\nprint(\"total =\", total)",
-      "check": "assert 'total' in globals(), \"请把 total 存入变量\"\nassert isinstance(total, int), \"total 需要是整数(用 int() 转换)\"\nassert total == 56, f\"total 应为 56,实际 {total}\"",
-      "codeChecks": [
-        "assert 'total' in globals(), \"请把 total 存入变量\"",
-        "assert isinstance(total, int), \"total 需要是整数(用 int() 转换)\"",
-        "assert total == 56, f\"total 应为 56,实际 {total}\""
+      "id": "qm-01-1",
+      "type": "multi",
+      "prompt": "为了让别人在新机器上复原你的依赖,哪些做法是有效的?",
+      "options": [
+        "用 <code>pip freeze &gt; requirements.txt</code> 导出并提交该文件",
+        "只写 <code>requests</code>、<code>beautifulsoup4</code> 这类包名,不写版本",
+        "在 README 里写明 <code>pip install -r requirements.txt</code>",
+        "把整个 <code>.venv</code> 目录一起提交到仓库"
       ]
     },
     "objective_base": {
-      "mode": "ratio",
+      "mode": "set",
       "answer": [
-        "3"
+        "0",
+        "2"
       ]
     }
   },
   {
-    "id": "exm-03-f1",
+    "id": "qm-03-1",
     "unit_id": "unit-1",
     "lesson_id": "03-requests-basics",
-    "type": "fill",
-    "objective_id": "03-requests-basics-2",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-03-f1",
-      "type": "fill",
-      "prompt": "requests 中,通过 <code>requests.get(url, ______=..., timeout=10)</code> 传入键值对形式的请求参数。",
-      "accept": [
-        "params"
-      ]
-    },
-    "objective_base": {
-      "mode": "any",
-      "answer": [
-        "params"
-      ]
-    }
-  },
-  {
-    "id": "exm-03-s1",
-    "unit_id": "unit-1",
-    "lesson_id": "03-requests-basics",
-    "type": "short",
+    "type": "multi",
     "objective_id": "03-requests-basics-4",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-03-s1",
-      "type": "short",
-      "prompt": "一句话说明 requests.Session 的主要作用(写出关键词即可)。",
-      "keywords": [
-        "保持",
-        "会话",
-        "cookie",
-        "状态",
-        "复用连接"
-      ]
-    },
-    "objective_base": {
-      "mode": "keyword",
-      "answer": [
-        "保持",
-        "会话",
-        "cookie",
-        "状态",
-        "复用连接"
-      ]
-    }
-  },
-  {
-    "id": "exm-04-m1",
-    "unit_id": "unit-2",
-    "lesson_id": "04-beautifulsoup",
-    "type": "multi",
-    "objective_id": "04-beautifulsoup-2",
     "level": "apply",
     "paper_base": {
-      "id": "exm-04-m1",
+      "id": "qm-03-1",
       "type": "multi",
-      "prompt": "用 BeautifulSoup 定位一个元素,以下哪些写法是合法的?(多选)",
+      "prompt": "批量抓取时,哪些写法能让\"某一页失败\"不至于让整个任务挂死?",
       "options": [
-        "<code>soup.find(\"div\")</code>",
-        "<code>soup.select(\"div.item\")</code>",
-        "<code>soup.css(\"div\")</code>",
-        "<code>soup.select_one(\".title\")</code>"
+        "给每个请求设置 timeout",
+        "用 try/except 捕获异常,并把失败页写入清单",
+        "捕获异常后立刻 while True 重试,不设上限",
+        "记录失败页先跳过,继续抓后面的页,最后统一补抓"
       ]
     },
     "objective_base": {
@@ -336,72 +206,67 @@
     }
   },
   {
-    "id": "exm-04-c1",
-    "unit_id": "unit-2",
-    "lesson_id": "04-beautifulsoup",
-    "type": "code",
-    "objective_id": "04-beautifulsoup-2",
+    "id": "qf-03-1",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "fill",
+    "objective_id": "03-requests-basics-1",
     "level": "apply",
     "paper_base": {
-      "id": "exm-04-c1",
-      "type": "code",
-      "prompt": "用 BeautifulSoup 解析下面 HTML,把所有 <code>&lt;li class=\"book\"&gt;</code> 里的书名(<code>.title</code>)提取出来,存入列表变量 <code>titles</code>。",
-      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<ul class='books'><li class='book'><span class='title'>Python 入门</span></li><li class='book'><span class='title'>爬虫实战</span></li></ul>\"\nsoup = BeautifulSoup(html, \"html.parser\")\n\n# TODO: 遍历 li.book,取 .title 文本存入列表 titles\n# titles = ...\nprint(\"书名:\", titles)",
-      "check": "_expect = [\"Python 入门\", \"爬虫实战\"]\nassert 'titles' in globals() and isinstance(titles, list), \"请把书名存入列表 titles\"\nassert titles == _expect, f\"应为 {_expect},实际 {titles}\"",
-      "codeChecks": [
-        "_expect = [\"Python 入门\", \"爬虫实战\"]\nassert 'titles' in globals() and isinstance(titles, list), \"请把书名存入列表 titles\"",
-        "assert titles == _expect, f\"应为 {_expect},实际 {titles}\""
-      ]
-    },
-    "objective_base": {
-      "mode": "ratio",
-      "answer": [
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-04-f1",
-    "unit_id": "unit-2",
-    "lesson_id": "04-beautifulsoup",
-    "type": "fill",
-    "objective_id": "04-beautifulsoup-2",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-04-f1",
+      "id": "qf-03-1",
       "type": "fill",
-      "prompt": "<code>soup.find_all(\"li\")</code> 的返回值类型是 ______(填 \"列表\" 或 \"list\" 均可)。",
+      "prompt": "用 requests 取回响应后,想得到<strong>按声明编码解码后的字符串</strong>正文(而不是字节),应读取 <code>r.____</code>。",
       "accept": [
-        "列表",
-        "list",
-        "resultset"
+        "text",
+        "r.text"
       ]
     },
     "objective_base": {
       "mode": "any",
       "answer": [
-        "列表",
-        "list",
-        "resultset"
+        "text",
+        "r.text"
       ]
     }
   },
   {
-    "id": "exm-05-m1",
-    "unit_id": "unit-2",
-    "lesson_id": "05-xpath",
-    "type": "multi",
-    "objective_id": "05-xpath-1",
+    "id": "qf-01-1",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "fill",
+    "objective_id": "01-environment-2",
     "level": "apply",
     "paper_base": {
-      "id": "exm-05-m1",
+      "id": "qf-01-1",
+      "type": "fill",
+      "prompt": "验证 requests 是否装进当前环境,除了 <code>pip show</code>,还可以执行 <code>python -c \"import ____\"</code>——没有任何输出即表示成功。",
+      "accept": [
+        "requests"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "requests"
+      ]
+    }
+  },
+  {
+    "id": "qm-04-1",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "multi",
+    "objective_id": "04-beautifulsoup-4",
+    "level": "analyze",
+    "paper_base": {
+      "id": "qm-04-1",
       "type": "multi",
-      "prompt": "以下哪些是合法的 XPath 表达式?(多选)",
+      "prompt": "抓商品列表时,结果里混进了导航栏和页脚文案。以下哪些判断是合理的?",
       "options": [
-        "<code>//div</code>",
-        "<code>//a[@href]</code>",
-        "<code>div::class</code>",
-        "<code>//li[3]</code>"
+        "选择器过宽,命中了列表容器之外的同名元素",
+        "应缩小到\"列表容器 &gt; 条目\"再加类名限定",
+        "只要程序没报错,多抓的内容可以直接留着",
+        "可以先数条数,和页面标示数量对比来验证"
       ]
     },
     "objective_base": {
@@ -414,111 +279,244 @@
     }
   },
   {
-    "id": "exm-05-s1",
+    "id": "qm-05-1",
     "unit_id": "unit-2",
     "lesson_id": "05-xpath",
-    "type": "short",
-    "objective_id": "05-xpath-1",
-    "level": "understand",
+    "type": "multi",
+    "objective_id": "05-xpath-3",
+    "level": "analyze",
     "paper_base": {
-      "id": "exm-05-s1",
-      "type": "short",
-      "prompt": "一句话说明 XPath 中 <code>/</code> 与 <code>//</code> 的区别(含关键词即可)。",
-      "keywords": [
-        "根",
-        "任意",
-        "所有",
-        "子",
-        "后代",
-        "整棵"
+      "id": "qm-05-1",
+      "type": "multi",
+      "prompt": "在 XPath 与 CSS 选择器之间做取舍,以下说法正确的是?",
+      "options": [
+        "结构稳定的简单定位,CSS 更短,还能直接从 DevTools 复制",
+        "需要按文本内容筛选(如含「下一页」的链接)时,XPath 更直接",
+        "CSS 可以沿父节点向上选择",
+        "lxml 支持 XPath;bs4 的 select 只支持 CSS"
       ]
     },
     "objective_base": {
-      "mode": "keyword",
+      "mode": "set",
       "answer": [
-        "根",
-        "任意",
-        "所有",
-        "子",
-        "后代",
-        "整棵"
+        "0",
+        "1",
+        "3"
       ]
     }
   },
   {
-    "id": "exm-05-f1",
-    "unit_id": "unit-2",
-    "lesson_id": "05-xpath",
-    "type": "fill",
-    "objective_id": "05-xpath-2",
-    "level": "remember",
-    "paper_base": {
-      "id": "exm-05-f1",
-      "type": "fill",
-      "prompt": "用 lxml 解析 HTML 字符串时,常用 <code>etree.______(html)</code> 生成可调用 xpath() 的对象。",
-      "accept": [
-        "html.fromstring",
-        "fromstring",
-        "html"
-      ]
-    },
-    "objective_base": {
-      "mode": "any",
-      "answer": [
-        "html.fromstring",
-        "fromstring",
-        "html"
-      ]
-    }
-  },
-  {
-    "id": "exm-06-c1",
+    "id": "qm-06-1",
     "unit_id": "unit-2",
     "lesson_id": "06-single-page",
-    "type": "code",
-    "objective_id": "06-single-page-1",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-06-c1",
-      "type": "code",
-      "prompt": "给定一个表格 HTML,用 BeautifulSoup 把它每一行的书名与价格提取并配对,存入列表 <code>rows</code>(每个元素是 <code>{\"title\": ..., \"price\": ...}</code>)。",
-      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<table><tr><td>Java</td><td>59</td></tr><tr><td>Python</td><td>69</td></tr></table>\"\nsoup = BeautifulSoup(html, \"html.parser\")\n\n# TODO: 遍历表格行,把书名/价格配对存入 rows\n# rows = []\nprint(\"rows:\", rows)",
-      "check": "_expect = [{\"title\": \"Java\", \"price\": \"59\"}, {\"title\": \"Python\", \"price\": \"69\"}]\nassert 'rows' in globals() and isinstance(rows, list), \"请把每行数据存入 rows\"\nassert rows == _expect, f\"应为 {_expect},实际 {rows}\"",
-      "codeChecks": [
-        "_expect = [{\"title\": \"Java\", \"price\": \"59\"}, {\"title\": \"Python\", \"price\": \"69\"}]\nassert 'rows' in globals() and isinstance(rows, list), \"请把每行数据存入 rows\"",
-        "assert rows == _expect, f\"应为 {_expect},实际 {rows}\""
-      ]
-    },
-    "objective_base": {
-      "mode": "ratio",
-      "answer": [
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-06-s1",
-    "unit_id": "unit-2",
-    "lesson_id": "06-single-page",
-    "type": "short",
+    "type": "multi",
     "objective_id": "06-single-page-2",
     "level": "apply",
     "paper_base": {
-      "id": "exm-06-s1",
-      "type": "short",
-      "prompt": "用 Python 标准库把列表数据写入 CSV 文件时,通常使用哪个模块?",
-      "keywords": [
-        "csv",
-        "writer",
-        "dictwriter"
+      "id": "qm-06-1",
+      "type": "multi",
+      "prompt": "把中文结果写入 CSV,哪些做法能避免乱码与错行?",
+      "options": [
+        "open 时指定 encoding='utf-8-sig'",
+        "open 时加 newline=''",
+        "用默认编码直接 open,让 Python 自己猜",
+        "用 csv.writer 逐行写入,不手拼逗号"
       ]
     },
     "objective_base": {
-      "mode": "keyword",
+      "mode": "set",
       "answer": [
-        "csv",
-        "writer",
-        "dictwriter"
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "qm-06-2",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "multi",
+    "objective_id": "06-single-page-3",
+    "level": "analyze",
+    "paper_base": {
+      "id": "qm-06-2",
+      "type": "multi",
+      "prompt": "页面写着\"共 24 条\",程序只入库 21 条。哪些排查方向是合理的?",
+      "options": [
+        "检查选择器是否漏掉了某种卡片结构(如特殊样式的推广位)",
+        "核对分页或接口返回的 total 字段",
+        "把 21 条当作全部,直接交付",
+        "打印每页抓到的条数,定位从哪一页开始变少"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "qf-04-1",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "fill",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "qf-04-1",
+      "type": "fill",
+      "prompt": "BeautifulSoup 节点对象上,提取其全部可见文本的方法是 <code>____</code>(只写方法名)。",
+      "accept": [
+        "get_text",
+        "get_text()",
+        ".get_text()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "get_text",
+        "get_text()",
+        ".get_text()"
+      ]
+    }
+  },
+  {
+    "id": "qf-05-1",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "fill",
+    "objective_id": "05-xpath-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "qf-05-1",
+      "type": "fill",
+      "prompt": "XPath 中 <code>//div</code> 表示选取文档中____层级的 div 元素(填\"任意\"或\"直接子\")。",
+      "accept": [
+        "任意",
+        "任意层级",
+        "所有",
+        "所有层级"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "任意",
+        "任意层级",
+        "所有",
+        "所有层级"
+      ]
+    }
+  },
+  {
+    "id": "qm-07-1",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "multi",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "qm-07-1",
+      "type": "multi",
+      "prompt": "列表页 URL 为 <code>/list?page=1</code>,实际共 10 页。哪些循环写法是正确的?",
+      "options": [
+        "<code>for p in range(1, 11)</code>,逐页请求 page=p",
+        "一直翻到某页返回空列表,或与上一页内容重复为止",
+        "<code>for p in range(1, 10)</code>,翻到第 9 页结束",
+        "先从第 1 页响应里读出总页数,再按总数循环"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "qm-08-1",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "multi",
+    "objective_id": "08-multi-level-3",
+    "level": "analyze",
+    "paper_base": {
+      "id": "qm-08-1",
+      "type": "multi",
+      "prompt": "两级抓取(列表页 → 详情页)时,哪些做法能让单条详情失败不影响整体?",
+      "options": [
+        "每条详情请求包 try/except,失败写入失败清单",
+        "任意一条失败就 raise 终止整个任务",
+        "给详情请求设置 timeout",
+        "任务结束后按失败清单再重试一次"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "2",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "qm-09-1",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "multi",
+    "objective_id": "09-json-and-storage-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "qm-09-1",
+      "type": "multi",
+      "prompt": "希望同一份脚本每天运行都不产生重复数据,哪些做法正确?",
+      "options": [
+        "给业务唯一键(如商品 id)建 UNIQUE 约束",
+        "用 <code>INSERT ... ON CONFLICT DO UPDATE</code> 做 UPSERT",
+        "每次运行前先删表重建",
+        "依靠\"我记得昨天抓过\"来人工判断"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "qm-07-2",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "multi",
+    "objective_id": "07-pagination-3",
+    "level": "understand",
+    "paper_base": {
+      "id": "qm-07-2",
+      "type": "multi",
+      "prompt": "关于请求间隔,以下说法正确的是?",
+      "options": [
+        "目的是降低对目标站的压力,并避免触发限流",
+        "间隔越大越好,建议统一 60 秒",
+        "可以加随机抖动,避免固定节奏被识别",
+        "可参考 robots.txt 里的 Crawl-delay 设置"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "2",
+        "3"
       ]
     }
   }

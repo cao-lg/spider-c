@@ -1,104 +1,123 @@
 [
   {
-    "id": "exm-07-m1",
+    "id": "qf-07-1",
     "unit_id": "unit-3",
     "lesson_id": "07-pagination",
-    "type": "multi",
-    "objective_id": "07-pagination-1",
-    "level": "understand",
+    "type": "fill",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
     "paper_base": {
-      "id": "exm-07-m1",
+      "id": "qf-07-1",
+      "type": "fill",
+      "prompt": "翻页时用来记录\"已请求过的 URL\"、避免重复抓取,最常用的 Python 内置类型是____(填类型名)。",
+      "accept": [
+        "set",
+        "集合"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "set",
+        "集合"
+      ]
+    }
+  },
+  {
+    "id": "qf-09-1",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "fill",
+    "objective_id": "09-json-and-storage-1",
+    "level": "apply",
+    "paper_base": {
+      "id": "qf-09-1",
+      "type": "fill",
+      "prompt": "对返回 JSON 的接口,requests 响应对象上直接解析为 Python 对象的方法是 <code>r.____</code>。",
+      "accept": [
+        "json",
+        "json()",
+        ".json()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "json",
+        "json()",
+        ".json()"
+      ]
+    }
+  },
+  {
+    "id": "qm-10-1",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "multi",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "analyze",
+    "paper_base": {
+      "id": "qm-10-1",
       "type": "multi",
-      "prompt": "识别分页 URL 规律时,以下哪些做法合理?(多选)",
+      "prompt": "哪些证据能说明页面内容是由前端 JS 渲染的?",
       "options": [
-        "对比第 1、2 页 URL 找出变化参数",
-        "直接假定最后一页是第 100 页",
-        "观察是否存在\"下一页\"链接",
-        "检查页码参数是否从 0 或 1 开始"
+        "查看网页源代码,搜索不到商品名",
+        "Elements 面板里能看到完整的商品节点",
+        "Network 面板里有返回商品数据的 XHR/fetch 请求",
+        "页面状态码是 200"
       ]
     },
     "objective_base": {
       "mode": "set",
       "answer": [
         "0",
-        "2",
-        "3"
-      ]
-    }
-  },
-  {
-    "id": "exm-07-c1",
-    "unit_id": "unit-3",
-    "lesson_id": "07-pagination",
-    "type": "code",
-    "objective_id": "07-pagination-1",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-07-c1",
-      "type": "code",
-      "prompt": "给定分页 URL 前缀 <code>base</code>,用循环生成第 1 到第 3 页的完整 URL 列表,存入变量 <code>urls</code> 并打印。",
-      "starter": "base = \"https://example.com/books?page=\"\n\n# TODO: 生成第 1~3 页的 URL 列表存入 urls\n# urls = ...\nprint(urls)",
-      "check": "_expect = [\"https://example.com/books?page=1\", \"https://example.com/books?page=2\", \"https://example.com/books?page=3\"]\nassert 'urls' in globals() and isinstance(urls, list), \"请把 URL 存入列表 urls\"\nassert urls == _expect, f\"应为 {_expect},实际 {urls}\"",
-      "codeChecks": [
-        "_expect = [\"https://example.com/books?page=1\", \"https://example.com/books?page=2\", \"https://example.com/books?page=3\"]\nassert 'urls' in globals() and isinstance(urls, list), \"请把 URL 存入列表 urls\"",
-        "assert urls == _expect, f\"应为 {_expect},实际 {urls}\""
-      ]
-    },
-    "objective_base": {
-      "mode": "ratio",
-      "answer": [
+        "1",
         "2"
       ]
     }
   },
   {
-    "id": "exm-07-s1",
-    "unit_id": "unit-3",
-    "lesson_id": "07-pagination",
-    "type": "short",
-    "objective_id": "07-pagination-2",
-    "level": "understand",
+    "id": "qm-11-1",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "multi",
+    "objective_id": "11-anti-crawling-2",
+    "level": "analyze",
     "paper_base": {
-      "id": "exm-07-s1",
-      "type": "short",
-      "prompt": "翻页爬取时,判断\"到底了\"最可靠的方式是什么?(一句话即可,含关键词)",
-      "keywords": [
-        "has_next",
-        "空",
-        "返回空",
-        "下一页",
-        "false",
-        "没有下一页"
+      "id": "qm-11-1",
+      "type": "multi",
+      "prompt": "请求返回 <code>429</code> 时,哪些应对是合理的?",
+      "options": [
+        "降低频率,并采用指数退避重试",
+        "提高并发,抢在限制生效前抓完",
+        "读取响应头 Retry-After,按建议时间等待",
+        "换一个 User-Agent 继续高频请求"
       ]
     },
     "objective_base": {
-      "mode": "keyword",
+      "mode": "set",
       "answer": [
-        "has_next",
-        "空",
-        "返回空",
-        "下一页",
-        "false",
-        "没有下一页"
+        "0",
+        "2"
       ]
     }
   },
   {
-    "id": "exm-08-m1",
-    "unit_id": "unit-3",
-    "lesson_id": "08-multi-level",
+    "id": "qm-11-2",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
     "type": "multi",
-    "objective_id": "08-multi-level-1",
-    "level": "understand",
+    "objective_id": "11-anti-crawling-4",
+    "level": "analyze",
     "paper_base": {
-      "id": "exm-08-m1",
+      "id": "qm-11-2",
       "type": "multi",
-      "prompt": "设计\"列表页 + 详情页\"两级抓取时,以下哪些措施能避免重复抓同一详情?(多选)",
+      "prompt": "以下哪些做法越过了合规红线?",
       "options": [
-        "用 set 记录已抓过的详情 URL",
-        "抓之前先判断 ID 是否出现过",
-        "每次都把请求频率提高一倍",
-        "把已抓 URL 持久化到本地文件或数据库"
+        "抓取需要登录才能看到的他人个人信息",
+        "绕过验证码批量注册账号",
+        "抓取公开的课程目录,并注明来源",
+        "破解接口签名以获取付费内容"
       ]
     },
     "objective_base": {
@@ -111,224 +130,21 @@
     }
   },
   {
-    "id": "exm-08-f1",
-    "unit_id": "unit-3",
-    "lesson_id": "08-multi-level",
-    "type": "fill",
-    "objective_id": "08-multi-level-2",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-08-f1",
-      "type": "fill",
-      "prompt": "多级抓取的基本策略是:先抓列表页拿到每个详情的链接,再逐条请求 ______ 页提取完整字段。",
-      "accept": [
-        "详情"
-      ]
-    },
-    "objective_base": {
-      "mode": "any",
-      "answer": [
-        "详情"
-      ]
-    }
-  },
-  {
-    "id": "exm-09-c1",
-    "unit_id": "unit-3",
-    "lesson_id": "09-json-and-storage",
-    "type": "code",
-    "objective_id": "09-json-and-storage-1",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-09-c1",
-      "type": "code",
-      "prompt": "给定嵌套 JSON 字符串,解析后把 <code>data.items</code> 里每个元素的 <code>name</code> 依次取出,存入列表 <code>names</code> 并打印。",
-      "starter": "import json\n\nraw = '{\"data\": {\"items\": [{\"name\": \"A\", \"price\": 10}, {\"name\": \"B\", \"price\": 20}]}}'\nobj = json.loads(raw)\n\n# TODO: 取出每个 item 的 name,存入列表 names\n# names = ...\nprint(names)",
-      "check": "assert 'names' in globals() and isinstance(names, list), \"请把名字存入列表 names\"\nassert names == ['A', 'B'], f\"names 应为 ['A', 'B'],实际 {names}\"",
-      "codeChecks": [
-        "assert 'names' in globals() and isinstance(names, list), \"请把名字存入列表 names\"",
-        "assert names == ['A', 'B'], f\"names 应为 ['A', 'B'],实际 {names}\""
-      ]
-    },
-    "objective_base": {
-      "mode": "ratio",
-      "answer": [
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-09-s1",
-    "unit_id": "unit-3",
-    "lesson_id": "09-json-and-storage",
-    "type": "short",
-    "objective_id": "09-json-and-storage-2",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-09-s1",
-      "type": "short",
-      "prompt": "把 Python 字典 <code>data</code> 写入 JSON 文件(含中文),用 <code>json.dump</code>,应设置哪个参数让中文不被转义?",
-      "keywords": [
-        "ensure_ascii",
-        "false",
-        "ensure"
-      ]
-    },
-    "objective_base": {
-      "mode": "keyword",
-      "answer": [
-        "ensure_ascii",
-        "false",
-        "ensure"
-      ]
-    }
-  },
-  {
-    "id": "exm-09-f1",
-    "unit_id": "unit-3",
-    "lesson_id": "09-json-and-storage",
-    "type": "fill",
-    "objective_id": "09-json-and-storage-3",
-    "level": "remember",
-    "paper_base": {
-      "id": "exm-09-f1",
-      "type": "fill",
-      "prompt": "Python 标准库中操作 SQLite 的模块名是 ______。",
-      "accept": [
-        "sqlite3",
-        "sqlite"
-      ]
-    },
-    "objective_base": {
-      "mode": "any",
-      "answer": [
-        "sqlite3",
-        "sqlite"
-      ]
-    }
-  },
-  {
-    "id": "exm-10-m1",
-    "unit_id": "unit-4",
-    "lesson_id": "10-dynamic-pages",
-    "type": "multi",
-    "objective_id": "10-dynamic-pages-2",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-10-m1",
-      "type": "multi",
-      "prompt": "用 Playwright 抓取动态页面时,以下哪些做法合理?(多选)",
-      "options": [
-        "用 waitForSelector 等待目标元素出现",
-        "打开页面后立即取 HTML,不做任何等待",
-        "等待网络请求返回后再提取",
-        "用 page.content() 获取渲染后的 DOM"
-      ]
-    },
-    "objective_base": {
-      "mode": "set",
-      "answer": [
-        "0",
-        "2",
-        "3"
-      ]
-    }
-  },
-  {
-    "id": "exm-10-f1",
-    "unit_id": "unit-4",
-    "lesson_id": "10-dynamic-pages",
-    "type": "fill",
-    "objective_id": "10-dynamic-pages-1",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-10-f1",
-      "type": "fill",
-      "prompt": "判断\"数据是否在源码里\"的标准动作是:页面右键 → 查看网页 ______ ,搜索目标关键词。",
-      "accept": [
-        "源代码"
-      ]
-    },
-    "objective_base": {
-      "mode": "any",
-      "answer": [
-        "源代码"
-      ]
-    }
-  },
-  {
-    "id": "exm-10-c1",
-    "unit_id": "unit-4",
-    "lesson_id": "10-dynamic-pages",
-    "type": "code",
-    "objective_id": "10-dynamic-pages-3",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-10-c1",
-      "type": "code",
-      "prompt": "给定一段含价格的 HTML 字符串,用 <code>re.findall</code> 把所有价格数字提取出来,存入字符串列表 <code>prices</code> 并打印。",
-      "starter": "import re\n\nhtml = '<span class=\"price\">39</span><span class=\"price\">58</span>'\n\n# TODO: 用 re.findall 提取所有价格数字,存入字符串列表 prices\n# prices = ...\nprint(prices)",
-      "check": "assert 'prices' in globals() and isinstance(prices, list), \"请把价格存入列表 prices\"\nassert prices == ['39', '58'], f\"prices 应为 ['39', '58'],实际 {prices}\"",
-      "codeChecks": [
-        "assert 'prices' in globals() and isinstance(prices, list), \"请把价格存入列表 prices\"",
-        "assert prices == ['39', '58'], f\"prices 应为 ['39', '58'],实际 {prices}\""
-      ]
-    },
-    "objective_base": {
-      "mode": "ratio",
-      "answer": [
-        "2"
-      ]
-    }
-  },
-  {
-    "id": "exm-10-s1",
-    "unit_id": "unit-4",
-    "lesson_id": "10-dynamic-pages",
-    "type": "short",
-    "objective_id": "10-dynamic-pages-2",
-    "level": "understand",
-    "paper_base": {
-      "id": "exm-10-s1",
-      "type": "short",
-      "prompt": "一句话说明为什么抓取动态页面常常需要\"等待\"(写出关键词即可)。",
-      "keywords": [
-        "渲染",
-        "js",
-        "异步",
-        "加载",
-        "元素",
-        "出现"
-      ]
-    },
-    "objective_base": {
-      "mode": "keyword",
-      "answer": [
-        "渲染",
-        "js",
-        "异步",
-        "加载",
-        "元素",
-        "出现"
-      ]
-    }
-  },
-  {
-    "id": "exm-11-m1",
+    "id": "qm-11-3",
     "unit_id": "unit-4",
     "lesson_id": "11-anti-crawling",
     "type": "multi",
     "objective_id": "11-anti-crawling-1",
-    "level": "apply",
+    "level": "understand",
     "paper_base": {
-      "id": "exm-11-m1",
+      "id": "qm-11-3",
       "type": "multi",
-      "prompt": "遇到 403 Forbidden,以下哪些排查方向是合理的?(多选)",
+      "prompt": "以下哪些属于常见的<strong>技术型</strong>反爬手段?",
       "options": [
-        "补全浏览器 User-Agent 等请求头",
-        "把请求频率降到 1 秒 1 次",
-        "更换成更大带宽的网络",
-        "判断是否缺 Referer / Cookie"
+        "检查 User-Agent、Referer 等请求特征",
+        "按 IP 限制单位时间内的请求数",
+        "弹出验证码做人机验证",
+        "在 robots.txt 里写 Disallow"
       ]
     },
     "objective_base": {
@@ -336,109 +152,78 @@
       "answer": [
         "0",
         "1",
-        "3"
-      ]
-    }
-  },
-  {
-    "id": "exm-11-f1",
-    "unit_id": "unit-4",
-    "lesson_id": "11-anti-crawling",
-    "type": "fill",
-    "objective_id": "11-anti-crawling-2",
-    "level": "remember",
-    "paper_base": {
-      "id": "exm-11-f1",
-      "type": "fill",
-      "prompt": "标识浏览器身份的请求头字段是 ______(填英文头名)。",
-      "accept": [
-        "user-agent",
-        "ua"
-      ]
-    },
-    "objective_base": {
-      "mode": "any",
-      "answer": [
-        "user-agent",
-        "ua"
-      ]
-    }
-  },
-  {
-    "id": "exm-11-c1",
-    "unit_id": "unit-4",
-    "lesson_id": "11-anti-crawling",
-    "type": "code",
-    "objective_id": "11-anti-crawling-2",
-    "level": "apply",
-    "paper_base": {
-      "id": "exm-11-c1",
-      "type": "code",
-      "prompt": "给定请求头字典 <code>headers</code>,请为它补充 <code>Referer</code> 字段,值为 <code>https://example.com</code>。",
-      "starter": "headers = {'User-Agent': 'Mozilla/5.0'}\n\n# TODO: 给 headers 增加键 'Referer',值为 'https://example.com'\n# ...\nprint(headers)",
-      "check": "assert isinstance(headers, dict), \"headers 应保持字典类型\"\nassert headers.get('Referer') == 'https://example.com', f\"缺少正确的 Referer 请求头,实际 {headers}\"",
-      "codeChecks": [
-        "assert isinstance(headers, dict), \"headers 应保持字典类型\"",
-        "assert headers.get('Referer') == 'https://example.com', f\"缺少正确的 Referer 请求头,实际 {headers}\""
-      ]
-    },
-    "objective_base": {
-      "mode": "ratio",
-      "answer": [
         "2"
       ]
     }
   },
   {
-    "id": "exm-11-s1",
+    "id": "qf-10-1",
     "unit_id": "unit-4",
-    "lesson_id": "11-anti-crawling",
-    "type": "short",
-    "objective_id": "11-anti-crawling-4",
-    "level": "understand",
+    "lesson_id": "10-dynamic-pages",
+    "type": "fill",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "analyze",
     "paper_base": {
-      "id": "exm-11-s1",
-      "type": "short",
-      "prompt": "一句话说明爬虫为什么要控制请求频率(写出关键词即可)。",
-      "keywords": [
-        "封",
-        "反爬",
-        "压力",
-        "礼貌",
-        "限流",
-        "封禁",
-        "服务器"
+      "id": "qf-10-1",
+      "type": "fill",
+      "prompt": "发现页面是前端渲染后,优先方案是直接请求页面背后的____接口(填两个字)。",
+      "accept": [
+        "数据",
+        "json",
+        "数据接口",
+        "api"
       ]
     },
     "objective_base": {
-      "mode": "keyword",
+      "mode": "any",
       "answer": [
-        "封",
-        "反爬",
-        "压力",
-        "礼貌",
-        "限流",
-        "封禁",
-        "服务器"
+        "数据",
+        "json",
+        "数据接口",
+        "api"
       ]
     }
   },
   {
-    "id": "exm-12-m1",
+    "id": "qf-10-2",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "fill",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "qf-10-2",
+      "type": "fill",
+      "prompt": "Playwright 中,等待某个 CSS 选择器出现再提取,应调用 <code>page.wait_for____('选择器')</code>。",
+      "accept": [
+        "selector",
+        "wait_for_selector"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "selector",
+        "wait_for_selector"
+      ]
+    }
+  },
+  {
+    "id": "qm-12-1",
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
     "type": "multi",
     "objective_id": "12-ethics-1",
     "level": "understand",
     "paper_base": {
-      "id": "exm-12-m1",
+      "id": "qm-12-1",
       "type": "multi",
-      "prompt": "关于 robots.txt,以下哪些说法是正确的?(多选)",
+      "prompt": "关于 robots.txt,以下说法正确的是?",
       "options": [
-        "它声明站点允许/禁止抓取的路径",
-        "它通常位于站点根目录 /robots.txt",
-        "它是具有法律强制力的合同",
-        "Disallow 表示不希望爬虫访问该路径"
+        "它是站点对爬虫的约定,不是法律授权文件",
+        "Disallow 表示不希望爬虫访问该路径",
+        "只要 robots 允许,抓取就一定合法",
+        "它拦不住不遵守约定的爬虫"
       ]
     },
     "objective_base": {
@@ -451,77 +236,288 @@
     }
   },
   {
-    "id": "exm-12-f1",
+    "id": "qm-12-2",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "multi",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "qm-12-2",
+      "type": "multi",
+      "prompt": "判断一个抓取方案是否合规,通常要看哪些维度?",
+      "options": [
+        "是否遵守站点协议与声明(robots、服务条款)",
+        "是否涉及个人信息",
+        "是否侵犯著作权",
+        "是否影响目标系统的稳定",
+        "服务器使用哪种编程语言"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "qm-13-1",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "multi",
+    "objective_id": "13-final-project-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "qm-13-1",
+      "type": "multi",
+      "prompt": "让项目支持\"中断后接着抓\",哪些做法正确?",
+      "options": [
+        "记录已完成的页码或 URL 清单,启动时读取",
+        "入库用唯一键 UPSERT,重跑不产生重复",
+        "每次重启都从第一页重新抓,覆盖旧数据",
+        "用进度文件标记最后成功的位置"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "qm-13-2",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "multi",
+    "objective_id": "13-final-project-4",
+    "level": "analyze",
+    "paper_base": {
+      "id": "qm-13-2",
+      "type": "multi",
+      "prompt": "一份可交付的项目说明,至少应包含哪些内容?",
+      "options": [
+        "数据来源与用途",
+        "合规判断(robots、个人信息、频率)",
+        "字段含义与单位",
+        "运行环境与复现步骤",
+        "作者的学习感想"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "qm-13-3",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "multi",
+    "objective_id": "13-final-project-1",
+    "level": "analyze",
+    "paper_base": {
+      "id": "qm-13-3",
+      "type": "multi",
+      "prompt": "为了让\"取数 / 解析 / 入库\"三段能分别重跑,哪些代码结构是合理的?",
+      "options": [
+        "拆成 fetch / parse / save 三个函数,各自只做一件事",
+        "全部写在一个长脚本里,从上到下顺序执行",
+        "用 main() 串起来,同时允许单独调用其中某一步",
+        "把路径和参数写成散落各处的全局变量"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "qf-12-1",
     "unit_id": "unit-5",
     "lesson_id": "12-ethics",
     "type": "fill",
-    "objective_id": "12-ethics-1",
-    "level": "remember",
+    "objective_id": "12-ethics-3",
+    "level": "analyze",
     "paper_base": {
-      "id": "exm-12-f1",
+      "id": "qf-12-1",
       "type": "fill",
-      "prompt": "爬取一个站点前,应先去访问它的 ______ 文件,确认目标路径没有被 Disallow。",
+      "prompt": "\"页面公开可见\"____(填\"等于\"或\"不等于\")可以随意批量收集和使用。",
       "accept": [
-        "robots.txt"
+        "不等于",
+        "不"
       ]
     },
     "objective_base": {
       "mode": "any",
       "answer": [
-        "robots.txt"
+        "不等于",
+        "不"
       ]
     }
   },
   {
-    "id": "exm-12-s1",
+    "id": "qf-13-1",
     "unit_id": "unit-5",
-    "lesson_id": "12-ethics",
-    "type": "short",
-    "objective_id": "12-ethics-3",
+    "lesson_id": "13-final-project",
+    "type": "fill",
+    "objective_id": "13-final-project-3",
+    "level": "apply",
+    "paper_base": {
+      "id": "qf-13-1",
+      "type": "fill",
+      "prompt": "记录每次运行的开始时间、处理条数、失败条目,便于复盘的文件,通常称为运行____。",
+      "accept": [
+        "日志",
+        "log",
+        "日志文件"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "日志",
+        "log",
+        "日志文件"
+      ]
+    }
+  },
+  {
+    "id": "exm-01-m1",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "multi",
+    "objective_id": "01-environment-1",
     "level": "understand",
     "paper_base": {
-      "id": "exm-12-s1",
+      "id": "exm-01-m1",
+      "type": "multi",
+      "prompt": "以下哪些是 Python 标准库自带、无需另外 pip 安装的模块?(多选)",
+      "options": [
+        "<code>json</code>",
+        "<code>requests</code>",
+        "<code>re</code>",
+        "<code>BeautifulSoup</code>",
+        "<code>urllib</code>"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "2",
+        "4"
+      ]
+    }
+  },
+  {
+    "id": "exm-01-f1",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "fill",
+    "objective_id": "01-environment-1",
+    "level": "remember",
+    "paper_base": {
+      "id": "exm-01-f1",
+      "type": "fill",
+      "prompt": "在终端安装 requests 库,常用的命令是 <code>pip install ______</code>。(填包名,不含命令)",
+      "accept": [
+        "requests"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "requests"
+      ]
+    }
+  },
+  {
+    "id": "exm-02-m1",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "multi",
+    "objective_id": "02-http-basics-2",
+    "level": "apply",
+    "paper_base": {
+      "id": "exm-02-m1",
+      "type": "multi",
+      "prompt": "以下哪些状态码表示\"请求成功\"或\"资源可用\"?(多选)",
+      "options": [
+        "200",
+        "201",
+        "301",
+        "404"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  {
+    "id": "exm-02-s1",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "short",
+    "objective_id": "02-http-basics-2",
+    "level": "understand",
+    "paper_base": {
+      "id": "exm-02-s1",
       "type": "short",
-      "prompt": "一句话说明爬取涉及个人信息数据时应遵守的基本原则(写出关键词即可)。",
+      "prompt": "一句话说明 HTTP 状态码 404 表示什么?",
       "keywords": [
-        "授权",
-        "同意",
-        "脱敏",
-        "最小化",
-        "隐私",
-        "合法",
-        "必要"
+        "未找到",
+        "不存在",
+        "没有",
+        "找不",
+        "404"
       ]
     },
     "objective_base": {
       "mode": "keyword",
       "answer": [
-        "授权",
-        "同意",
-        "脱敏",
-        "最小化",
-        "隐私",
-        "合法",
-        "必要"
+        "未找到",
+        "不存在",
+        "没有",
+        "找不",
+        "404"
       ]
     }
   },
   {
-    "id": "exm-12-c1",
-    "unit_id": "unit-5",
-    "lesson_id": "12-ethics",
+    "id": "exm-02-c1",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
     "type": "code",
-    "objective_id": "12-ethics-2",
+    "objective_id": "02-http-basics-2",
     "level": "apply",
     "paper_base": {
-      "id": "exm-12-c1",
+      "id": "exm-02-c1",
       "type": "code",
-      "prompt": "给定 robots.txt 的内容行列表 <code>lines</code>,找出所有以 <code>Disallow:</code> 开头的行,把路径(去掉前缀并去掉首尾空白)依次存入列表 <code>disallowed</code> 并打印。",
-      "starter": "lines = ['User-agent: *', 'Disallow: /admin', 'Disallow: /private']\n\n# TODO: 提取所有 Disallow 路径存入 disallowed,如 ['/admin', '/private']\n# disallowed = ...\nprint(disallowed)",
-      "check": "assert 'disallowed' in globals() and isinstance(disallowed, list), \"请把路径存入列表 disallowed\"\nassert disallowed == ['/admin', '/private'], f\"disallowed 应为 ['/admin', '/private'],实际 {disallowed}\"",
+      "prompt": "给定状态码列表 <code>statuses</code>,用列表推导式筛出所有 2xx(200–299)的状态码,存入变量 <code>success</code> 并打印。",
+      "starter": "statuses = [200, 301, 404, 500, 204]\n\n# TODO: 用列表推导式筛出 200-299 的状态码存入 success\n# success = ...\nprint(\"2xx:\", success)",
+      "check": "assert 'success' in globals() and isinstance(success, list), \"请把结果存入列表 success\"\nassert success == [200, 204], f\"success 应为 [200, 204],实际 {success}\"",
       "codeChecks": [
-        "assert 'disallowed' in globals() and isinstance(disallowed, list), \"请把路径存入列表 disallowed\"",
-        "assert disallowed == ['/admin', '/private'], f\"disallowed 应为 ['/admin', '/private'],实际 {disallowed}\""
+        "assert 'success' in globals() and isinstance(success, list), \"请把结果存入列表 success\"",
+        "assert success == [200, 204], f\"success 应为 [200, 204],实际 {success}\""
       ]
     },
     "objective_base": {
