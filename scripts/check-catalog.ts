@@ -18,6 +18,7 @@ import { designList } from '../src/data/design.ts';
 import { examQuestions } from '../src/data/exam-questions.ts';
 import { examQuestionsExtra } from '../src/data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../src/data/exam-questions-extra2.ts';
+import { difficultyLabel, difficultyMix, estimateDifficulty } from '../src/lib/difficulty.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const errors: string[] = [];
@@ -25,6 +26,10 @@ const warnings: string[] = [];
 
 function fail(msg: string) {
   errors.push(msg);
+}
+
+function warn(msg: string) {
+  warnings.push(msg);
 }
 
 type FrontMatter = Record<string, string | string[]>;
@@ -281,6 +286,35 @@ for (const q of conceptQuestions) if (q.objectiveId) poolObjectives.add(q.object
 for (const q of examExtras) if (q.objectiveId) poolObjectives.add(q.objectiveId);
 for (const objectiveId of lessonOfObjective.keys()) {
   if (!poolObjectives.has(objectiveId)) fail(`目标 ${objectiveId} 在正式考试可抽题池里没有任何题`);
+}
+
+// ── 3e. 难度分档:每题可归类,且每个单元三档都不为空 ──────────────
+// 组卷按「基础 25% / 进阶 50% / 挑战 25%」分配配额;若某个单元整档为空,
+// 单元卷就只能靠降级抽题,A/B/C 的难度构成会当场散掉。
+const poolAll = [...conceptQuestions, ...examExtras];
+const diffByUnit = new Map<string, Record<1 | 2 | 3, number>>();
+for (const q of poolAll) {
+  const { difficulty } = estimateDifficulty({ type: q.type, level: q.level });
+  const unitId = (q as { unitId?: string }).unitId ?? '';
+  const bucket = diffByUnit.get(unitId) ?? { 1: 0, 2: 0, 3: 0 };
+  bucket[difficulty] += 1;
+  diffByUnit.set(unitId, bucket);
+}
+for (const unit of units) {
+  const bucket = diffByUnit.get(unit.id);
+  if (!bucket) {
+    fail(`单元 ${unit.id} 没有任何题可估难度`);
+    continue;
+  }
+  for (const d of [1, 2, 3] as const) {
+    if (bucket[d] < 8) {
+      warn(`单元 ${unit.id} 的「${difficultyLabel(d)}」只有 ${bucket[d]} 题,单元卷按难度分层抽题时会降级`);
+    }
+  }
+}
+const diffTotal = difficultyMix(poolAll.map((q) => ({ type: q.type, level: q.level })));
+if (diffTotal[1] + diffTotal[2] + diffTotal[3] !== poolAll.length) {
+  fail('难度分档统计与题库总量不符');
 }
 
 // ── 4. 靶站文件是否真实存在 ───────────────────────────────────

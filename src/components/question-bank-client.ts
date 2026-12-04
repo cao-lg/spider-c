@@ -5,6 +5,7 @@
 import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '../lib/cloud';
 import type { CloudSessionData } from '../lib/cloud';
 import { splitCheckPoints } from '../lib/check-points';
+import { difficultyLabel, estimateDifficulty } from '../lib/difficulty';
 
 type QuestionType = 'choice' | 'truefalse' | 'multi' | 'fill' | 'short' | 'code';
 
@@ -15,6 +16,7 @@ interface BankRow {
   type: QuestionType;
   objectiveId: string | null;
   level: string | null;
+  difficulty: number | null;
   paperBase: {
     prompt?: string;
     options?: string[];
@@ -74,11 +76,13 @@ async function load(): Promise<void> {
   const type = el<HTMLSelectElement>('qb-type').value;
   const unit = el<HTMLSelectElement>('qb-unit').value;
   const keyword = el<HTMLInputElement>('qb-keyword').value.trim();
+  const difficulty = el<HTMLSelectElement>('qb-difficulty').value;
   say('正在读取题库…');
   const { data, error } = await cloud.database.rpc('exam_bank_list', {
     p_type: type,
     p_unit: unit,
     p_keyword: keyword,
+    p_difficulty: difficulty ? Number(difficulty) : null,
     p_limit: PAGE,
     p_offset: offset,
   });
@@ -113,13 +117,14 @@ function renderList(): void {
   if (rows.length === 0) {
     body.innerHTML = '<p class="report-hint">没有匹配的题目。</p>';
   } else {
-    body.innerHTML = `<table class="qb-table"><thead><tr><th>题号</th><th>题型</th><th>单元</th><th>题干</th><th>答案 / 判分</th><th>操作</th></tr></thead><tbody>${rows
+    body.innerHTML = `<table class="qb-table"><thead><tr><th>题号</th><th>题型</th><th>难度</th><th>单元</th><th>题干</th><th>答案 / 判分</th><th>操作</th></tr></thead><tbody>${rows
       .map((row) => {
         const prompt = String(row.paperBase?.prompt ?? '').replace(/<[^>]+>/g, '');
         const count = row.paperBase?.codeChecks?.length ?? (row.paperBase?.check ? splitCheckPoints(row.paperBase.check).length : 0);
         return `<tr>
           <td><code>${escapeHtml(row.id)}</code></td>
           <td>${TYPE_LABEL[row.type] ?? row.type}</td>
+          <td><span class="qb-diff qb-diff-${row.difficulty ?? 0}" title="${escapeHtml(estimateDifficulty(row).reason)}">${difficultyLabel(row.difficulty)}</span></td>
           <td>${escapeHtml(row.unitId ?? '—')}</td>
           <td class="qb-prompt" title="${escapeHtml(prompt)}">${escapeHtml(prompt.slice(0, 70))}${prompt.length > 70 ? '…' : ''}${row.type === 'code' ? `<span class="qb-badge">${count} 个评分点</span>` : ''}</td>
           <td class="qb-answer">${escapeHtml(answerSummary(row).slice(0, 80))}</td>
@@ -158,6 +163,10 @@ function openEditor(id: string): void {
   el('qb-edit-title').textContent = `编辑题目 · ${row.id} · ${TYPE_LABEL[type] ?? type}`;
   el<HTMLTextAreaElement>('qb-prompt').value = row.paperBase?.prompt ?? '';
   el<HTMLInputElement>('qb-points').value = String(row.objectiveBase?.points ?? 10);
+  const estimate = estimateDifficulty(row);
+  el<HTMLSelectElement>('qb-difficulty-edit').value = String(row.difficulty ?? estimate.difficulty);
+  el('qb-difficulty-hint').textContent = `自动推断:${estimate.reason} → ${difficultyLabel(estimate.difficulty)}(可人工改判,先验规则会误判)`;
+
   el<HTMLTextAreaElement>('qb-explanation').value = '';
   el('qb-options-row').hidden = true;
   el('qb-answer-row').hidden = true;
@@ -251,6 +260,7 @@ async function save(): Promise<void> {
     p_explanation: el<HTMLTextAreaElement>('qb-explanation').value,
     p_points: Number(el<HTMLInputElement>('qb-points').value) || 10,
     p_level: editing.level ?? '',
+    p_difficulty: Number(el<HTMLSelectElement>('qb-difficulty-edit').value) || null,
     p_objective_id: editing.objectiveId ?? '',
     p_lesson_id: editing.lessonId ?? '',
   });

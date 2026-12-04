@@ -14,6 +14,7 @@
  *                     通过则提交 ['PASS'],否则 ['FAIL'](服务端按集合相等判分)
  */
 import { conceptQuestions } from '../data/questions.ts';
+import { estimateDifficulty, type DifficultyMix } from './difficulty.ts';
 import { examQuestions } from '../data/exam-questions.ts';
 import { examQuestionsExtra } from '../data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../data/exam-questions-extra2.ts';
@@ -96,6 +97,28 @@ export function countQuestionsByType(unitId: string): Record<ExamQuestionType, n
   for (const q of ALL_QUESTIONS) {
     if (unitId && q.unitId !== unitId) continue;
     out[q.type as ExamQuestionType] += 1;
+  }
+  return out;
+}
+
+/**
+ * 按「题型 × 难度」统计可用题数,供教师端在组卷前预估难度构成。
+ * 只用于提示:真正抽题在数据库里,题库被人工改判后这里的估算会略有偏差。
+ */
+export function countQuestionsByDifficulty(unitId: string): Record<ExamQuestionType, DifficultyMix> {
+  const out: Record<ExamQuestionType, DifficultyMix> = {
+    choice: { 1: 0, 2: 0, 3: 0 },
+    truefalse: { 1: 0, 2: 0, 3: 0 },
+    multi: { 1: 0, 2: 0, 3: 0 },
+    fill: { 1: 0, 2: 0, 3: 0 },
+    short: { 1: 0, 2: 0, 3: 0 },
+    code: { 1: 0, 2: 0, 3: 0 },
+  };
+  for (const q of ALL_QUESTIONS) {
+    if (unitId && q.unitId !== unitId) continue;
+    const bucket = out[q.type as ExamQuestionType];
+    if (!bucket) continue;
+    bucket[estimateDifficulty({ type: q.type, level: q.level }).difficulty] += 1;
   }
   return out;
 }

@@ -36,6 +36,14 @@ const units = unitOptions();
             {units.map((u) => <option value={u.id}>{u.label}</option>)}
           </select>
         </label>
+        <label>难度
+          <select id="qb-difficulty">
+            <option value="">全部难度</option>
+            <option value="1">基础</option>
+            <option value="2">进阶</option>
+            <option value="3">挑战</option>
+          </select>
+        </label>
         <label>关键词(题号或题干)
           <input id="qb-keyword" type="search" maxlength="60" placeholder="如 requests / exm-02-c1" />
         </label>
@@ -65,6 +73,14 @@ const units = unitOptions();
         <div class="account-form">
           <label>题干(支持 HTML,如 &lt;code&gt;) <textarea id="qb-prompt" rows="4"></textarea></label>
           <label>分值 <input id="qb-points" type="number" min="1" max="100" value="10" /></label>
+          <label>难度
+            <select id="qb-difficulty-edit">
+              <option value="1">基础</option>
+              <option value="2">进阶</option>
+              <option value="3">挑战</option>
+            </select>
+          </label>
+          <p id="qb-difficulty-hint" class="report-hint"></p>
 
           <label id="qb-options-row" hidden>选项(每行一个) <textarea id="qb-options" rows="6" spellcheck="false"></textarea></label>
           <div id="qb-answer-row" class="qb-answer-box" hidden>

@@ -6,6 +6,8 @@
     "type": "fill",
     "objective_id": "05-xpath-3",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-y2-f06",
       "type": "fill",
@@ -30,6 +32,8 @@
     "type": "fill",
     "objective_id": "06-single-page-3",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
     "paper_base": {
       "id": "exm-y2-f07",
       "type": "fill",
@@ -54,6 +58,8 @@
     "type": "fill",
     "objective_id": "05-xpath-2",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-y2-f08",
       "type": "fill",
@@ -76,6 +82,8 @@
     "type": "fill",
     "objective_id": "07-pagination-3",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
     "paper_base": {
       "id": "exm-y2-f09",
       "type": "fill",
@@ -102,6 +110,8 @@
     "type": "fill",
     "objective_id": "08-multi-level-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
     "paper_base": {
       "id": "exm-y2-f10",
       "type": "fill",
@@ -126,6 +136,8 @@
     "type": "fill",
     "objective_id": "09-json-and-storage-1",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-y2-f11",
       "type": "fill",
@@ -150,6 +162,8 @@
     "type": "fill",
     "objective_id": "09-json-and-storage-3",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-y2-f12",
       "type": "fill",
@@ -174,6 +188,8 @@
     "type": "fill",
     "objective_id": "10-dynamic-pages-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
     "paper_base": {
       "id": "exm-y2-f13",
       "type": "fill",
@@ -198,6 +214,8 @@
     "type": "fill",
     "objective_id": "11-anti-crawling-4",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-y2-f14",
       "type": "fill",
@@ -220,6 +238,8 @@
     "type": "fill",
     "objective_id": "11-anti-crawling-3",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-y2-f15",
       "type": "fill",
@@ -242,6 +262,8 @@
     "type": "fill",
     "objective_id": "10-dynamic-pages-2",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-y2-f16",
       "type": "fill",
@@ -266,6 +288,8 @@
     "type": "fill",
     "objective_id": "12-ethics-1",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-y2-f17",
       "type": "fill",
@@ -288,6 +312,8 @@
     "type": "fill",
     "objective_id": "12-ethics-3",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
     "paper_base": {
       "id": "exm-y2-f18",
       "type": "fill",
@@ -312,6 +338,8 @@
     "type": "fill",
     "objective_id": "13-final-project-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
     "paper_base": {
       "id": "exm-y2-f19",
       "type": "fill",
@@ -336,6 +364,8 @@
     "type": "fill",
     "objective_id": "13-final-project-3",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-y2-f20",
       "type": "fill",
@@ -360,6 +390,8 @@
     "type": "short",
     "objective_id": "01-environment-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-y2-s01",
       "type": "short",
@@ -390,6 +422,8 @@
     "type": "short",
     "objective_id": "02-http-basics-4",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-y2-s02",
       "type": "short",
@@ -422,6 +456,8 @@
     "type": "short",
     "objective_id": "03-requests-basics-4",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-y2-s03",
       "type": "short",
@@ -454,6 +490,8 @@
     "type": "short",
     "objective_id": "03-requests-basics-4",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-y2-s04",
       "type": "short",
@@ -486,6 +524,8 @@
     "type": "short",
     "objective_id": "04-beautifulsoup-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-y2-s05",
       "type": "short",

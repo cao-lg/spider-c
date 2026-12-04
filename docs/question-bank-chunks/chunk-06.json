@@ -6,6 +6,8 @@
     "type": "choice",
     "objective_id": "09-json-and-storage-1",
     "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
     "paper_base": {
       "id": "q-09-6",
       "type": "choice",
@@ -31,6 +33,8 @@
     "type": "choice",
     "objective_id": "09-json-and-storage-2",
     "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
     "paper_base": {
       "id": "q-09-7",
       "type": "choice",
@@ -56,6 +60,8 @@
     "type": "truefalse",
     "objective_id": "09-json-and-storage-3",
     "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
     "paper_base": {
       "id": "q-09-8",
       "type": "truefalse",
@@ -75,6 +81,8 @@
     "type": "choice",
     "objective_id": "09-json-and-storage-3",
     "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
     "paper_base": {
       "id": "q-09-9",
       "type": "choice",
@@ -100,6 +108,8 @@
     "type": "choice",
     "objective_id": "09-json-and-storage-1",
     "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
     "paper_base": {
       "id": "q-09-10",
       "type": "choice",
@@ -125,6 +135,8 @@
     "type": "choice",
     "objective_id": "10-dynamic-pages-1",
     "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
     "paper_base": {
       "id": "q-10-5",
       "type": "choice",
@@ -150,6 +162,8 @@
     "type": "choice",
     "objective_id": "10-dynamic-pages-2",
     "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
     "paper_base": {
       "id": "q-10-6",
       "type": "choice",
@@ -175,6 +189,8 @@
     "type": "truefalse",
     "objective_id": "10-dynamic-pages-3",
     "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
     "paper_base": {
       "id": "q-10-7",
       "type": "truefalse",
@@ -194,6 +210,8 @@
     "type": "choice",
     "objective_id": "10-dynamic-pages-2",
     "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
     "paper_base": {
       "id": "q-10-8",
       "type": "choice",
@@ -219,6 +237,8 @@
     "type": "choice",
     "objective_id": "10-dynamic-pages-1",
     "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
     "paper_base": {
       "id": "q-10-9",
       "type": "choice",
@@ -244,6 +264,8 @@
     "type": "choice",
     "objective_id": "11-anti-crawling-1",
     "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
     "paper_base": {
       "id": "q-11-6",
       "type": "choice",
@@ -269,6 +291,8 @@
     "type": "choice",
     "objective_id": "11-anti-crawling-2",
     "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
     "paper_base": {
       "id": "q-11-7",
       "type": "choice",
@@ -294,6 +318,8 @@
     "type": "choice",
     "objective_id": "11-anti-crawling-3",
     "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
     "paper_base": {
       "id": "q-11-8",
       "type": "choice",
@@ -319,6 +345,8 @@
     "type": "truefalse",
     "objective_id": "11-anti-crawling-4",
     "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 分析",
     "paper_base": {
       "id": "q-11-9",
       "type": "truefalse",
@@ -338,6 +366,8 @@
     "type": "choice",
     "objective_id": "11-anti-crawling-4",
     "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
     "paper_base": {
       "id": "q-11-10",
       "type": "choice",
@@ -363,6 +393,8 @@
     "type": "choice",
     "objective_id": "12-ethics-1",
     "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
     "paper_base": {
       "id": "q-12-5",
       "type": "choice",
@@ -388,6 +420,8 @@
     "type": "choice",
     "objective_id": "12-ethics-2",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
     "paper_base": {
       "id": "q-12-6",
       "type": "choice",
@@ -413,6 +447,8 @@
     "type": "choice",
     "objective_id": "12-ethics-3",
     "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
     "paper_base": {
       "id": "q-12-7",
       "type": "choice",
@@ -438,6 +474,8 @@
     "type": "choice",
     "objective_id": "12-ethics-2",
     "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
     "paper_base": {
       "id": "q-12-8",
       "type": "choice",
@@ -463,6 +501,8 @@
     "type": "truefalse",
     "objective_id": "13-final-project-1",
     "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 分析",
     "paper_base": {
       "id": "q-13-6",
       "type": "truefalse",

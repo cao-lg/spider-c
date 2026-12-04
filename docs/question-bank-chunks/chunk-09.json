@@ -6,6 +6,8 @@
     "type": "code",
     "objective_id": "03-requests-basics-3",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-03-c1",
       "type": "code",
@@ -32,6 +34,8 @@
     "type": "fill",
     "objective_id": "03-requests-basics-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
     "paper_base": {
       "id": "exm-03-f1",
       "type": "fill",
@@ -54,6 +58,8 @@
     "type": "short",
     "objective_id": "03-requests-basics-4",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-03-s1",
       "type": "short",
@@ -84,6 +90,8 @@
     "type": "multi",
     "objective_id": "04-beautifulsoup-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
     "paper_base": {
       "id": "exm-04-m1",
       "type": "multi",
@@ -111,6 +119,8 @@
     "type": "code",
     "objective_id": "04-beautifulsoup-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-04-c1",
       "type": "code",
@@ -136,6 +146,8 @@
     "type": "fill",
     "objective_id": "04-beautifulsoup-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
     "paper_base": {
       "id": "exm-04-f1",
       "type": "fill",
@@ -162,6 +174,8 @@
     "type": "multi",
     "objective_id": "05-xpath-1",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
     "paper_base": {
       "id": "exm-05-m1",
       "type": "multi",
@@ -189,6 +203,8 @@
     "type": "short",
     "objective_id": "05-xpath-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-05-s1",
       "type": "short",
@@ -221,6 +237,8 @@
     "type": "fill",
     "objective_id": "05-xpath-2",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-05-f1",
       "type": "fill",
@@ -247,6 +265,8 @@
     "type": "code",
     "objective_id": "06-single-page-1",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-06-c1",
       "type": "code",
@@ -272,6 +292,8 @@
     "type": "short",
     "objective_id": "06-single-page-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
     "paper_base": {
       "id": "exm-06-s1",
       "type": "short",
@@ -298,6 +320,8 @@
     "type": "multi",
     "objective_id": "07-pagination-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
     "paper_base": {
       "id": "exm-07-m1",
       "type": "multi",
@@ -325,6 +349,8 @@
     "type": "code",
     "objective_id": "07-pagination-1",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-07-c1",
       "type": "code",
@@ -350,6 +376,8 @@
     "type": "short",
     "objective_id": "07-pagination-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-07-s1",
       "type": "short",
@@ -382,6 +410,8 @@
     "type": "multi",
     "objective_id": "08-multi-level-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
     "paper_base": {
       "id": "exm-08-m1",
       "type": "multi",
@@ -409,6 +439,8 @@
     "type": "fill",
     "objective_id": "08-multi-level-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
     "paper_base": {
       "id": "exm-08-f1",
       "type": "fill",
@@ -431,6 +463,8 @@
     "type": "code",
     "objective_id": "09-json-and-storage-1",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-09-c1",
       "type": "code",
@@ -456,6 +490,8 @@
     "type": "short",
     "objective_id": "09-json-and-storage-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
     "paper_base": {
       "id": "exm-09-s1",
       "type": "short",
@@ -482,6 +518,8 @@
     "type": "fill",
     "objective_id": "09-json-and-storage-3",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-09-f1",
       "type": "fill",
@@ -506,6 +544,8 @@
     "type": "multi",
     "objective_id": "10-dynamic-pages-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
     "paper_base": {
       "id": "exm-10-m1",
       "type": "multi",

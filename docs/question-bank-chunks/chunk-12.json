@@ -6,6 +6,8 @@
     "type": "short",
     "objective_id": "09-json-and-storage-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-x-s06",
       "type": "short",
@@ -34,6 +36,8 @@
     "type": "short",
     "objective_id": "10-dynamic-pages-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-x-s07",
       "type": "short",
@@ -66,6 +70,8 @@
     "type": "short",
     "objective_id": "07-pagination-3",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-x-s08",
       "type": "short",
@@ -98,6 +104,8 @@
     "type": "short",
     "objective_id": "12-ethics-3",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-x-s09",
       "type": "short",
@@ -130,6 +138,8 @@
     "type": "short",
     "objective_id": "13-final-project-2",
     "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 分析",
     "paper_base": {
       "id": "exm-x-s10",
       "type": "short",
@@ -162,6 +172,8 @@
     "type": "code",
     "objective_id": "01-environment-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-x-c01",
       "type": "code",
@@ -187,6 +199,8 @@
     "type": "code",
     "objective_id": "03-requests-basics-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-x-c02",
       "type": "code",
@@ -212,6 +226,8 @@
     "type": "code",
     "objective_id": "05-xpath-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-x-c03",
       "type": "code",
@@ -237,6 +253,8 @@
     "type": "code",
     "objective_id": "06-single-page-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-x-c04",
       "type": "code",
@@ -262,6 +280,8 @@
     "type": "code",
     "objective_id": "07-pagination-1",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-x-c05",
       "type": "code",
@@ -287,6 +307,8 @@
     "type": "code",
     "objective_id": "09-json-and-storage-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-x-c06",
       "type": "code",
@@ -312,6 +334,8 @@
     "type": "code",
     "objective_id": "04-beautifulsoup-3",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-x-c07",
       "type": "code",
@@ -337,6 +361,8 @@
     "type": "code",
     "objective_id": "11-anti-crawling-3",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-x-c08",
       "type": "code",
@@ -362,6 +388,8 @@
     "type": "code",
     "objective_id": "12-ethics-1",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-x-c09",
       "type": "code",
@@ -387,6 +415,8 @@
     "type": "code",
     "objective_id": "06-single-page-1",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-x-c10",
       "type": "code",
@@ -412,6 +442,8 @@
     "type": "multi",
     "objective_id": "01-environment-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
     "paper_base": {
       "id": "exm-y2-m01",
       "type": "multi",
@@ -439,6 +471,8 @@
     "type": "multi",
     "objective_id": "02-http-basics-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
     "paper_base": {
       "id": "exm-y2-m02",
       "type": "multi",
@@ -466,6 +500,8 @@
     "type": "multi",
     "objective_id": "03-requests-basics-1",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
     "paper_base": {
       "id": "exm-y2-m03",
       "type": "multi",
@@ -493,6 +529,8 @@
     "type": "multi",
     "objective_id": "02-http-basics-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
     "paper_base": {
       "id": "exm-y2-m04",
       "type": "multi",
@@ -520,6 +558,8 @@
     "type": "multi",
     "objective_id": "04-beautifulsoup-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
     "paper_base": {
       "id": "exm-y2-m05",
       "type": "multi",

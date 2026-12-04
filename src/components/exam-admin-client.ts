@@ -6,8 +6,9 @@
  */
 import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '../lib/cloud';
 import type { CloudSessionData } from '../lib/cloud';
-import { gradeQuestion, countQuestionsByType, splitCheckPoints, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
+import { gradeQuestion, countQuestionsByType, countQuestionsByDifficulty, splitCheckPoints, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
 import type { ExamQuestion } from '../lib/exam-data';
+import { difficultyQuota, formatMix, type DifficultyMix } from '../lib/difficulty';
 import { highlightPython } from './code-editor';
 
 interface ExamAdminRow {
@@ -25,6 +26,39 @@ interface ExamAdminRow {
   closes_at?: string | null;
   variants?: unknown[] | null;
   max_focus_loss?: number;
+}
+
+/** 组卷时随 variants 一并落库的元信息(旧卷没有,按缺失处理) */
+interface VariantMeta {
+  label?: string;
+  paper?: ExamQuestion[];
+  mix?: Record<string, number> | null;
+  objectives?: number;
+  repeat?: number;
+}
+
+function variantMetas(row: ExamAdminRow): VariantMeta[] | null {
+  const list = row.variants;
+  if (!Array.isArray(list) || list.length === 0) return null;
+  return list as VariantMeta[];
+}
+
+/** 「基础 13 / 进阶 28 / 挑战 8」 */
+function mixText(mix?: Record<string, number> | null): string {
+  if (!mix) return '—';
+  const easy = Number(mix['1'] ?? 0);
+  const medium = Number(mix['2'] ?? 0);
+  const hard = Number(mix['3'] ?? 0);
+  if (!easy && !medium && !hard) return '—';
+  return `基础 ${easy} / 进阶 ${medium} / 挑战 ${hard}`;
+}
+
+/** 三套卷的难度构成是否完全一致(A/B/C 等值的直接判据) */
+function mixesAligned(metas: VariantMeta[] | null): boolean | null {
+  if (!metas || metas.length < 2) return null;
+  const first = JSON.stringify(metas[0].mix ?? null);
+  if (first === 'null') return null;
+  return metas.every((m) => JSON.stringify(m.mix ?? null) === first);
 }
 
 interface MonitorRow {
@@ -83,6 +117,10 @@ function msg(id: string, text: string, kind: 'info' | 'error' = 'info'): void {
 
 const PLAN_TYPES: ExamQuestionType[] = ['choice', 'truefalse', 'multi', 'fill', 'short', 'code'];
 
+const TYPE_CN: Record<ExamQuestionType, string> = {
+  choice: '单选', truefalse: '判断', multi: '多选', fill: '填空', short: '简答', code: '编程',
+};
+
 /** 云端 WAF 拦截返回的是整页 HTML,不是正常 JSON 错误。 */
 function isWafBlocked(error: unknown): boolean {
   const raw = error && typeof error === 'object' && 'message' in error
@@ -96,6 +134,10 @@ function isWafBlocked(error: unknown): boolean {
 function syncPlanSummary(): void {
   const unitId = el<HTMLSelectElement>('exam-new-unit')?.value ?? '';
   const available = countQuestionsByType(unitId);
+  const byDifficulty = countQuestionsByDifficulty(unitId);
+  const variants = Math.max(1, Math.min(5, Number(el<HTMLSelectElement>('exam-new-variants')?.value) || 1));
+  const mix: DifficultyMix = { 1: 0, 2: 0, 3: 0 };
+  const tight: string[] = [];
   let totalCount = 0;
   let totalPoints = 0;
   for (const type of PLAN_TYPES) {
@@ -108,10 +150,28 @@ function syncPlanSummary(): void {
       avail.textContent = `题库 ${available[type]} 题`;
       avail.dataset.over = count > available[type] ? '1' : '0';
     }
+    if (count > 0) {
+      // 与数据库同一算法:按题库实际容量分配 25/50/25,不按套数折算(否则题量会被压缩)
+      const quota = difficultyQuota(count, byDifficulty[type]);
+      for (const d of [1, 2, 3] as const) mix[d] += quota[d];
+      if (count * variants > available[type]) tight.push(`${TYPE_CN[type]} ${available[type]}/${count * variants}`);
+    }
     totalCount += count;
     totalPoints += count * points;
   }
   el('exam-plan-summary').textContent = `合计 ${totalCount} 题 · 满分 ${totalPoints} 分`;
+  const mixNode = document.getElementById('exam-plan-diff');
+  if (mixNode) {
+    const sum = mix[1] + mix[2] + mix[3];
+    const short = totalCount - sum;
+    const notes: string[] = [];
+    if (short > 0) notes.push(`题库分层不足,约 ${short} 题会降级抽题`);
+    if (tight.length) notes.push(`${variants} 套共需 ${totalCount * variants} 题,但${tight.join('、')} —— 会跨卷重复出题`);
+    mixNode.textContent = sum
+      ? `预计每套难度:${formatMix(mix)}${variants > 1 ? '(A/B/C 同一配方)' : ''}${notes.length ? `;${notes.join(';')}` : ''}`
+      : '';
+    mixNode.dataset.kind = notes.length ? 'warn' : '';
+  }
 }
 
 function escape(value: string): string {
@@ -146,11 +206,16 @@ function renderExamList(): void {
     box.innerHTML = '<p class="report-hint">还没有试卷,用上面的表单创建第一场。</p>';
     return;
   }
-  box.innerHTML = `<table class="design-table"><thead><tr><th>标题 / 代号</th><th>班级</th><th>题量</th><th>时长</th><th>防作弊</th><th>开放窗口</th><th>状态</th><th>操作</th></tr></thead><tbody>${examRows
+  box.innerHTML = `<table class="design-table"><thead><tr><th>标题 / 代号</th><th>班级</th><th>题量</th><th>难度构成</th><th>时长</th><th>防作弊</th><th>开放窗口</th><th>状态</th><th>操作</th></tr></thead><tbody>${examRows
     .map((row) => {
       const vcount = Array.isArray(row.variants) && row.variants.length > 1 ? `${row.variants.length}套ABC卷` : '单卷';
       const focus = row.max_focus_loss && row.max_focus_loss > 0 ? `切屏>${row.max_focus_loss}强交` : '';
       const ac = [vcount, row.shuffle_questions ? '题乱序' : '', row.shuffle_options ? '选项乱序' : '', focus].filter(Boolean).join(' / ');
+      const metas = variantMetas(row);
+      const aligned = mixesAligned(metas);
+      const diffCell = metas?.[0]?.mix
+        ? `${escape(mixText(metas[0].mix))}${aligned === false ? ' <span class="exam-diff-warn">各套不一致</span>' : aligned ? ' <span class="exam-diff-ok">A/B/C 一致</span>' : ''}`
+        : '<span class="report-hint">未标</span>';
       const windowLabel = row.opens_at || row.closes_at
         ? `${row.opens_at ? escape(new Date(row.opens_at).toLocaleString('zh-CN')) : '不限'} ~ ${row.closes_at ? escape(new Date(row.closes_at).toLocaleString('zh-CN')) : '不限'}`
         : '不限';
@@ -158,6 +223,7 @@ function renderExamList(): void {
         <td><strong>${escape(row.title)}</strong><br /><span class="report-hint">${escape(row.code)}</span></td>
         <td>${escape(row.class_id ?? '全部')}</td>
         <td>${row.paper?.length ?? 0}</td>
+        <td class="report-hint">${diffCell}</td>
         <td>${row.duration_min} 分钟</td>
         <td>${ac}</td>
         <td class="report-hint">${windowLabel}</td>
@@ -189,8 +255,12 @@ async function openPreview(examId: number): Promise<void> {
   const exam = examRows.find((r) => r.id === examId);
   if (!exam) return;
   const variants = Array.isArray(exam.variants) && exam.variants.length > 0 ? exam.variants : null;
-  const sets: { label: string; paper: ExamQuestion[] }[] = variants
-    ? (variants as { label?: string; paper: ExamQuestion[] }[]).map((v, i) => ({ label: v.label ?? String.fromCharCode(65 + i), paper: v.paper ?? [] }))
+  const sets: { label: string; paper: ExamQuestion[]; meta?: VariantMeta }[] = variants
+    ? (variants as VariantMeta[]).map((v, i) => ({
+        label: v.label ?? String.fromCharCode(65 + i),
+        paper: v.paper ?? [],
+        meta: v,
+      }))
     : [{ label: 'A', paper: (exam.paper ?? []) as ExamQuestion[] }];
 
   const modal = el('exam-preview-modal');
@@ -274,7 +344,11 @@ async function openPreview(examId: number): Promise<void> {
       if (!opts.includes('preview-answer')) opts += answerBlock(q);
       return `<fieldset class="exam-question"><legend>第 ${i + 1} 题 · ${typeLabel[q.type] ?? q.type} · ${q.points} 分</legend><div class="exam-prompt">${q.prompt}</div>${opts}</fieldset>`;
     });
-    body.innerHTML = `<p class="report-hint">${set.paper.length} 题 · 满分 ${total} 分 · ${escape(set.label)} 卷${answerToggle.checked ? ' · 教师视图(含答案)' : ' · 学生视角(不含答案)'}</p>${parts.join('')}`;
+    body.innerHTML = `<p class="report-hint">${set.paper.length} 题 · 满分 ${total} 分 · ${escape(set.label)} 卷${
+      set.meta?.mix ? ` · 难度 ${escape(mixText(set.meta.mix))}` : ''
+    }${set.meta?.objectives ? ` · 覆盖 ${set.meta.objectives} 个教学目标` : ''}${
+      set.meta?.repeat ? ` · 与其它套重复 ${set.meta.repeat} 题` : ''
+    }${answerToggle.checked ? ' · 教师视图(含答案)' : ' · 学生视角(不含答案)'}</p>${parts.join('')}`;
     tabs.querySelectorAll<HTMLButtonElement>('[data-preview-set]').forEach((b) => {
       b.classList.toggle('primary', Number(b.dataset.previewSet) === idx);
     });
@@ -437,13 +511,27 @@ async function createExam(): Promise<void> {
     return;
   }
 
-  // 组卷 RPC 会回报"这套卷覆盖了多少个教学目标",直接写进成功提示,
-  // 教师不必再人工数题就能判断这套卷是否真的考到了本单元的核心目标。
+  // 组卷 RPC 会回报"覆盖了多少个教学目标、三套卷的难度构成是否一致",
+  // 直接写进成功提示,教师不必再人工数题就能判断这套卷考了什么、ABC 是否可比。
   const built = (Array.isArray(build.data) ? build.data[0] : build.data) as
-    | { objectivesCovered?: number }
+    | {
+        objectivesCovered?: number;
+        difficultyPlan?: Record<string, number>;
+        variantMix?: { label?: string; mix?: Record<string, number>; objectives?: number; repeat?: number }[];
+        balanced?: boolean;
+      }
     | undefined;
   const covered = Number(built?.objectivesCovered ?? 0);
   const coverNote = covered > 0 ? `,覆盖 ${covered} 个教学目标` : '';
+  const mixNote = built?.difficultyPlan ? `;难度 ${mixText(built.difficultyPlan)}` : '';
+  const alignNote = built?.variantMix && built.variantMix.length > 1
+    ? built.balanced
+      ? '(A/B/C 完全一致)'
+      : `(各套不一致:${built.variantMix.map((v) => `${v.label ?? '?'} 套 ${mixText(v.mix)}`).join('、')})`
+    : '';
+  const objNote = built?.variantMix && built.variantMix.length > 1
+    ? `;目标覆盖 ${built.variantMix.map((v) => `${v.label ?? '?'} ${Number(v.objectives ?? 0)}`).join(' / ')}`
+    : '';
 
   const published = await cloud.database.from('exams').update({ published: true }).eq('id', examId).select('id');
   button.disabled = false;
@@ -452,8 +540,8 @@ async function createExam(): Promise<void> {
     published.error
       ? `试卷已创建但发布失败:${errorMessage(published.error)}`
       : isMulti
-        ? `已发布:${variantCount} 套平行卷(考生按 uid 自动分配),每套 ${count} 题,满分 ${fullScore} 分${coverNote}。`
-        : `已发布:${count} 题,满分 ${fullScore} 分${coverNote}。`,
+        ? `已发布:${variantCount} 套平行卷(考生按 uid 自动分配),每套 ${count} 题,满分 ${fullScore} 分${coverNote}${mixNote}${alignNote}${objNote}。`
+        : `已发布:${count} 题,满分 ${fullScore} 分${coverNote}${mixNote}。`,
     published.error ? 'error' : 'info',
   );
   await loadExams();
@@ -749,6 +837,7 @@ for (const type of PLAN_TYPES) {
 }
 // 抽题范围变化会改变各题型可用题数,重新汇总提示。
 el<HTMLSelectElement>('exam-new-unit').addEventListener('change', syncPlanSummary);
+el<HTMLSelectElement>('exam-new-variants').addEventListener('change', syncPlanSummary);
 syncPlanSummary();
 
 el<HTMLButtonElement>('exam-create').addEventListener('click', () => void createExam());

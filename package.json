@@ -15,6 +15,7 @@
     "check": "node scripts/check-catalog.ts",
     "check:tasks": "python scripts/check-task-checks.py",
     "verify:final": "node scripts/final-project-check/harness.mjs all",
+    "db:difficulty": "node scripts/export-question-bank.ts && node scripts/emit-difficulty-sql.ts",
     "test": "node --test tests/unit/*.test.ts",
     "test:e2e": "python tests/e2e/run_all.py",
     "archive:weekly": "node scripts/archive-weekly.ts",

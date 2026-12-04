@@ -4047,6 +4047,41 @@ button {
   font-size: 0.75rem;
   white-space: nowrap;
 }
+
+/* 难度三档:基础 / 进阶 / 挑战 */
+.qb-diff {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  color: var(--text-2, #4b5563);
+  background: var(--bg-2, #f3f4f6);
+}
+.qb-diff-1 {
+  border-color: color-mix(in srgb, var(--success) 35%, var(--border));
+  background: var(--success-soft);
+  color: var(--success);
+}
+.qb-diff-2 {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+.qb-diff-3 {
+  border-color: color-mix(in srgb, var(--warning) 35%, var(--border));
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.exam-diff-ok {
+  color: var(--success);
+  white-space: nowrap;
+}
+.exam-diff-warn {
+  color: var(--warning);
+  white-space: nowrap;
+}
 .qb-pager {
   margin-top: 0.75rem;
 }

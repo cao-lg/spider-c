@@ -6,6 +6,8 @@
     "type": "fill",
     "objective_id": "07-pagination-2",
     "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 应用",
     "paper_base": {
       "id": "qf-07-1",
       "type": "fill",
@@ -30,6 +32,8 @@
     "type": "fill",
     "objective_id": "09-json-and-storage-1",
     "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 应用",
     "paper_base": {
       "id": "qf-09-1",
       "type": "fill",
@@ -56,6 +60,8 @@
     "type": "multi",
     "objective_id": "10-dynamic-pages-1",
     "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
     "paper_base": {
       "id": "qm-10-1",
       "type": "multi",
@@ -83,6 +89,8 @@
     "type": "multi",
     "objective_id": "11-anti-crawling-2",
     "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
     "paper_base": {
       "id": "qm-11-1",
       "type": "multi",
@@ -109,6 +117,8 @@
     "type": "multi",
     "objective_id": "11-anti-crawling-4",
     "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
     "paper_base": {
       "id": "qm-11-2",
       "type": "multi",
@@ -136,6 +146,8 @@
     "type": "multi",
     "objective_id": "11-anti-crawling-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
     "paper_base": {
       "id": "qm-11-3",
       "type": "multi",
@@ -163,6 +175,8 @@
     "type": "fill",
     "objective_id": "10-dynamic-pages-2",
     "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "填空 + 分析",
     "paper_base": {
       "id": "qf-10-1",
       "type": "fill",
@@ -191,6 +205,8 @@
     "type": "fill",
     "objective_id": "10-dynamic-pages-3",
     "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 应用",
     "paper_base": {
       "id": "qf-10-2",
       "type": "fill",
@@ -215,6 +231,8 @@
     "type": "multi",
     "objective_id": "12-ethics-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
     "paper_base": {
       "id": "qm-12-1",
       "type": "multi",
@@ -242,6 +260,8 @@
     "type": "multi",
     "objective_id": "12-ethics-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
     "paper_base": {
       "id": "qm-12-2",
       "type": "multi",
@@ -271,6 +291,8 @@
     "type": "multi",
     "objective_id": "13-final-project-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
     "paper_base": {
       "id": "qm-13-1",
       "type": "multi",
@@ -298,6 +320,8 @@
     "type": "multi",
     "objective_id": "13-final-project-4",
     "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
     "paper_base": {
       "id": "qm-13-2",
       "type": "multi",
@@ -327,6 +351,8 @@
     "type": "multi",
     "objective_id": "13-final-project-1",
     "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
     "paper_base": {
       "id": "qm-13-3",
       "type": "multi",
@@ -353,6 +379,8 @@
     "type": "fill",
     "objective_id": "12-ethics-3",
     "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "填空 + 分析",
     "paper_base": {
       "id": "qf-12-1",
       "type": "fill",
@@ -377,6 +405,8 @@
     "type": "fill",
     "objective_id": "13-final-project-3",
     "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 应用",
     "paper_base": {
       "id": "qf-13-1",
       "type": "fill",
@@ -403,6 +433,8 @@
     "type": "multi",
     "objective_id": "01-environment-1",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
     "paper_base": {
       "id": "exm-01-m1",
       "type": "multi",
@@ -431,6 +463,8 @@
     "type": "fill",
     "objective_id": "01-environment-1",
     "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
     "paper_base": {
       "id": "exm-01-f1",
       "type": "fill",
@@ -453,6 +487,8 @@
     "type": "multi",
     "objective_id": "02-http-basics-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
     "paper_base": {
       "id": "exm-02-m1",
       "type": "multi",
@@ -479,6 +515,8 @@
     "type": "short",
     "objective_id": "02-http-basics-2",
     "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
     "paper_base": {
       "id": "exm-02-s1",
       "type": "short",
@@ -509,6 +547,8 @@
     "type": "code",
     "objective_id": "02-http-basics-2",
     "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
     "paper_base": {
       "id": "exm-02-c1",
       "type": "code",

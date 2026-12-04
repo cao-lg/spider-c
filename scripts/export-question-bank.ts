@@ -19,12 +19,14 @@ import { examQuestions } from '../src/data/exam-questions.ts';
 import { examQuestionsExtra } from '../src/data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../src/data/exam-questions-extra2.ts';
 import { splitCheckPoints } from '../src/lib/check-points.ts';
+import { estimateDifficulty } from '../src/lib/difficulty.ts';
 
 const all = [...conceptQuestions, ...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
 
 const rows = all.map((question) => {
   const q = question as any;
   const type = String(q.type);
+  const difficulty = estimateDifficulty({ type, level: q.level });
   const paperBase: Record<string, unknown> = {
     id: q.id,
     type,
@@ -68,6 +70,10 @@ const rows = all.map((question) => {
     type,
     objective_id: q.objectiveId ?? null,
     level: q.level ?? null,
+    // 难度三档(1 基础 / 2 进阶 / 3 挑战),由 difficulty.ts 的先验规则推出;
+    // 入库后以数据库中的值为准,教师可在题库管理页改判。
+    difficulty: difficulty.difficulty,
+    difficulty_reason: difficulty.reason,
     paper_base: paperBase,
     objective_base: objective,
     raw: q,

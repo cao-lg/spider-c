@@ -17,7 +17,8 @@ CREATE OR REPLACE FUNCTION exam_bank_save(
   p_points integer,
   p_level text,
   p_objective_id text,
-  p_lesson_id text
+  p_lesson_id text,
+  p_difficulty integer DEFAULT NULL
 )
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -35,6 +36,9 @@ BEGIN
   END IF;
   SELECT * INTO v_row FROM exam_bank WHERE id = p_id;
   IF NOT FOUND THEN RAISE EXCEPTION '题目不存在'; END IF;
+  IF p_difficulty IS NOT NULL AND (p_difficulty < 1 OR p_difficulty > 3) THEN
+    RAISE EXCEPTION '难度只能是 1(基础)/ 2(进阶)/ 3(挑战)';
+  END IF;
 
   IF p_prompt IS NULL OR trim(p_prompt) = '' THEN RAISE EXCEPTION '题干不能为空'; END IF;
   v_points := GREATEST(1, LEAST(100, COALESCE(p_points, 10)));
@@ -112,11 +116,13 @@ BEGIN
   UPDATE exam_bank
      SET paper_base = v_paper, objective_base = v_obj, raw = v_raw,
          level = COALESCE(NULLIF(trim(p_level), ''), level),
+         difficulty = COALESCE(p_difficulty, difficulty),
          objective_id = COALESCE(NULLIF(trim(p_objective_id), ''), objective_id),
          lesson_id = COALESCE(NULLIF(trim(p_lesson_id), ''), lesson_id),
          updated_at = now()
    WHERE id = p_id;
 
   RETURN jsonb_build_object('id', p_id, 'type', v_row.type,
-    'points', v_points, 'mode', v_obj ->> 'mode', 'updatedAt', now());
+    'points', v_points, 'mode', v_obj ->> 'mode',
+    'difficulty', COALESCE(p_difficulty, v_row.difficulty), 'updatedAt', now());
 END $$;
