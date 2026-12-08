@@ -6,6 +6,10 @@ import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '..
 import type { CloudSessionData } from '../lib/cloud';
 import { splitCheckPoints } from '../lib/check-points';
 import { difficultyLabel, estimateDifficulty } from '../lib/difficulty';
+import {
+  dReady, discriminationLabel, formatD, formatRate, pReady,
+  SOURCE_LABEL, type ItemStat,
+} from '../lib/item-analysis';
 
 type QuestionType = 'choice' | 'truefalse' | 'multi' | 'fill' | 'short' | 'code';
 
@@ -17,6 +21,8 @@ interface BankRow {
   objectiveId: string | null;
   level: string | null;
   difficulty: number | null;
+  difficultySource?: string | null;
+  manualDifficulty?: number | null;
   paperBase: {
     prompt?: string;
     options?: string[];
@@ -165,7 +171,9 @@ function openEditor(id: string): void {
   el<HTMLInputElement>('qb-points').value = String(row.objectiveBase?.points ?? 10);
   const estimate = estimateDifficulty(row);
   el<HTMLSelectElement>('qb-difficulty-edit').value = String(row.difficulty ?? estimate.difficulty);
-  el('qb-difficulty-hint').textContent = `自动推断:${estimate.reason} → ${difficultyLabel(estimate.difficulty)}(可人工改判,先验规则会误判)`;
+  const source = SOURCE_LABEL[row.difficultySource ?? 'prior'] ?? '先验';
+  const manual = row.manualDifficulty != null ? `;人工基线 ${difficultyLabel(row.manualDifficulty)}` : '';
+  el('qb-difficulty-hint').textContent = `当前来源:${source}${manual}。自动推断:${estimate.reason} → ${difficultyLabel(estimate.difficulty)}(先验规则会误判,已有实测数据时以实测为准)`;
 
   el<HTMLTextAreaElement>('qb-explanation').value = '';
   el('qb-options-row').hidden = true;
@@ -270,6 +278,133 @@ async function save(): Promise<void> {
   await load();
 }
 
+// ── 实测分析:p 值 / D 值 / 难度改判 ─────────────────────────────────────
+
+let stats: ItemStat[] = [];
+
+function qaSay(text: string, kind: 'info' | 'error' = 'info'): void {
+  const node = el('qa-msg');
+  node.textContent = text;
+  node.dataset.kind = kind;
+}
+
+async function loadStats(): Promise<void> {
+  qaSay('正在读取实测统计…');
+  const { data, error } = await cloud.database.rpc('exam_item_stats_list', {});
+  if (error) {
+    qaSay(`读取失败:${errorMessage(error)}`, 'error');
+    return;
+  }
+  const result = rpcObject(data);
+  stats = (result?.items as ItemStat[]) ?? [];
+  const subs = Number(result?.submissions) || 0;
+  renderStats();
+  qaSay(
+    stats.length
+      ? `共 ${subs} 份已交卷作答,涉及 ${stats.length} 道题。统计由「重新统计」触发,不会随每次查询自动重算。`
+      : `目前还没有已交卷的作答记录(共 ${subs} 份)。实测分析要等学生真正做过题之后才有意义。`,
+  );
+}
+
+function renderStats(): void {
+  const box = el('qa-list');
+  const pOk = stats.filter((s) => pReady(s.n)).length;
+  const dOk = stats.filter((s) => dReady(s.n)).length;
+  el('qa-summary').textContent = `${stats.length} 题有作答 · p 值可用 ${pOk} 题 · D 值可用 ${dOk} 题`;
+
+  if (!stats.length) {
+    box.innerHTML = '<p class="report-hint">暂无实测数据。</p>';
+    return;
+  }
+
+  box.innerHTML = `<table class="qb-table"><thead><tr>
+    <th>题号</th><th>题型</th><th>样本</th><th>正确率 p</th><th>区分度 D</th><th>当前难度</th><th>建议</th><th>操作</th>
+  </tr></thead><tbody>${stats
+    .map((s) => {
+      const prompt = String(s.prompt ?? '').replace(/<[^>]+>/g, '');
+      const source = SOURCE_LABEL[s.source ?? 'prior'] ?? '先验';
+      const pText = pReady(s.n)
+        ? `${formatRate(s.p)} <span class="qa-sub">全对 ${formatRate(s.fullRate)}</span>`
+        : '<span class="qa-low">样本不足</span>';
+      const dText = dReady(s.n) && s.d != null
+        ? `${formatD(s.d)} <span class="qa-sub">${discriminationLabel(s.d)}</span>`
+        : '<span class="qa-low">样本不足</span>';
+      const suggest = s.suggest != null
+        ? `${difficultyLabel(s.suggest)}${s.suggest !== s.difficulty ? ' <span class="qa-change">建议改判</span>' : ''}`
+        : '—';
+      return `<tr>
+        <td><code>${escapeHtml(s.id)}</code><br /><span class="qa-prompt" title="${escapeHtml(prompt)}">${escapeHtml(prompt.slice(0, 40))}</span></td>
+        <td>${TYPE_LABEL[s.type as QuestionType] ?? s.type}</td>
+        <td>${s.n}${s.n < 10 ? ' <span class="qa-low">少</span>' : ''}</td>
+        <td>${pText}</td>
+        <td>${dText}</td>
+        <td>${difficultyLabel(s.difficulty)} <span class="qa-sub">${source}</span></td>
+        <td>${suggest}</td>
+        <td>${s.suggest != null && s.suggest !== s.difficulty
+          ? `<button type="button" class="btn sm" data-qa-apply="${escapeHtml(s.id)}">应用</button>` : '—'}</td>
+      </tr>`;
+    })
+    .join('')}</tbody></table>`;
+
+  box.querySelectorAll<HTMLButtonElement>('[data-qa-apply]').forEach((button) => {
+    button.onclick = () => void applySuggested(String(button.dataset.qaApply));
+  });
+}
+
+async function refreshStats(): Promise<void> {
+  qaSay('正在重算…');
+  const { error } = await cloud.database.rpc('exam_item_stats_refresh', {});
+  if (error) {
+    qaSay(`统计失败:${errorMessage(error)}`, 'error');
+    return;
+  }
+  await loadStats();
+}
+
+async function applySuggested(questionId: string | null): Promise<void> {
+  const args = { p_question_id: questionId, p_min_n: 10, p_preview: true };
+  qaSay('正在预览改判…');
+  const { data, error } = await cloud.database.rpc('exam_item_difficulty_apply', args);
+  if (error) {
+    qaSay(`预览失败:${errorMessage(error)}`, 'error');
+    return;
+  }
+  const preview = rpcObject(data);
+  const rows = (preview?.rows ?? []) as { id: string; from: number; to: number; changed: boolean }[];
+  const changes = rows.filter((r) => r.changed);
+  if (!changes.length) {
+    qaSay(`没有需要改判的题目(符合样本门槛的 ${Number(preview?.eligible) || 0} 题均与现有难度一致)。`);
+    return;
+  }
+  const detail = changes.map((r) => `${r.id} ${difficultyLabel(r.from)}→${difficultyLabel(r.to)}`).join('、');
+  if (!window.confirm(`以下 ${changes.length} 题建议按实测 p 值改判:\n${detail}\n\n确认应用?`)) {
+    qaSay('已取消,未改动题库。');
+    return;
+  }
+  const { error: applyError } = await cloud.database.rpc('exam_item_difficulty_apply', { ...args, p_preview: false });
+  if (applyError) {
+    qaSay(`应用失败:${errorMessage(applyError)}`, 'error');
+    return;
+  }
+  await loadStats();
+  await load();
+  qaSay(`已应用 ${changes.length} 题的实测难度;人工基线已保留,可随时还原。`);
+}
+
+async function revertSuggested(): Promise<void> {
+  if (!window.confirm('把所有「实测」难度还原为教师人工值?')) return;
+  qaSay('正在还原…');
+  const { data, error } = await cloud.database.rpc('exam_item_difficulty_revert', {});
+  if (error) {
+    qaSay(`还原失败:${errorMessage(error)}`, 'error');
+    return;
+  }
+  const result = rpcObject(data);
+  await loadStats();
+  await load();
+  qaSay(`已还原 ${Number(result?.restored) || 0} 题。`);
+}
+
 function bind(): void {
   el('qb-search').addEventListener('click', () => { offset = 0; void load(); });
   el<HTMLInputElement>('qb-keyword').addEventListener('keydown', (e) => {
@@ -282,6 +417,9 @@ function bind(): void {
   });
   el<HTMLTextAreaElement>('qb-check').addEventListener('input', updateCheckCount);
   el('qb-save').addEventListener('click', () => void save());
+  el('qa-refresh').addEventListener('click', () => void refreshStats());
+  el('qa-apply').addEventListener('click', () => void applySuggested(null));
+  el('qa-revert').addEventListener('click', () => void revertSuggested());
   el('qb-cancel').addEventListener('click', closeEditor);
   el('qb-close').addEventListener('click', closeEditor);
   el('qb-editor-modal').addEventListener('click', (e) => {
@@ -303,7 +441,10 @@ function renderAuth(next: CloudSessionData): void {
   void isTeacher(next).then((teacher) => {
     el('qb-locked').hidden = teacher;
     el('qb-body').hidden = !teacher;
-    if (teacher) void load();
+    if (teacher) {
+      void load();
+      void loadStats();
+    }
   });
 }
 

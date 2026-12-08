@@ -113,10 +113,16 @@ BEGIN
   IF p_level IS NOT NULL AND trim(p_level) <> '' THEN
     v_raw := jsonb_set(v_raw, '{level}', to_jsonb(trim(p_level)), true);
   END IF;
+  -- 教师在题库页改难度 = 人工值,同时成为“还原实测值”时的回退目标;
+  -- 若只是改题干/答案、没动难度,则保留原来源与人工值不变。
   UPDATE exam_bank
      SET paper_base = v_paper, objective_base = v_obj, raw = v_raw,
          level = COALESCE(NULLIF(trim(p_level), ''), level),
          difficulty = COALESCE(p_difficulty, difficulty),
+         manual_difficulty = CASE WHEN p_difficulty IS NOT NULL THEN p_difficulty
+                                  ELSE manual_difficulty END,
+         difficulty_source = CASE WHEN p_difficulty IS NOT NULL THEN 'manual'
+                                  ELSE difficulty_source END,
          objective_id = COALESCE(NULLIF(trim(p_objective_id), ''), objective_id),
          lesson_id = COALESCE(NULLIF(trim(p_lesson_id), ''), lesson_id),
          updated_at = now()
@@ -124,5 +130,7 @@ BEGIN
 
   RETURN jsonb_build_object('id', p_id, 'type', v_row.type,
     'points', v_points, 'mode', v_obj ->> 'mode',
-    'difficulty', COALESCE(p_difficulty, v_row.difficulty), 'updatedAt', now());
+    'difficulty', COALESCE(p_difficulty, v_row.difficulty),
+    'source', CASE WHEN p_difficulty IS NOT NULL THEN 'manual' ELSE v_row.difficulty_source END,
+    'updatedAt', now());
 END $$;

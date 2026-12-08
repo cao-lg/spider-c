@@ -32,6 +32,7 @@ BEGIN
   SELECT COALESCE(jsonb_agg(jsonb_build_object(
     'id', t.id, 'unitId', t.unit_id, 'lessonId', t.lesson_id, 'type', t.type,
     'objectiveId', t.objective_id, 'level', t.level, 'difficulty', t.difficulty,
+    'difficultySource', t.difficulty_source, 'manualDifficulty', t.manual_difficulty,
     'paperBase', t.paper_base, 'objectiveBase', t.objective_base
   ) ORDER BY t.id), '[]'::jsonb) INTO v_items
   FROM (

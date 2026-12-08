@@ -7,7 +7,7 @@ const units = unitOptions();
 <Site title="题库管理" noindex>
   <h1>题库管理</h1>
   <p>
-    教师端维护云数据库中的 284 道考试题。修改只对<strong>之后新建的考试</strong>生效;
+    教师端维护云数据库中的考试题。修改只对<strong>之后新建的考试</strong>生效;
     已组卷的考试保留当时的题目快照,不会因题库改动而改变学生已见到的卷面与答案。
   </p>
 
@@ -59,6 +59,22 @@ const units = unitOptions();
         <button id="qb-prev" type="button" class="btn sm">上一页</button>
         <button id="qb-next" type="button" class="btn sm">下一页</button>
       </div>
+    </section>
+
+    <section class="report-card">
+      <div class="report-card-title">实测分析 <span id="qa-summary" class="qb-total"></span></div>
+      <p class="report-hint">
+        <strong>p 值</strong> = 该题平均得分率(越高越容易),<strong>D 值</strong> = 总分前 27% 与后 27% 学生的得分率之差(越高越能区分学生)。
+        样本不足时宁可不报:p 值需 ≥ 10 份作答,D 值需 ≥ 20 份。实测难度只覆盖「生效值」,
+        教师改判的<strong>人工值</strong>会保留,随时可一键还原。
+      </p>
+      <div class="btn-row">
+        <button id="qa-refresh" type="button" class="btn sm">重新统计</button>
+        <button id="qa-apply" type="button" class="btn sm primary">应用建议难度(样本≥10)</button>
+        <button id="qa-revert" type="button" class="btn sm">还原人工难度</button>
+      </div>
+      <p id="qa-msg" class="report-hint" role="status" aria-live="polite"></p>
+      <div id="qa-list" class="qb-list"></div>
     </section>
 
   </div>

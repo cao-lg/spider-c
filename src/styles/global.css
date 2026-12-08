@@ -4048,6 +4048,41 @@ button {
   white-space: nowrap;
 }
 
+/* 实测分析:p / D / 样本门槛 */
+.qa-sub {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.74rem;
+  color: var(--text-3, #6b7280);
+  white-space: nowrap;
+}
+.qa-low {
+  display: inline-block;
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  background: var(--bg-2, #f3f4f6);
+  color: var(--text-3, #6b7280);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.qa-change {
+  display: inline-block;
+  margin-left: 0.2rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--border));
+  border-radius: 4px;
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.qa-prompt {
+  display: block;
+  max-width: 12rem;
+  color: var(--text-3, #6b7280);
+  font-size: 0.74rem;
+}
+
 /* 难度三档:基础 / 进阶 / 挑战 */
 .qb-diff {
   display: inline-block;
