@@ -1,0 +1,41 @@
+---
+import Site from '../layouts/Site.astro';
+---
+
+<Site title="补救清单">
+  <h1>自适应补救清单</h1>
+  <p style="color: var(--text-2); max-width: 62em">
+    这里不按时间列错题,而是按<strong>教学目标</strong>组织补救:错题定位到目标,
+    再给出「回看锚点 → 重练原题 → 同目标变式」三步。越错得多、放得久、正确率越低的,
+    排得越靠前。数据只存在本机,离线可用。
+  </p>
+
+  <div class="callout info">
+    <strong>判定口径:</strong>
+    只有出现了未消除错题,或同一目标至少 2 题作答且正确率低于 60%,才会进入本页。
+    已达成与尚未评估的目标不会被打扰;变式题会跳过未消除错题,错得严重时不再加难度。
+  </div>
+
+  <div class="remediation-summary" id="remediation-summary"></div>
+
+  <div id="remediation-empty" class="report-empty" hidden>
+    <p>现在没有需要补救的目标。可能是还没开始做概念题,也可能是错题都已消除。</p>
+    <p>
+      去 <a href="/tutorials/">课程目录</a> 做一课的概念检查点,或直接试
+      <a href="/tests/unit-1/">单元一综合测试</a>。
+    </p>
+  </div>
+
+  <div id="remediation-list"></div>
+
+  <div class="callout tip">
+    <strong>三步怎么用:</strong>
+    先按第一步的锚点回看对应小节,再重练原题(答对即从错题本移除),
+    最后做变式题检验是不是真会了。变式答对会重新计算目标达成度,
+    答错会回到错题本并更新这里的优先级。
+  </div>
+</Site>
+
+<script>
+  import '../components/remediation-client';
+</script>

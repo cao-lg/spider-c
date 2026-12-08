@@ -6,6 +6,7 @@ import { units, lessons, unitTests, courseTests, skillDomains, totalLessons } fr
 import { pct as pctOf } from '../lib/scoring';
 import { gradeLevel, BLOOM_LABEL } from '../lib/types';
 import { objectiveProgress, objectiveSummary } from '../lib/objective-progress';
+import { buildRemediationPlans, remediationSummary, type RemediationSeverity } from '../lib/remediation';
 import type { ObjectiveProgress } from '../lib/objective-progress';
 import type { Attempt, LearningData, RecordKind } from '../lib/types';
 
@@ -508,11 +509,44 @@ function renderObjectives(d: LearningData) {
     .join('');
 }
 
+const REMEDIATION_LABEL: Record<RemediationSeverity, string> = {
+  high: '优先补',
+  medium: '接着补',
+  low: '顺带补',
+};
+
+/** 学习中心的补救摘要:只放前三条,完整三步在 /remediation/ */
+function renderRemediation(d: LearningData) {
+  const summaryBox = el('report-remediation-summary');
+  if (!summaryBox) return;
+  const plans = buildRemediationPlans(d, { limit: 3 });
+  const sum = remediationSummary(plans);
+  summaryBox.innerHTML =
+    `<span class="objective-chip ${sum.high > 0 ? 'partial' : 'achieved'}">高优先 ${sum.high}</span>` +
+    `<span class="objective-chip partial">待补救目标 ${sum.objectives}</span>` +
+    `<span class="objective-chip not-started">未消除错题 ${sum.openMistakes}</span>`;
+  el('report-remediation-preview').innerHTML =
+    plans.length === 0
+      ? '<p class="report-hint">当前没有需要补救的目标 —— 继续保持。</p>'
+      : plans
+          .map(
+            (p) =>
+              `<div class="remediation-mini">` +
+              `<span class="remediation-priority ${p.severity}">${REMEDIATION_LABEL[p.severity]}</span>` +
+              `<span class="remediation-mini-text"><strong>${esc(p.statement)}</strong>` +
+              `<span class="remediation-meta">${esc(p.reason)}</span></span>` +
+              `<span class="remediation-mini-steps">回看 → 重练 → 变式</span>` +
+              `</div>`,
+          )
+          .join('');
+}
+
 function renderAll() {
   const d = store.getData();
   renderStats(d);
   renderUnitProgress(d);
   renderObjectives(d);
+  renderRemediation(d);
   renderRadar(d);
   renderTrend(d);
   renderRecent(d);

@@ -3,13 +3,14 @@
 // 教学逻辑(为什么这么排):
 //   1. 先按误区类别聚合 —— 同一标签下堆积多题,说明是概念裂缝而不是粗心。
 //   2. 排序用 reviewPriority(错误次数 × 间隔天数),而不是时间倒序。
-//   3. 重练只针对单题,答对即消除,给即时正反馈。
+//   3. 重练只针对单题,答对即消除,给即时正反馈;作答面板与补救页共用。
 
-import { store } from '../lib/store';
-import { conceptQuestions, misconceptionLabel } from '../data/questions';
-import { lessons } from '../data/course';
-import { reviewPriority, optionDiagnosis, answersMatch, multiAnswersMatch } from '../lib/scoring';
-import type { ConceptQuestion } from '../data/questions';
+import { store } from '../lib/store.ts';
+import { conceptQuestions, misconceptionLabel } from '../data/questions.ts';
+import { lessons } from '../data/course.ts';
+import { reviewPriority } from '../lib/scoring.ts';
+import { questionPanel } from './question-panel.ts';
+import type { ConceptQuestion } from '../data/questions.ts';
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
@@ -71,138 +72,6 @@ function renderTagCloud(open: ReturnType<typeof store.getOpenMistakes>) {
     });
     wrap.appendChild(btn);
   }
-}
-
-function retryPanel(q: ConceptQuestion, onSolved: () => void): HTMLElement {
-  const box = document.createElement('div');
-  box.className = 'retry-box';
-
-  const tip = document.createElement('p');
-  tip.className = 'retry-tip';
-  tip.textContent =
-    q.type === 'multi'
-      ? '不看解析,把正确项全部选出来再提交:'
-      : q.type === 'fill'
-        ? '不看解析,先自己填一次:'
-        : '不看解析,先自己再选一次:';
-  box.appendChild(tip);
-
-  const opts = document.createElement('div');
-  opts.className = 'retry-opts';
-
-  const feedback = document.createElement('p');
-  feedback.className = 'retry-feedback';
-  feedback.setAttribute('role', 'status');
-
-  const lock = () => {
-    opts.querySelectorAll('button, input').forEach((x) => {
-      (x as HTMLButtonElement | HTMLInputElement).disabled = true;
-    });
-  };
-
-  /** 统一收口:答对记一次 resolved,答错记一次失败并给诊断 */
-  const submit = (given: string, correct: boolean, wrongEl?: HTMLElement) => {
-    if (correct) {
-      feedback.className = 'retry-feedback ok';
-      feedback.textContent = '✔ 对了。这道题已从错题本移除。';
-      lock();
-      // 先让学生看到正反馈,再落库触发重渲染
-      window.setTimeout(() => {
-        store.recordConceptOutcome(q.lessonId, [{ qid: q.id, correct: true, given }]);
-        onSolved();
-      }, 750);
-      return;
-    }
-    store.recordConceptOutcome(q.lessonId, [
-      { qid: q.id, correct: false, given, misconception: q.misconception },
-    ]);
-    feedback.className = 'retry-feedback bad';
-    feedback.textContent = `✘ ${optionDiagnosis(q, given) ?? '再看一眼题干里的关键词。'}`;
-    wrongEl?.classList.add('wrong');
-  };
-
-  // 填空:输入框 + 提交
-  if (q.type === 'fill') {
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.className = 'retry-input';
-    input.autocomplete = 'off';
-    input.spellcheck = false;
-    input.placeholder = '在此输入答案';
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'retry-opt retry-submit';
-    btn.textContent = '提交';
-    btn.addEventListener('click', () => {
-      const given = input.value.trim();
-      if (!given) return;
-      submit(given, answersMatch(given, q.accept ?? q.answer));
-    });
-    opts.appendChild(input);
-    opts.appendChild(btn);
-    box.appendChild(opts);
-    box.appendChild(feedback);
-    return box;
-  }
-
-  // 多选:复选按钮 + 提交,集合相等才算对
-  if (q.type === 'multi') {
-    const picked = new Set<string>();
-    (q.options ?? []).forEach((opt, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'retry-opt';
-      b.innerHTML = `<span class="retry-mark">${String.fromCharCode(65 + i)}</span><span>${opt}</span>`;
-      b.addEventListener('click', () => {
-        const key = String(i);
-        if (picked.has(key)) {
-          picked.delete(key);
-          b.classList.remove('picked');
-        } else {
-          picked.add(key);
-          b.classList.add('picked');
-        }
-      });
-      opts.appendChild(b);
-    });
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'retry-opt retry-submit';
-    btn.textContent = '提交作答';
-    btn.addEventListener('click', () => {
-      if (picked.size === 0) return;
-      const given = [...picked].sort((a, b) => Number(a) - Number(b)).join(',');
-      submit(given, multiAnswersMatch(given, q.answer));
-    });
-    opts.appendChild(btn);
-    box.appendChild(opts);
-    box.appendChild(feedback);
-    return box;
-  }
-
-  // 单选/判断:点一次即判定
-  const choices: [string, string][] =
-    q.type === 'truefalse'
-      ? [
-          ['T', '正确'],
-          ['F', '错误'],
-        ]
-      : (q.options ?? []).map((opt, i) => [String(i), opt]);
-
-  choices.forEach(([value, html], i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'retry-opt';
-    b.innerHTML = `<span class="retry-mark">${q.type === 'truefalse' ? (value === 'T' ? '✓' : '✕') : String.fromCharCode(65 + i)}</span><span>${html}</span>`;
-    b.addEventListener('click', () => {
-      submit(value, value === q.answer[0], b);
-    });
-    opts.appendChild(b);
-  });
-
-  box.appendChild(opts);
-  box.appendChild(feedback);
-  return box;
 }
 
 function renderList(open: ReturnType<typeof store.getOpenMistakes>) {
@@ -268,7 +137,11 @@ function renderList(open: ReturnType<typeof store.getOpenMistakes>) {
     retryBtn.addEventListener('click', () => {
       if (!q) return;
       holder.innerHTML = '';
-      holder.appendChild(retryPanel(q, () => render()));
+      holder.appendChild(
+        questionPanel(q, () => render(), {
+          onWrong: () => renderStats(store.getOpenMistakes()),
+        }),
+      );
       retryBtn.disabled = true;
     });
 
@@ -287,5 +160,6 @@ function render() {
   renderList(open);
 }
 
+// 不用 store.subscribe:答错时会触发落库,全局重渲染会把诊断文字和作答面板一起冲掉。
+// 答对后面板自己调用 onDone -> render();答错时只刷新顶部统计。
 render();
-store.subscribe(render);
