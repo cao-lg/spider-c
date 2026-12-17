@@ -36,6 +36,8 @@ import { unitOptions } from '../lib/exam-data';
         <p class="report-hint">教师刚发布试卷时若列表没更新,点「刷新列表」或切回本页即可。</p>
       </div>
 
+      <div id="exam-rules" hidden></div>
+
       <div id="exam-runner" hidden>
         <div class="exam-head">
           <h2 id="exam-run-title"></h2>
@@ -117,6 +119,25 @@ import { unitOptions } from '../lib/exam-data';
           </label>
           <label>切屏强交阈值<input id="exam-new-max-focus" type="number" min="0" max="50" value="5" /> <span class="report-hint">0=仅记录不强交;填 N 表示切屏达 N 次服务端自动交卷(按已答判分)</span></label>
         </div>
+        <div class="exam-formality-grid">
+          <div class="report-card-title" style="margin-top:0.8rem">场次制度</div>
+          <label>考试类型
+            <select id="exam-new-kind">
+              <option value="comp" selected>综合测验</option>
+              <option value="final">期末考试</option>
+            </select>
+          </label>
+          <label>及格线(%)<input id="exam-new-pass-pct" type="number" min="0" max="100" value="60" /> <span class="report-hint">达到该比例即为及格,成绩册逐生标注</span></label>
+          <label>最多作答次数<input id="exam-new-max-attempts" type="number" min="1" max="20" value="1" /> <span class="report-hint">次数用尽后学生不能重开,需教师授权补考</span></label>
+          <label>答案解析公布
+            <select id="exam-new-reveal">
+              <option value="after_submit" selected>交卷后公布对错</option>
+              <option value="scheduled">定时公布</option>
+              <option value="never">暂不公布(只给分)</option>
+            </select>
+          </label>
+          <label>定时公布时间<input id="exam-new-reveal-at" type="datetime-local" disabled /> <span class="report-hint">仅"定时公布"时生效,到点前学生只看总分</span></label>
+        </div>
         <p class="report-hint">
           正式考试:平行卷按考生 uid 稳定分配(A/B/C…),相邻同学拿到不同题目组合,同一考生重进仍是同一套;乱序以「考试+考生」为种子,刷新不变。判分按题目 ID 与选项原文对应,不受乱序/分卷影响。开考后学生端锁定全屏、禁用复制粘贴;切屏/失焦被记录并在达阈值时由服务端自动交卷,教师可在监考面板实时处置。
         </p>
@@ -151,8 +172,10 @@ import { unitOptions } from '../lib/exam-data';
         <div class="btn-row">
           <select id="exam-proctor-select" aria-label="选择监考考试"></select>
           <button id="exam-proctor-refresh" type="button" class="btn sm">立即刷新</button>
+          <button id="exam-events-btn" type="button" class="btn sm">事件日志</button>
           <label class="exam-check"><input id="exam-proctor-auto" type="checkbox" checked /> 自动刷新</label>
         </div>
+        <div id="exam-events-box" class="table-scroll" hidden></div>
         <div class="btn-row exam-proctor-global">
           <input id="exam-broadcast-msg" type="text" maxlength="120" placeholder="广播提示,如:还有 10 分钟" />
           <button id="exam-broadcast-send" type="button" class="btn sm">广播</button>

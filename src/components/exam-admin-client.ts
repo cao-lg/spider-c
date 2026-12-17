@@ -26,6 +26,12 @@ interface ExamAdminRow {
   closes_at?: string | null;
   variants?: unknown[] | null;
   max_focus_loss?: number;
+  pass_pct?: number;
+  exam_kind?: string;
+  reveal_mode?: string;
+  reveal_at?: string | null;
+  paper_mode?: string;
+  max_attempts?: number;
 }
 
 /** 组卷时随 variants 一并落库的元信息(旧卷没有,按缺失处理) */
@@ -69,6 +75,10 @@ interface MonitorRow {
   status: string;
   answerCount: number;
   focusLoss: number;
+  tabSwitches?: number;
+  autoSubmitted?: boolean;
+  variant?: string | null;
+  attention?: boolean;
   attempts: number;
   extendedSec: number;
   startedAt: string;
@@ -411,6 +421,14 @@ async function createExam(): Promise<void> {
   const closesRaw = el<HTMLInputElement>('exam-new-closes').value;
   const opens = opensRaw ? new Date(opensRaw).toISOString() : null;
   const closes = closesRaw ? new Date(closesRaw).toISOString() : null;
+  // 场次制度配置(正式化)
+  const examKind = el<HTMLSelectElement>('exam-new-kind').value === 'final' ? 'final' : 'comp';
+  const passPct = Math.max(0, Math.min(100, Number(el<HTMLInputElement>('exam-new-pass-pct').value) || 0));
+  const maxAttempts = Math.max(1, Math.min(20, Number(el<HTMLInputElement>('exam-new-max-attempts').value) || 1));
+  const revealMode = el<HTMLSelectElement>('exam-new-reveal').value;
+  const revealAtRaw = el<HTMLInputElement>('exam-new-reveal-at').value;
+  const revealAt = revealMode === 'scheduled' && revealAtRaw ? new Date(revealAtRaw).toISOString() : null;
+  const paperMode = variantCount > 1 ? 'ABC' : 'single';
 
   if (!title || !/^[a-z0-9-]{3,24}$/i.test(code)) {
     msg('exam-create-msg', '请填写标题,代号用 3-24 位字母、数字或连字符。', 'error');
@@ -418,6 +436,10 @@ async function createExam(): Promise<void> {
   }
   if (count < 1 || !Number.isFinite(duration) || duration < 1) {
     msg('exam-create-msg', '至少为一种题型填写题数,时长也要是正整数。', 'error');
+    return;
+  }
+  if (revealMode === 'scheduled' && !revealAt) {
+    msg('exam-create-msg', '选择了"定时公布",请填写解析公布时间。', 'error');
     return;
   }
 
@@ -471,8 +493,13 @@ async function createExam(): Promise<void> {
     shuffle_options: shuffleO,
     opens_at: opens,
     closes_at: closes,
-    max_attempts: 1,
+    max_attempts: maxAttempts,
     max_focus_loss: maxFocusLoss,
+    pass_pct: passPct,
+    exam_kind: examKind,
+    reveal_mode: revealMode,
+    reveal_at: revealAt,
+    paper_mode: paperMode,
     variants: null,
     published: false,
   });
@@ -708,30 +735,36 @@ async function loadMonitor(): Promise<void> {
   const statusLabel: Record<string, string> = {
     in_progress: '作答中', force_submitted: '已强交', reset: '待重做', submitted: '已交卷',
   };
+  const attentionNote = `<p class="exam-proctor-notice">「需留意」仅在切屏 ≥3 次或超过 60 秒无心跳时提示,仅供教师关注,<strong>不作为违规认定</strong>;学生切到后台答题时会暂时读不到心跳,属正常现象。</p>`;
   el('exam-proctor-list').innerHTML = rows.length === 0
-    ? '<p class="report-hint">还没有学生进入这场考试。</p>'
-    : `<table class="design-table"><thead><tr><th>状态</th><th>班级 / 学号</th><th>姓名</th><th>进度</th><th>切屏</th><th>第几次</th><th>最近心跳</th><th>操作</th></tr></thead><tbody>${rows
+    ? attentionNote + '<p class="report-hint">还没有学生进入这场考试。</p>'
+    : attentionNote + `<table class="design-table"><thead><tr><th>状态</th><th>班级 / 学号</th><th>姓名</th><th>进度</th><th>切屏/关注</th><th>第几次</th><th>卷别</th><th>最近心跳</th><th>操作</th></tr></thead><tbody>${rows
         .map((r) => {
           const heart = r.lastSeenAt ? new Date(r.lastSeenAt).toLocaleTimeString('zh-CN') : '—';
-          const dangerFocus = r.focusLoss > 0 ? ' style="color:var(--danger);font-weight:700"' : '';
-          return `<tr data-owner="${escape(r.ownerId)}">
-            <td><span class="exam-mon-status" data-status="${r.status}">${statusLabel[r.status] ?? r.status}</span> ${r.online ? '<span class="exam-mon-online">●在线</span>' : '<span class="exam-mon-offline">离线</span>'}</td>
+          const tabs = r.tabSwitches ?? r.focusLoss;
+          const attentionTag = r.attention ? '<span class="exam-mon-attention">需留意</span>' : '';
+          const autoTag = r.autoSubmitted ? '<span class="exam-mon-auto">自动交卷</span>' : '';
+          return `<tr data-owner="${escape(r.ownerId)}"${r.attention ? ' data-attention="1"' : ''}>
+            <td><span class="exam-mon-status" data-status="${r.status}">${statusLabel[r.status] ?? r.status}</span> ${r.online ? '<span class="exam-mon-online">●在线</span>' : '<span class="exam-mon-offline">离线</span>'}${attentionTag}${autoTag}</td>
             <td>${escape(r.classId)} / ${escape(r.studentNo)}</td>
             <td>${escape(r.realName || '—')}</td>
             <td>${r.answerCount} / ${total}${r.submitted && r.score != null ? ` · ${r.score}分` : ''}</td>
-            <td${dangerFocus}>${r.focusLoss}</td>
+            <td>${tabs}</td>
             <td>${r.attempts}</td>
+            <td>${escape(r.variant ?? '—')}</td>
             <td class="report-hint">${heart}</td>
             <td><div class="btn-row exam-mon-actions">
               ${r.status === 'in_progress' ? `<button type="button" class="btn sm" data-mon-force="${escape(r.ownerId)}">强制交卷</button>` : ''}
               <button type="button" class="btn sm" data-mon-reset="${escape(r.ownerId)}">允许重做</button>
+              <button type="button" class="btn sm" data-mon-grant="${escape(r.ownerId)}" title="增加一次补考机会,不清空当前答卷">授权补考+1</button>
               ${r.status === 'in_progress' ? `<button type="button" class="btn sm" data-mon-extend="${escape(r.ownerId)}">+5分</button>` : ''}
             </div></td>
           </tr>`;
         })
         .join('')}</tbody></table>`;
   bindMonitorActions();
-  proctorMsg(`共 ${rows.length} 名学生 · ${rows.filter((r) => r.online).length} 人在线。`);
+  const attentionCount = rows.filter((r) => r.attention).length;
+  proctorMsg(`共 ${rows.length} 名学生 · ${rows.filter((r) => r.online).length} 人在线${attentionCount ? ` · ${attentionCount} 人需留意(仅提示,非违规)` : ''}。`);
 }
 
 function bindMonitorActions(): void {
@@ -769,13 +802,54 @@ function bindMonitorActions(): void {
       });
     });
   });
+  el('exam-proctor-list').querySelectorAll<HTMLButtonElement>('[data-mon-grant]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const owner = b.dataset.monGrant as string;
+      if (!window.confirm('授权补考将为该生增加 1 次作答机会(不清空当前答卷),确定吗?')) return;
+      void cloud.database.rpc('exam_grant_attempt', { p_exam_id: id, p_owner_id: owner, p_count: 1 }).then(({ error }) => {
+        if (error) { proctorMsg(`授权失败:${errorMessage(error)}`, 'error'); return; }
+        proctorMsg('已为该生增加 1 次补考机会。');
+        void loadMonitor();
+      });
+    });
+  });
+}
+
+/** 教师查看处置事件留痕(强交/延时/广播/重做/补考授权/自动交卷/结束) */
+async function loadEvents(): Promise<void> {
+  const id = Number(el<HTMLSelectElement>('exam-proctor-select').value);
+  const box = el('exam-events-box');
+  if (!id) { box.innerHTML = '<p class="report-hint">请先选择一场考试。</p>'; box.hidden = false; return; }
+  box.hidden = false;
+  box.innerHTML = '<p class="report-hint">正在加载事件日志…</p>';
+  const { data, error } = await cloud.database.rpc('exam_events_list', { p_exam_id: id });
+  if (error) { box.innerHTML = `<p class="report-hint" data-kind="error">加载失败:${escape(errorMessage(error))}</p>`; return; }
+  const rows = (Array.isArray(data) ? data : []) as {
+    ownerId: string | null; kind: string; detail: Record<string, unknown>; actor: string; createdAt: string;
+  }[];
+  const kindLabel: Record<string, string> = {
+    force_submit: '强制交卷', extend: '延长时长', broadcast: '广播提示', reset: '允许重做',
+    grant: '授权补考', auto_submit: '自动交卷', end: '结束考试',
+  };
+  box.innerHTML = rows.length === 0
+    ? '<p class="report-hint">暂无处置事件。</p>'
+    : `<table class="design-table"><thead><tr><th>时间</th><th>事件</th><th>学生</th><th>详情</th><th>操作人</th></tr></thead><tbody>${rows
+        .map((r) => `<tr>
+          <td class="report-hint">${r.createdAt ? new Date(r.createdAt).toLocaleString('zh-CN') : '—'}</td>
+          <td>${kindLabel[r.kind] ?? escape(r.kind)}</td>
+          <td>${r.ownerId ? escape(r.ownerId.slice(0, 8)) : '全体'}</td>
+          <td class="report-hint">${escape(JSON.stringify(r.detail ?? {}))}</td>
+          <td>${r.actor === 'system' ? '系统' : escape(r.actor.slice(0, 8))}</td>
+        </tr>`).join('')}</tbody></table>`;
 }
 
 function bindProctor(): void {
   el<HTMLSelectElement>('exam-proctor-select').addEventListener('change', () => {
+    el('exam-events-box').hidden = true;
     void loadMonitor();
   });
   el('exam-proctor-refresh').addEventListener('click', () => void loadMonitor());
+  el('exam-events-btn').addEventListener('click', () => void loadEvents());
   el<HTMLInputElement>('exam-proctor-auto').addEventListener('change', (e) => {
     syncMonitorTimer((e.target as HTMLInputElement).checked);
   });
@@ -838,6 +912,12 @@ for (const type of PLAN_TYPES) {
 // 抽题范围变化会改变各题型可用题数,重新汇总提示。
 el<HTMLSelectElement>('exam-new-unit').addEventListener('change', syncPlanSummary);
 el<HTMLSelectElement>('exam-new-variants').addEventListener('change', syncPlanSummary);
+// 答案公布方式:仅"定时公布"时启用时间输入
+el<HTMLSelectElement>('exam-new-reveal').addEventListener('change', () => {
+  const scheduled = el<HTMLSelectElement>('exam-new-reveal').value === 'scheduled';
+  const at = el<HTMLInputElement>('exam-new-reveal-at');
+  at.disabled = !scheduled;
+});
 syncPlanSummary();
 
 el<HTMLButtonElement>('exam-create').addEventListener('click', () => void createExam());

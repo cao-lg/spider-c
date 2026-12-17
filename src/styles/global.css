@@ -4471,3 +4471,76 @@ button {
     margin-right: 0.4rem;
   }
 }
+
+/* ── 考试正式化:场次制度 / 规则确认 / 监考关注 ─────────────────────────── */
+.exam-kind-tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.exam-rule-bits {
+  margin: 0.3rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+.exam-pass { color: var(--success, #2e7d32); font-weight: 700; margin-left: 0.35rem; }
+.exam-fail { color: var(--danger); font-weight: 700; margin-left: 0.35rem; }
+.exam-rules-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 1.2rem 1.4rem;
+  max-width: 720px;
+}
+.exam-rules-title { font-weight: 700; font-size: 1.05rem; margin: 0.2rem 0 0.9rem; }
+.exam-rules-list { list-style: none; margin: 0 0 0.9rem; padding: 0; }
+.exam-rules-list li {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 0.8rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.92rem;
+}
+.exam-rules-list li span:first-child { color: var(--text-2); }
+.exam-formality-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem 1rem;
+  margin-top: 0.4rem;
+}
+.exam-proctor-notice {
+  background: color-mix(in srgb, var(--warn, #f9a825) 12%, transparent);
+  border-left: 3px solid var(--warn, #f9a825);
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-2);
+  margin: 0.2rem 0 0.8rem;
+}
+.exam-mon-attention {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warn, #f9a825) 22%, transparent);
+  color: var(--warn, #b26a00);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.exam-mon-auto {
+  display: inline-block;
+  margin-left: 0.35rem;
+  font-size: 0.72rem;
+  color: var(--text-2);
+}
+tr[data-attention="1"] { background: color-mix(in srgb, var(--warn, #f9a825) 7%, transparent); }
+@media (max-width: 640px) {
+  .exam-formality-grid { grid-template-columns: 1fr; }
+  .exam-rules-list li { grid-template-columns: 1fr; gap: 0.15rem; }
+}

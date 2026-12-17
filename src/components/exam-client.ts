@@ -12,6 +12,7 @@ import { onProfileChange } from '../lib/profile';
 import type { ExamQuestion } from '../lib/exam-data';
 import { answerValuesFor, codeRatioValue, CODE_PASS, CODE_FAIL, hashSeed, seededShuffle } from '../lib/exam-data';
 import { runPython } from './runner-runtime';
+import { passLine as computePassLine, revealText } from '../lib/exam-formality';
 
 interface ExamRow {
   id: number;
@@ -27,6 +28,12 @@ interface ExamRow {
   shuffle_options?: boolean;
   /** ABC 平行卷:该场考试的套数(1=单卷,>1=多套)。实际卷由 exam_start 下发。 */
   variantCount?: number;
+  /** 场次制度字段(正式化) */
+  pass_pct?: number;
+  exam_kind?: 'comp' | 'final' | string;
+  reveal_mode?: 'after_submit' | 'scheduled' | 'never' | string;
+  paper_mode?: 'ABC' | 'single' | string;
+  max_attempts?: number;
 }
 
 /** exam_start / exam_heartbeat 返回的服务器权威状态 */
@@ -45,6 +52,16 @@ interface SessionState {
   variantCount?: number;
   focusLoss?: number;
   maxFocusLoss?: number;
+  tabSwitches?: number;
+  /** 续答:服务端心跳备份的已作答原文 */
+  answers?: Record<string, string[]>;
+  maxAttempts?: number;
+  grantedExtra?: number;
+  passPct?: number;
+  examKind?: string;
+  revealMode?: 'after_submit' | 'scheduled' | 'never' | string;
+  paperMode?: string;
+  sections?: Record<string, unknown>;
 }
 
 interface SubmissionRow {
@@ -53,6 +70,8 @@ interface SubmissionRow {
   submitted_at: string | null;
   focus_loss_count: number;
   duration_sec: number | null;
+  pass?: boolean | null;
+  variant?: string | null;
   answers?: Record<string, string[]>;
 }
 
@@ -68,6 +87,9 @@ interface FeedbackResult {
   score: number | null;
   totalScore: number | null;
   items: FeedbackItem[];
+  /** 答案发布模式:never/scheduled 下服务端不返回逐题对错 */
+  revealMode?: 'after_submit' | 'scheduled' | 'never' | string;
+  message?: string;
 }
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -91,6 +113,8 @@ let profileBound = false;
 let endsAt = 0;
 let timer: number | null = null;
 let focusLoss = 0;
+/** 独立切屏计数(与 blur 区分):visibilitychange 隐藏时累加,用于教师"需留意"标注 */
+let tabSwitchCount = 0;
 /** 切屏强交阈值(0=不自动强交,仅记录),由 exam_start 下发 */
 let maxFocusLoss = 0;
 /** 监考:心跳定时器、服务器时间偏移、服务器权威结束时间、广播去重 */
@@ -128,6 +152,40 @@ function inWindow(exam: ExamRow): boolean {
   return true;
 }
 
+/** 场次类型标签 */
+function kindLabel(exam: ExamRow): string {
+  return exam.exam_kind === 'final' ? '期末考试' : '综合测验';
+}
+
+/** 卷别标签 */
+function paperModeLabel(exam: ExamRow): string {
+  const vc = exam.variantCount ?? 1;
+  if (exam.paper_mode === 'single' || vc <= 1) return '单卷';
+  return `${vc} 套平行卷(按学号分配)`;
+}
+
+/** 答案公布时机文案(共享口径) */
+function revealLabel(exam: ExamRow): string {
+  return revealText(exam.reveal_mode ?? 'after_submit');
+}
+
+/** 开放/截止窗口的可读描述与倒计时提示 */
+function windowText(exam: ExamRow): string {
+  const now = Date.now();
+  if (exam.opens_at && now < new Date(exam.opens_at).getTime()) {
+    return `未开始 · ${new Date(exam.opens_at).toLocaleString('zh-CN')} 开放`;
+  }
+  if (exam.closes_at && now > new Date(exam.closes_at).getTime()) {
+    return `已截止 · ${new Date(exam.closes_at).toLocaleString('zh-CN')}`;
+  }
+  if (exam.closes_at) {
+    const left = new Date(exam.closes_at).getTime() - now;
+    const mins = Math.floor(left / 60000);
+    return `开放中 · 距截止约 ${mins} 分钟`;
+  }
+  return '开放中 · 不限截止';
+}
+
 function renderList(classId: string): void {
   const box = el('exam-list');
   const visible = exams.filter((e) => !e.class_id || !classId || e.class_id === classId);
@@ -139,26 +197,44 @@ function renderList(classId: string): void {
     .map((exam) => {
       const done = submissions.get(exam.id);
       const open = inWindow(exam);
-      const meta = `${exam.paper?.length ?? 0} 题 · ${exam.duration_min} 分钟 · 满分 ${(exam.paper ?? []).reduce((s, q) => s + q.points, 0)}`;
+      const full = (exam.paper ?? []).reduce((s, q) => s + q.points, 0);
+      const passLine = computePassLine(full, exam.pass_pct ?? 60);
+      const meta = `${exam.paper?.length ?? 0} 题 · ${exam.duration_min} 分钟 · 满分 ${full} · 及格 ${passLine}(${exam.pass_pct ?? 60}%)`;
+      const ruleBits = [
+        kindLabel(exam),
+        paperModeLabel(exam),
+        `最多 ${exam.max_attempts ?? 1} 次`,
+        revealLabel(exam),
+        windowText(exam),
+      ];
       let action = '';
       if (done) {
+        const passTag = done.pass === true ? '<span class="exam-pass">及格</span>' : done.pass === false ? '<span class="exam-fail">未及格</span>' : '';
         action =
-          `<span class="exam-done">已交卷 · ${done.score ?? '-'} 分</span> ` +
+          `<span class="exam-done">已交卷 · ${done.score ?? '-'} 分 ${passTag}</span> ` +
           `<button class="btn sm" type="button" data-exam-review="${exam.id}">查看回看</button>`;
       } else if (!profileBound) {
         action = '<a class="btn sm" href="/account/">先绑定档案</a>';
       } else if (!open) {
         action = '<span class="exam-done">不在开放时间内</span>';
       } else {
-        action = `<button class="btn sm primary" type="button" data-exam-start="${exam.id}">开始考试</button>`;
+        action = `<button class="btn sm primary" type="button" data-exam-rules="${exam.id}">查看规则</button>`;
       }
-      return `<div class="exam-list-item"><div><strong>${escape(exam.title)}</strong><p class="report-hint">${escape(exam.code)} · ${escape(meta)}</p></div><div>${action}</div></div>`;
+      return `<div class="exam-list-item">
+        <div>
+          <strong>${escape(exam.title)}</strong>
+          <span class="exam-kind-tag">${kindLabel(exam)}</span>
+          <p class="report-hint">${escape(exam.code)} · ${escape(meta)}</p>
+          <p class="exam-rule-bits">${ruleBits.map((b) => escape(b)).join(' · ')}</p>
+        </div>
+        <div>${action}</div>
+      </div>`;
     })
     .join('');
-  box.querySelectorAll<HTMLButtonElement>('[data-exam-start]').forEach((button) => {
+  box.querySelectorAll<HTMLButtonElement>('[data-exam-rules]').forEach((button) => {
     button.addEventListener('click', () => {
-      const found = exams.find((e) => String(e.id) === button.dataset.examStart);
-      if (found) startExam(found);
+      const found = exams.find((e) => String(e.id) === button.dataset.examRules);
+      if (found) showRules(found);
     });
   });
   box.querySelectorAll<HTMLButtonElement>('[data-exam-review]').forEach((button) => {
@@ -168,6 +244,45 @@ function renderList(classId: string): void {
       el('exam-list-view').hidden = true;
       void showFeedback(found, submissions.get(found.id)?.answers);
     });
+  });
+}
+
+/** 规则确认页:进入答题前明示场次全部规则与防作弊提示 */
+function showRules(exam: ExamRow): void {
+  const box = el('exam-rules');
+  const full = (exam.paper ?? []).reduce((s, q) => s + q.points, 0);
+  const passLine = computePassLine(full, exam.pass_pct ?? 60);
+  const items = [
+    ['考试类型', kindLabel(exam)],
+    ['题量与满分', `${exam.paper?.length ?? 0} 题 · 满分 ${full} 分`],
+    ['及格线', `${passLine} 分(${exam.pass_pct ?? 60}%),达到即为及格`],
+    ['答题时长', `${exam.duration_min} 分钟,以服务器时间计时,时间到自动交卷`],
+    ['作答次数', `本场最多 ${exam.max_attempts ?? 1} 次,次数用尽需教师授权补考`],
+    ['卷别', paperModeLabel(exam)],
+    ['解析公布', revealLabel(exam)],
+    ['开放时间', exam.opens_at ? new Date(exam.opens_at).toLocaleString('zh-CN') : '不限'],
+    ['截止时间', exam.closes_at ? new Date(exam.closes_at).toLocaleString('zh-CN') : '不限'],
+    ['作答保存', '作答实时备份到云端,中途刷新或关闭页面可续答;交卷后不可修改'],
+    ['防作弊', '答题中锁定全屏、禁用复制粘贴;切屏/离焦会被记录,达到阈值系统按已答自动交卷。切屏记录仅作提示留痕,不作为违规认定'],
+  ];
+  box.innerHTML = `<div class="exam-rules-card">
+    <h3>考试规则确认</h3>
+    <p class="exam-rules-title">${escape(exam.title)}</p>
+    <ul class="exam-rules-list">${items.map(([k, v]) => `<li><span>${escape(k)}</span><span>${escape(v)}</span></li>`).join('')}</ul>
+    <p class="report-hint">点击「确认并进入」即表示你已阅读并同意以上规则,开始计时。</p>
+    <div class="btn-row">
+      <button id="exam-rules-go" type="button" class="btn primary">确认并进入</button>
+      <button id="exam-rules-cancel" type="button" class="btn">返回列表</button>
+    </div>
+  </div>`;
+  box.hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  el<HTMLButtonElement>('exam-rules-go').addEventListener('click', () => {
+    box.hidden = true;
+    void startExam(exam);
+  });
+  el<HTMLButtonElement>('exam-rules-cancel').addEventListener('click', () => {
+    box.hidden = true;
   });
 }
 
@@ -221,7 +336,19 @@ async function showFeedback(exam: ExamRow, answersOverride?: Record<string, stri
     return;
   }
   const fb = (Array.isArray(data) ? data[0] : data) as FeedbackResult | null;
+  // 阶段2:reveal_mode=never/scheduled 时服务端不返回逐题对错,只显示总分与提示
   const items = fb?.items ?? [];
+  if (items.length === 0 && fb?.message) {
+    resultBox.innerHTML = `<h2>成绩查询</h2>
+      <p>本场得分 <strong>${fb?.score ?? '-'}</strong> / ${fb?.totalScore ?? '-'}</p>
+      <p class="report-hint" data-kind="info">${escape(fb.message)}</p>
+      <div class="btn-row"><button id="exam-result-back" class="btn sm" type="button">返回列表</button></div>`;
+    el<HTMLButtonElement>('exam-result-back').addEventListener('click', () => {
+      showList();
+      void refresh();
+    });
+    return;
+  }
   const byId = new Map(items.map((it) => [it.id, it]));
   const typeLabel: Record<string, string> = {
     choice: '单选',
@@ -330,7 +457,7 @@ function renderOptions(q: ExamQuestion, index: number): string {
   return '';
 }
 
-function renderQuestions(exam: ExamRow, paperOverride?: ExamQuestion[]): void {
+function renderQuestions(exam: ExamRow, paperOverride?: ExamQuestion[], savedAnswers?: Record<string, string[]>): void {
   const form = el<HTMLFormElement>('exam-form');
   codeState.clear();
   // ABC 卷:优先用 exam_start 按 uid 下发的那套卷;老考试无下发则用 exams.paper。
@@ -369,6 +496,43 @@ function renderQuestions(exam: ExamRow, paperOverride?: ExamQuestion[]): void {
   form.querySelectorAll<HTMLButtonElement>('[data-code-run]').forEach((button) => {
     button.addEventListener('click', () => void runCodeQuestion(button.dataset.codeRun as string));
   });
+
+  // 续答:刷新/关闭页面重进时,用服务端心跳备份的答案回填表单
+  if (savedAnswers && Object.keys(savedAnswers).length > 0) {
+    restoreAnswers(savedAnswers);
+  }
+}
+
+/** 把服务端备份的作答回填到当前表单(仅学生自己的答案,不涉及正确答案) */
+function restoreAnswers(saved: Record<string, string[]>): void {
+  const form = el<HTMLFormElement>('exam-form');
+  for (const q of displayPaper) {
+    const values = saved[q.id];
+    if (!values || values.length === 0) continue;
+    if (q.type === 'code') {
+      const editor = form.querySelector<HTMLTextAreaElement>(`textarea[name="${escape(q.id)}"]`);
+      const hidden = form.querySelector<HTMLInputElement>(`input[name="${escape(q.id)}"][data-code-pass]`);
+      const codePart = values.find((v) => v.startsWith('code:'));
+      const passPart = values.find((v) => /^(PASS|PASS:)/.test(v));
+      if (editor && codePart) editor.value = codePart.slice(5);
+      if (hidden && passPart) {
+        hidden.value = passPart;
+        const status = form.querySelector<HTMLElement>(`[data-code-status="${escape(q.id)}"]`);
+        if (status) { status.textContent = '已恢复上次判分结果'; status.dataset.kind = 'info'; }
+        // 恢复 codeState,避免续答后判分状态丢失
+        const m = passPart.match(/(\d+)\/(\d+)/);
+        codeState.set(q.id, { code: editor?.value ?? '', pass: m ? Number(m[1]) : 1, total: m ? Number(m[2]) : 1, grading: false });
+      }
+    } else if (q.type === 'fill' || q.type === 'short') {
+      const input = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${escape(q.id)}"]`);
+      if (input) input.value = values[0] ?? '';
+    } else {
+      for (const v of values) {
+        const input = form.querySelector<HTMLInputElement>(`input[name="${escape(q.id)}"][value="${CSS.escape(v)}"]`);
+        if (input) input.checked = true;
+      }
+    }
+  }
 }
 
 /**
@@ -454,8 +618,17 @@ async function startExam(exam: ExamRow): Promise<void> {
     return;
   }
 
-  active = exam;
+  // 用服务端制度字段刷新本地场次信息(及格线/类型/卷别/公布时机以服务端为准)
+  active = {
+    ...exam,
+    pass_pct: state.passPct ?? exam.pass_pct,
+    exam_kind: state.examKind ?? exam.exam_kind,
+    reveal_mode: state.revealMode ?? exam.reveal_mode,
+    paper_mode: state.paperMode ?? exam.paper_mode,
+    max_attempts: state.maxAttempts ?? exam.max_attempts,
+  };
   focusLoss = state.focusLoss ?? 0;
+  tabSwitchCount = state.tabSwitches ?? focusLoss;
   maxFocusLoss = state.maxFocusLoss ?? 0;
   // 用服务器时间校准,避免本地改时间延长考试。
   serverOffsetMs = state.serverNow ? new Date(state.serverNow).getTime() - Date.now() : 0;
@@ -467,8 +640,8 @@ async function startExam(exam: ExamRow): Promise<void> {
   el('exam-result').hidden = true;
   el('exam-runner').hidden = false;
   el('exam-run-title').textContent = exam.title;
-  // ABC 卷:用服务端按 uid 下发的那套卷渲染(老卷回退 exams.paper)
-  renderQuestions(exam, state.paper);
+  // ABC 卷:用服务端按 uid 下发的那套卷渲染(老卷回退 exams.paper);answers 用于续答回填
+  renderQuestions(active, state.paper, state.answers);
 
   updateTimer();
   timer = window.setInterval(updateTimer, 1000);
@@ -476,7 +649,8 @@ async function startExam(exam: ExamRow): Promise<void> {
   enterExamGuards();
   const variantNote = (state.variantCount ?? 1) > 1 ? ` · ${state.variant} 卷(共 ${state.variantCount} 套,按你分配)` : '';
   const focusNote = maxFocusLoss > 0 ? `切屏达 ${maxFocusLoss} 次将自动交卷(当前 ${focusLoss})` : '切屏/离焦会被记录';
-  msg(`答题中(第 ${state.attempts ?? 1} 次)${variantNote}。已锁定全屏并禁用复制;${focusNote},时间到自动交卷。`);
+  const resumed = state.answers && Object.keys(state.answers).length > 0 ? ' · 已恢复上次作答' : '';
+  msg(`答题中(第 ${state.attempts ?? 1}${state.maxAttempts ? `/${state.maxAttempts}` : ''} 次)${variantNote}${resumed}。已锁定全屏并禁用复制;${focusNote},时间到自动交卷。`);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -485,10 +659,10 @@ function serverNow(): number {
   return Date.now() + serverOffsetMs;
 }
 
-/** 心跳:每 8 秒上报作答原文、进度与切屏次数,并接收教师指令 */
+/** 心跳:每 15 秒上报作答原文、进度与切屏次数,并接收教师指令 */
 function startHeartbeat(): void {
   stopHeartbeat();
-  heartbeatTimer = window.setInterval(() => void beat(), 8000);
+  heartbeatTimer = window.setInterval(() => void beat(), 15000);
 }
 
 function stopHeartbeat(): void {
@@ -503,6 +677,7 @@ async function beat(): Promise<void> {
     p_answers: answers,
     p_answer_count: Object.values(answers).filter((v) => v.length > 0).length,
     p_focus_loss: focusLoss,
+    p_tab_switches: tabSwitchCount,
   });
   if (error) return; // 心跳失败不影响作答,下次重试
   const state = (Array.isArray(data) ? data[0] : data) as SessionState | null;
@@ -523,6 +698,7 @@ async function beat(): Promise<void> {
       msg(`警告:已切屏 ${focusLoss} 次,再切屏 ${maxFocusLoss - focusLoss} 次系统将自动交卷!`, 'error');
     }
   }
+  if (typeof state.tabSwitches === 'number') tabSwitchCount = Math.max(tabSwitchCount, state.tabSwitches);
   if (state.broadcastAt && state.broadcastAt !== lastBroadcastAt) {
     lastBroadcastAt = state.broadcastAt;
     if (state.broadcastMsg) showBroadcast(state.broadcastMsg);
@@ -551,7 +727,7 @@ function collectAnswers(_exam: ExamRow): Record<string, string[]> {
 let guardsOn = false;
 const blockCtx = (e: Event) => e.preventDefault();
 const onBlur = () => { if (active && guardsOn) focusLoss += 1; };
-const onVisibility = () => { if (document.hidden && active && guardsOn) focusLoss += 1; };
+const onVisibility = () => { if (document.hidden && active && guardsOn) { focusLoss += 1; tabSwitchCount += 1; } };
 const onFullscreenChange = () => {
   // 学生主动退出全屏视为一次切屏(不强制作弊判定,只记录)
   if (guardsOn && !document.fullscreenElement && active) focusLoss += 1;
@@ -619,7 +795,10 @@ async function submitExam(auto = false): Promise<void> {
     msg('尚未绑定班级 / 学号 / 姓名,成绩无法归属。请先到「我的档案」保存,再刷新本页。', 'error');
     return;
   }
-  if (!auto && !window.confirm('交卷后不能修改答案,确定提交吗?')) return;
+  if (!auto) {
+    const revealNote = revealLabel(active);
+    if (!window.confirm(`交卷后不能修改答案,确定提交吗?\n本场解析:${revealNote}。`)) return;
+  }
   const button = el<HTMLButtonElement>('exam-submit');
   button.disabled = true;
 
@@ -642,10 +821,13 @@ async function submitExam(auto = false): Promise<void> {
   timer = null;
   stopHeartbeat();
   exitExamGuards();
-  const result = (Array.isArray(data) ? data[0] : data) as { score?: number; totalScore?: number } | null;
+  const result = (Array.isArray(data) ? data[0] : data) as { score?: number; totalScore?: number; pass?: boolean; passPct?: number } | null;
   el('exam-runner').hidden = true;
   el('exam-result').hidden = false;
-  el('exam-result').innerHTML = `<h2>交卷完成</h2><p>本场得分 <strong>${result?.score ?? '-'}</strong> / ${result?.totalScore ?? '-'}</p><p class="report-hint">切屏 ${focusLoss} 次。正在生成逐题回看…</p>`;
+  const passTag = result?.pass === true
+    ? '<span class="exam-pass">已及格</span>'
+    : result?.pass === false ? '<span class="exam-fail">未及格</span>' : '';
+  el('exam-result').innerHTML = `<h2>交卷完成</h2><p>本场得分 <strong>${result?.score ?? '-'}</strong> / ${result?.totalScore ?? '-'} ${passTag}</p><p class="report-hint">切屏 ${focusLoss} 次。正在生成逐题回看…</p>`;
   // 交卷后立即拉取逐题明细;传本次作答原文供回放
   void showFeedback(active, answers);
 }
