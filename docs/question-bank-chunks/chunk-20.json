@@ -1,0 +1,519 @@
+[
+  {
+    "id": "exm-z3-u3-t01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "truefalse",
+    "objective_id": "07-pagination-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-t01",
+      "type": "truefalse",
+      "prompt": "若第一页、第二页 URL 仅 page 参数不同,可把 page 当作循环变量用 f-string 生成各页 URL。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-t02",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "truefalse",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-t02",
+      "type": "truefalse",
+      "prompt": "整个翻页循环共享一个已抓链接集合,可以避免同一详情链接跨页重复入库。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-t03",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "truefalse",
+    "objective_id": "07-pagination-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u3-t03",
+      "type": "truefalse",
+      "prompt": "连续高速、无间隔地请求目标站所有页面,对服务器没有任何影响。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-t04",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "truefalse",
+    "objective_id": "08-multi-level-1",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-t04",
+      "type": "truefalse",
+      "prompt": "多级抓取时,每个详情页都要重新请求一次列表页才能拿到字段,这是推荐做法。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-t05",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "truefalse",
+    "objective_id": "08-multi-level-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-t05",
+      "type": "truefalse",
+      "prompt": "在请求详情页之前用 set 记录已抓 URL,可以避免同一个详情页被重复抓取。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-t06",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "truefalse",
+    "objective_id": "08-multi-level-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-t06",
+      "type": "truefalse",
+      "prompt": "某条详情页请求失败时,捕获异常并记录后继续处理其余条目,比让整个程序崩溃更合理。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-t07",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "truefalse",
+    "objective_id": "09-json-and-storage-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-t07",
+      "type": "truefalse",
+      "prompt": "resp.json() 在响应内容不是合法 JSON 时会抛出异常,需要时可以用 try/except 捕获。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-t08",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "truefalse",
+    "objective_id": "09-json-and-storage-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-t08",
+      "type": "truefalse",
+      "prompt": "在 SQLite 中,给主键加上 <code>ON CONFLICT DO UPDATE</code> 子句(UPSERT),可以让反复运行同一插入脚本不产生重复行。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-m01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "multi",
+    "objective_id": "07-pagination-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-m01",
+      "type": "multi",
+      "prompt": "判断翻页是否已经到最后一页,哪些信号比较可靠?(多选)",
+      "options": [
+        "请求返回的列表为空",
+        "页面中不再有“下一页”链接",
+        "返回条数少于每页固定条数",
+        "HTTP 状态码 200 就说明还有下一页"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-m02",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "multi",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-m02",
+      "type": "multi",
+      "prompt": "翻页抓取需要容错时,哪些做法正确?(多选)",
+      "options": [
+        "对每页请求 try/except 并记录失败页码",
+        "用集合对 URL 或主键去重",
+        "对失败页做有限次数重试",
+        "一页失败就清空前面已抓好的数据"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-m03",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "multi",
+    "objective_id": "08-multi-level-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-m03",
+      "type": "multi",
+      "prompt": "列表页→详情页两级抓取的合理流程包括哪些?(多选)",
+      "options": [
+        "先解析列表页拿到详情链接",
+        "用 urljoin 把相对链接补全为绝对链接",
+        "对链接去重后逐条请求详情页",
+        "每抓一个详情页前都重新请求一次列表页"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-m04",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "multi",
+    "objective_id": "09-json-and-storage-3",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-m04",
+      "type": "multi",
+      "prompt": "把接口数据写入 SQLite 时,哪些做法正确?(多选)",
+      "options": [
+        "用 resp.json() 或 json.loads() 解析 JSON",
+        "字段缺失时用 .get 或判空避免 KeyError",
+        "用主键配合 UPSERT 做到重复运行不重复入库",
+        "把整段 JSON 直接字符串拼进 SQL"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-f01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "fill",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-f01",
+      "type": "fill",
+      "prompt": "第 1 页 offset=0、每页 20 条时,第 5 页的 offset 是 ______ 。(填数字)",
+      "accept": [
+        "80"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "80"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-f02",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "fill",
+    "objective_id": "07-pagination-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u3-f02",
+      "type": "fill",
+      "prompt": "翻页时为了控制请求频率,常在两次请求间调用 time.______(秒数) 暂停。(填函数名)",
+      "accept": [
+        "sleep",
+        "sleep()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "sleep",
+        "sleep()"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-f03",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "fill",
+    "objective_id": "09-json-and-storage-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u3-f03",
+      "type": "fill",
+      "prompt": "SQLite 中把主键冲突的插入改成更新,常用 <code>ON CONFLICT(item_id) DO ______</code> 子句。(填英文关键字,小写)",
+      "accept": [
+        "update"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "update"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-f04",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "fill",
+    "objective_id": "09-json-and-storage-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-f04",
+      "type": "fill",
+      "prompt": "从文件对象 f 读取 JSON 内容并解析为 Python 对象,应使用 json.______(f)。(填函数名)",
+      "accept": [
+        "load",
+        "load()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "load",
+        "load()"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-s01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "short",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-s01",
+      "type": "short",
+      "prompt": "一句话说明:翻页抓取时记录“已抓过的 URL”有什么作用?(写出关键词即可)",
+      "keywords": [
+        "重复",
+        "去重",
+        "集合",
+        "seen",
+        "浪费",
+        "唯一",
+        "跳过"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "重复",
+        "去重",
+        "集合",
+        "seen",
+        "浪费",
+        "唯一",
+        "跳过"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-s02",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "short",
+    "objective_id": "08-multi-level-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-s02",
+      "type": "short",
+      "prompt": "一句话说明:为什么要先抓列表页再抓详情页,而不是只抓列表页?(写出关键词即可)",
+      "keywords": [
+        "详情",
+        "完整",
+        "字段",
+        "摘要",
+        "不足",
+        "链接",
+        "不全"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "详情",
+        "完整",
+        "字段",
+        "摘要",
+        "不足",
+        "链接",
+        "不全"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-s03",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "short",
+    "objective_id": "09-json-and-storage-3",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-s03",
+      "type": "short",
+      "prompt": "一句话说明:SQL 执行用占位符 ? 传参而不是把值拼进 SQL 字符串有什么好处?(写出关键词即可)",
+      "keywords": [
+        "注入",
+        "安全",
+        "参数化",
+        "转义",
+        "引号",
+        "攻击"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "注入",
+        "安全",
+        "参数化",
+        "转义",
+        "引号",
+        "攻击"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-k01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "code",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-k01",
+      "type": "code",
+      "prompt": "已知每页 20 条、当前页码 page=3(从 1 开始),请计算该页的起始偏移量 offset 并打印。",
+      "starter": "page_size = 20\npage = 3\n\n# TODO: 计算第 page 页的偏移量(从 0 开始)存入变量 offset\noffset = 0\nprint(offset)",
+      "check": "assert 'offset' in globals() and isinstance(offset, int), \"请把偏移量存入整数变量 offset\"\nassert offset == 40, f\"第 3 页的 offset 应为 40,实际 {offset}\"",
+      "codeChecks": [
+        "assert 'offset' in globals() and isinstance(offset, int), \"请把偏移量存入整数变量 offset\"",
+        "assert offset == 40, f\"第 3 页的 offset 应为 40,实际 {offset}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  }
+]

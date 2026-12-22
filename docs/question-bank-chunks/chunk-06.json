@@ -65,7 +65,7 @@
     "paper_base": {
       "id": "q-09-8",
       "type": "truefalse",
-      "prompt": "要让 SQLite 的 <code>INSERT ... ON CONFLICT(item_id) DO UPDATE</code>(UPSERT)真正生效,表结构上必须让 item_id 具备主键或唯一索引约束。"
+      "prompt": "在 SQLite 中,用 <code>ON CONFLICT(item_id) DO UPDATE</code> 子句实现“冲突即更新”(UPSERT)时,表结构上必须让 item_id 具备主键或唯一索引约束。"
     },
     "objective_base": {
       "mode": "set",

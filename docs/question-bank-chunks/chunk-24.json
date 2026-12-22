@@ -1,0 +1,165 @@
+[
+  {
+    "id": "exm-z4-u5-f04",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "fill",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-f04",
+      "type": "fill",
+      "prompt": "只收集完成当前任务所必需的最少数据,这一合规原则称为最小 ______ 原则。(填两个字)",
+      "accept": [
+        "必要",
+        "必需",
+        "最小必要"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "必要",
+        "必需",
+        "最小必要"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-s01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "short",
+    "objective_id": "12-ethics-3",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-s01",
+      "type": "short",
+      "prompt": "一句话说明:robots.txt 允许抓取,是否等于可以随意使用页面内容?(写出关键词即可)",
+      "keywords": [
+        "不等于",
+        "授权",
+        "版权",
+        "著作权",
+        "个人信息",
+        "合规",
+        "限制",
+        "仍受",
+        "许可"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "不等于",
+        "授权",
+        "版权",
+        "著作权",
+        "个人信息",
+        "合规",
+        "限制",
+        "仍受",
+        "许可"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-s02",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "short",
+    "objective_id": "13-final-project-4",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-s02",
+      "type": "short",
+      "prompt": "一句话说明:项目交付说明为什么要写“已知缺陷”?(写出关键词即可)",
+      "keywords": [
+        "局限",
+        "透明",
+        "复现",
+        "改进",
+        "边界",
+        "风险",
+        "可信",
+        "问题",
+        "后续"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "局限",
+        "透明",
+        "复现",
+        "改进",
+        "边界",
+        "风险",
+        "可信",
+        "问题",
+        "后续"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-k01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "code",
+    "objective_id": "12-ethics-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-k01",
+      "type": "code",
+      "prompt": "给定 robots.txt 的行列表 lines,判断路径 '/admin' 是否被 Disallow 规则禁止(存在 'Disallow: /admin' 即视为禁止),把布尔值存入变量 blocked 并打印。",
+      "starter": "lines = ['User-agent: *', 'Disallow: /admin', 'Allow: /public']\n\n# TODO: 判断 '/admin' 是否被禁止,结果存入布尔变量 blocked\nblocked = False\nprint(blocked)",
+      "check": "assert 'blocked' in globals() and isinstance(blocked, bool), \"请把结果存入布尔变量 blocked\"\nassert blocked is True, \"'/admin' 被 Disallow 禁止,blocked 应为 True\"",
+      "codeChecks": [
+        "assert 'blocked' in globals() and isinstance(blocked, bool), \"请把结果存入布尔变量 blocked\"",
+        "assert blocked is True, \"'/admin' 被 Disallow 禁止,blocked 应为 True\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-k02",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "code",
+    "objective_id": "13-final-project-3",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-k02",
+      "type": "code",
+      "prompt": "给定日志行列表 logs,分别统计包含 'ERROR' 与包含 'WARN' 的行数,存入整数变量 error_count 和 warn_count 并打印。",
+      "starter": "logs = ['INFO start', 'WARN slow', 'ERROR timeout', 'INFO ok', 'ERROR failed']\n\n# TODO: 分别统计包含 ERROR 和 WARN 的行数\nerror_count = 0\nwarn_count = 0\nprint(error_count, warn_count)",
+      "check": "assert isinstance(error_count, int) and isinstance(warn_count, int), \"请用整数变量保存统计结果\"\nassert error_count == 2, f\"error_count 应为 2,实际 {error_count}\"\nassert warn_count == 1, f\"warn_count 应为 1,实际 {warn_count}\"",
+      "codeChecks": [
+        "assert isinstance(error_count, int) and isinstance(warn_count, int), \"请用整数变量保存统计结果\"",
+        "assert error_count == 2, f\"error_count 应为 2,实际 {error_count}\"",
+        "assert warn_count == 1, f\"warn_count 应为 1,实际 {warn_count}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "3"
+      ]
+    }
+  }
+]

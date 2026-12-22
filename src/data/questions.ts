@@ -175,7 +175,7 @@ export const conceptQuestions: ConceptQuestion[] = [
     points: 5,
     skills: ['请求'],
     anchor: '五、Session',
-    prompt: '先用 <code>requests.post(login_url, ...)</code> 登录成功,紧接着 <code>requests.get(profile_url)</code> 却返回未登录。原因是?',
+    prompt: '先用 <code>requests.post(login_url, data=payload)</code> 登录成功,紧接着用 <code>requests.get(profile_url)</code> 访问个人页却返回未登录。原因是?',
     options: [
       '服务器把你的 IP 封了',
       '两次调用是两个独立会话,第二次没有携带登录拿到的 Cookie',

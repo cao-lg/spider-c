@@ -200,7 +200,7 @@
     "paper_base": {
       "id": "exm-y2-c13",
       "type": "code",
-      "prompt": "给定 HTML 字符串 <code>html</code>,用 <code>re.sub</code> 去掉所有类似 <code>&lt;...&gt;</code> 的标签,得到纯文本存入 <code>plain</code> 并打印。",
+      "prompt": "给定 HTML 字符串 <code>html</code>,用 <code>re.sub</code> 去掉其中所有尖括号 HTML 标签(如 <code>&lt;div&gt;</code>、<code>&lt;/p&gt;</code>),得到纯文本存入 <code>plain</code> 并打印。",
       "starter": "import re\nhtml = \"<div><p>标题</p><p>正文</p></div>\"\n\n# TODO: 用 re.sub 把 < 开头、> 结尾的标签替换为空串,纯文本存入 plain\n# plain = ...\nprint(plain)",
       "check": "assert 'plain' in globals() and isinstance(plain, str), \"请把纯文本存入字符串 plain\"\nassert plain == '标题正文', f\"plain 应为 '标题正文',实际 {plain!r}\"",
       "codeChecks": [
@@ -401,6 +401,141 @@
       "mode": "ratio",
       "answer": [
         "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-c01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "choice",
+    "objective_id": "01-environment-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-c01",
+      "type": "choice",
+      "prompt": "在项目目录下创建名为 .venv 的虚拟环境,应执行的命令是?",
+      "options": [
+        "python -m venv .venv",
+        "pip install venv",
+        "python create-venv .venv",
+        "conda install .venv"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-c02",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "choice",
+    "objective_id": "01-environment-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-c02",
+      "type": "choice",
+      "prompt": "创建了虚拟环境但还没有激活时,直接执行 pip install requests 通常会怎样?",
+      "options": [
+        "装进全局 Python 环境,项目虚拟环境里并没有这个包",
+        "自动激活 .venv 并装进项目环境",
+        "命令会报错而无法执行",
+        "只生成 requirements.txt,不安装"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-c03",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "choice",
+    "objective_id": "02-http-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-c03",
+      "type": "choice",
+      "prompt": "HTTP 请求报文的第一行(请求行)通常包含哪三部分?",
+      "options": [
+        "方法、请求 URL、HTTP 版本",
+        "状态码、原因短语、HTTP 版本",
+        "响应头、空行、响应体",
+        "User-Agent、Cookie、Referer"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-c04",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "choice",
+    "objective_id": "02-http-basics-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-c04",
+      "type": "choice",
+      "prompt": "服务器返回 401 Unauthorized,最可能说明什么?",
+      "options": [
+        "请求缺少有效身份凭证,或尚未登录",
+        "请求的资源不存在",
+        "服务端内部程序出错",
+        "资源已永久搬家"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-c05",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "choice",
+    "objective_id": "02-http-basics-4",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-c05",
+      "type": "choice",
+      "prompt": "响应头 Content-Type: text/html; charset=gbk 中的 charset 告诉客户端什么?",
+      "options": [
+        "响应体文本使用的字符编码",
+        "网页的标题",
+        "服务器的操作系统",
+        "请求使用的 HTTP 方法"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
       ]
     }
   }

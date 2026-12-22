@@ -10,9 +10,10 @@ import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '..
 import type { CloudSessionData } from '../lib/cloud';
 import { onProfileChange } from '../lib/profile';
 import type { ExamQuestion } from '../lib/exam-data';
-import { answerValuesFor, codeRatioValue, CODE_PASS, CODE_FAIL, hashSeed, seededShuffle } from '../lib/exam-data';
+import { answerValuesFor, codeRatioValue, CODE_PASS, CODE_FAIL, hashSeed, seededShuffle, questionExplanation } from '../lib/exam-data';
 import { runPython } from './runner-runtime';
 import { passLine as computePassLine, revealText } from '../lib/exam-formality';
+import { createExamCodeEditor, type ExamCodeEditor } from './exam-code-editor';
 
 interface ExamRow {
   id: number;
@@ -31,7 +32,7 @@ interface ExamRow {
   /** 场次制度字段(正式化) */
   pass_pct?: number;
   exam_kind?: 'comp' | 'final' | string;
-  reveal_mode?: 'after_submit' | 'scheduled' | 'never' | string;
+  reveal_mode?: 'after_submit' | 'after_explain' | 'scheduled' | 'never' | string;
   paper_mode?: 'ABC' | 'single' | string;
   max_attempts?: number;
 }
@@ -59,7 +60,7 @@ interface SessionState {
   grantedExtra?: number;
   passPct?: number;
   examKind?: string;
-  revealMode?: 'after_submit' | 'scheduled' | 'never' | string;
+  revealMode?: 'after_submit' | 'after_explain' | 'scheduled' | 'never' | string;
   paperMode?: string;
   sections?: Record<string, unknown>;
 }
@@ -75,12 +76,18 @@ interface SubmissionRow {
   answers?: Record<string, string[]>;
 }
 
-/** 服务端逐题回看:只含对错与得分,绝不含正确答案 */
+/** 服务端逐题回看:对错与得分;允许公布答案/解析时附带 answer / mode / explanation */
 interface FeedbackItem {
   id: string;
   correct: boolean;
   points: number;
   earned: number;
+  /** 参考答案(choice/multi 为选项索引,truefalse 为 T/F,fill 为可接受答案,short 为关键词) */
+  answer?: string[];
+  /** 判分模式 */
+  mode?: string;
+  /** 解析快照(可能为空,前端会用公开题库解析兜底) */
+  explanation?: string;
 }
 
 interface FeedbackResult {
@@ -88,8 +95,18 @@ interface FeedbackResult {
   totalScore: number | null;
   items: FeedbackItem[];
   /** 答案发布模式:never/scheduled 下服务端不返回逐题对错 */
-  revealMode?: 'after_submit' | 'scheduled' | 'never' | string;
+  revealMode?: 'after_submit' | 'after_explain' | 'scheduled' | 'never' | string;
   message?: string;
+  /** 是否已公布逐题对错 */
+  revealed?: boolean;
+  /** 是否已公布正确答案与解析 */
+  showAnswer?: boolean;
+  /** 考生实际拿到的平行卷别 */
+  variant?: string | null;
+  /** 考生本人卷面(脱敏,不含答案/解析/判分脚本) */
+  paper?: ExamQuestion[];
+  /** 考生作答原文 */
+  answers?: Record<string, string[]>;
 }
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -110,6 +127,12 @@ let submissions = new Map<number, SubmissionRow>();
 let active: ExamRow | null = null;
 /** 没有班级 / 学号 / 姓名,交卷成绩无法归属到本人,因此不允许开考。 */
 let profileBound = false;
+/** 当前考生档案:答题界面顶部显示姓名与学号 */
+let studentName = '';
+let studentNo = '';
+let studentClass = '';
+/** 编程题 CodeMirror 实例(qid → editor),渲染新卷时销毁重建 */
+const codeEditors = new Map<string, ExamCodeEditor>();
 let endsAt = 0;
 let timer: number | null = null;
 let focusLoss = 0;
@@ -136,10 +159,20 @@ function switchTab(name: 'student' | 'teacher'): void {
   el('exam-teacher').hidden = name !== 'teacher';
 }
 
+/** 答题全屏模式:隐藏站点导航 / 页眉页脚 / 页面说明，只保留考试本身。 */
+function setExamFocus(on: boolean): void {
+  document.body.classList.toggle('exam-running', on);
+}
+
 function showList(): void {
   active = null;
+  setExamFocus(false);
   if (timer !== null) window.clearInterval(timer);
   timer = null;
+  stopHeartbeat();
+  exitExamGuards();
+  destroyCodeEditors();
+  msg('');
   el('exam-runner').hidden = true;
   el('exam-result').hidden = true;
   el('exam-list-view').hidden = false;
@@ -253,6 +286,7 @@ function showRules(exam: ExamRow): void {
   const full = (exam.paper ?? []).reduce((s, q) => s + q.points, 0);
   const passLine = computePassLine(full, exam.pass_pct ?? 60);
   const items = [
+    ['考生', `${studentName || '—'} · 学号 ${studentNo || '—'}${studentClass ? ` · ${studentClass}` : ''}`],
     ['考试类型', kindLabel(exam)],
     ['题量与满分', `${exam.paper?.length ?? 0} 题 · 满分 ${full} 分`],
     ['及格线', `${passLine} 分(${exam.pass_pct ?? 60}%),达到即为及格`],
@@ -290,66 +324,139 @@ function escape(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/** 交卷后,学生已无法再改动答卷;作答原文随卷回放,仅让学生看自己写了什么 */
-let lastAnswers: Record<string, string[]> = {};
-
-/** 把某题的学生作答(值数组)转成可读文本;不暴露正确答案。 */
-function answerText(q: ExamQuestion, given: string[] | undefined): string {
-  if (!given || given.length === 0) return '未作答';
+/** 学生作答(值数组)转成回看可读 HTML;学生自己输入的文本一律转义,题库选项里的受信 <code> 保留。 */
+function givenHtml(q: ExamQuestion, given: string[] | undefined): string {
+  if (!given || given.length === 0 || given.every((v) => !String(v ?? '').trim())) {
+    return '<span class="exam-fb-empty">未作答</span>';
+  }
   if (q.type === 'truefalse') {
-    return given.map((v) => (v === 'T' ? '正确' : v === 'F' ? '错误' : v)).join('、');
+    return given.map((v) => escape(v === 'T' ? '正确' : v === 'F' ? '错误' : v)).join('、');
   }
   if (q.type === 'choice' || q.type === 'multi') {
     return given
       .map((v) => {
         const i = Number(v);
-        return Number.isInteger(i) && i >= 0 && i < (q.options?.length ?? 0) ? q.options![i] : v;
+        return Number.isInteger(i) && i >= 0 && i < (q.options?.length ?? 0) ? q.options![i] : escape(v);
       })
       .join('、');
   }
   if (q.type === 'code') {
-    // answers 形如 ['PASS:k/n'|'PASS'|'', 'code:源码'],只显示评分点通过数,不回显整段代码
-    const m = String(given[0] ?? '').match(/^(?:PASS:)?(\d+)\/(\d+)$/i);
-    if (m) return `通过 ${m[1]}/${m[2]} 个评分点`;
-    return given[0] ? '判分通过' : '未通过判分';
+    // answers 形如 ['PASS:k/n'|'PASS'|'', 'code:源码']
+    const passRaw = String(given[0] ?? '').trim();
+    const m = passRaw.match(/^(?:PASS:)?(\d+)\/(\d+)$/i);
+    let text = !passRaw
+      ? '未运行判分'
+      : m
+        ? `通过 ${m[1]}/${m[2]} 个评分点`
+        : '已提交代码(已通过判分)';
+    const codePart = given.find((v) => v.startsWith('code:'));
+    const code = codePart ? codePart.slice(5) : '';
+    if (code.trim()) text += `<pre class="exam-fb-code"><code>${escape(code)}</code></pre>`;
+    return text;
   }
-  // fill / short:显示学生自己填写的内容
-  return given[0] || '未作答';
+  // fill / short:显示学生自己填写的内容(必须转义)
+  return escape(given[0] || '未作答');
+}
+
+/** 正确答案(判分参考答案)转成可读 HTML */
+function correctLabels(q: ExamQuestion, item: FeedbackItem): string {
+  const ans = item.answer ?? [];
+  if (q.type === 'choice' || q.type === 'multi') {
+    return ans
+      .map((v) => {
+        const i = Number(v);
+        return Number.isInteger(i) && q.options?.[i] ? q.options[i] : escape(v);
+      })
+      .join('、');
+  }
+  if (q.type === 'truefalse') {
+    return ans.map((v) => (v === 'T' || v === '0' ? '正确' : v === 'F' || v === '1' ? '错误' : escape(v))).join('、');
+  }
+  if (q.type === 'fill' || q.type === 'short') {
+    return ans.map((v) => `<code>${escape(v)}</code>`).join(' / ');
+  }
+  if (q.type === 'code') {
+    if (item.mode === 'ratio' && ans[0]) return `通过全部 ${escape(ans[0])} 个评分点(按通过比例给分)`;
+    return '通过全部评分点';
+  }
+  return escape(ans.join(' / '));
+}
+
+function correctLabelTitle(q: ExamQuestion): string {
+  if (q.type === 'fill') return '参考答案(任一可接受答案)';
+  if (q.type === 'short') return '参考要点(命中任一关键词即可)';
+  if (q.type === 'code') return '判分要求';
+  return '正确答案';
+}
+
+/** 允许看解析时:把选项列表渲染出来,标出正确项与学生所选 */
+function reviewOptionsHtml(q: ExamQuestion, item: FeedbackItem, given: string[] | undefined): string {
+  if (!(q.type === 'choice' || q.type === 'multi' || q.type === 'truefalse')) return '';
+  const labels = q.type === 'truefalse' ? ['正确', '错误'] : (q.options ?? []);
+  const correctIdx = new Set(
+    (item.answer ?? []).map((v) => {
+      if (q.type !== 'truefalse') return String(v);
+      if (v === 'T' || v === '0') return '0';
+      if (v === 'F' || v === '1') return '1';
+      return v;
+    }),
+  );
+  const pickedIdx = new Set(
+    (given ?? []).map((v) => (q.type === 'truefalse' ? (v === 'T' ? '0' : v === 'F' ? '1' : v) : String(v))),
+  );
+  return `<ul class="exam-fb-opts">${labels
+    .map((text, i) => {
+      const isCorrect = correctIdx.has(String(i));
+      const isPicked = pickedIdx.has(String(i));
+      const cls = [isCorrect ? 'is-correct' : '', isPicked ? 'is-picked' : '', isPicked && !isCorrect ? 'is-wrong' : '']
+        .filter(Boolean)
+        .join(' ');
+      const tags = [isCorrect ? '正确答案' : '', isPicked ? '你的选择' : ''].filter(Boolean).join(' · ');
+      return `<li class="${cls}"><span class="exam-fb-opt-text">${text}</span>${tags ? `<span class="exam-fb-opt-tag">${tags}</span>` : ''}</li>`;
+    })
+    .join('')}</ul>`;
 }
 
 /**
- * 拉取并渲染逐题回看。核心:服务端 RPC 只返回 {id,correct,points,earned},
- * 题干/选项来自随卷下发的 exams.paper,作答来自 laAnswers,全程不下发正确答案。
+ * 拉取并渲染逐题回看。核心:服务端 exam_feedback 返回考生本人平行卷的脱敏题面、
+ * 作答原文、逐题对错;reveal_mode 允许时再返回正确答案与解析(答案来自 exam_keys 快照)。
+ * 不再依赖答题时的 displayPaper / exam.paper,刷新后或从列表进入都能正常回看。
  */
 async function showFeedback(exam: ExamRow, answersOverride?: Record<string, string[]>): Promise<void> {
   const resultBox = el('exam-result');
-  if (answersOverride) lastAnswers = answersOverride;
+  setExamFocus(false);
   resultBox.hidden = false;
   resultBox.innerHTML = '<h2>逐题回看</h2><p class="report-hint">正在加载判分明细…</p>';
   const { data, error } = await cloud.database.rpc('exam_feedback', { p_exam_id: exam.id });
-  if (error) {
-    resultBox.innerHTML = `<h2>逐题回看</h2><p class="report-hint" data-kind="error">加载失败:${escape(errorMessage(error))}</p><div class="btn-row"><button id="exam-result-back" class="btn sm" type="button">返回列表</button></div>`;
-    el<HTMLButtonElement>('exam-result-back').addEventListener('click', () => {
-      showList();
-      void refresh();
+  const bindBack = (): void => {
+    resultBox.querySelectorAll<HTMLButtonElement>('[data-fb-back]').forEach((button) => {
+      button.addEventListener('click', () => {
+        showList();
+        void refresh();
+      });
     });
+  };
+  if (error) {
+    resultBox.innerHTML = `<h2>逐题回看</h2><p class="report-hint" data-kind="error">加载失败:${escape(errorMessage(error))}</p><div class="btn-row"><button class="btn sm" type="button" data-fb-back>返回列表</button></div>`;
+    bindBack();
     return;
   }
   const fb = (Array.isArray(data) ? data[0] : data) as FeedbackResult | null;
-  // 阶段2:reveal_mode=never/scheduled 时服务端不返回逐题对错,只显示总分与提示
   const items = fb?.items ?? [];
-  if (items.length === 0 && fb?.message) {
+  // 受控模式(never / scheduled 未到点):只显示总分与提示
+  if (items.length === 0) {
     resultBox.innerHTML = `<h2>成绩查询</h2>
       <p>本场得分 <strong>${fb?.score ?? '-'}</strong> / ${fb?.totalScore ?? '-'}</p>
-      <p class="report-hint" data-kind="info">${escape(fb.message)}</p>
-      <div class="btn-row"><button id="exam-result-back" class="btn sm" type="button">返回列表</button></div>`;
-    el<HTMLButtonElement>('exam-result-back').addEventListener('click', () => {
-      showList();
-      void refresh();
-    });
+      <p class="report-hint" data-kind="info">${escape(fb?.message || '本场逐题回看暂未公布,请留意教师通知。')}</p>
+      <div class="btn-row"><button class="btn sm" type="button" data-fb-back>返回列表</button></div>`;
+    bindBack();
     return;
   }
+  // 题面优先用服务端下发的考生本人卷面(ABC 卷各不同);旧版 RPC 无 paper 时回退
+  const paper = (fb?.paper && fb.paper.length > 0 ? fb.paper : (exam.paper ?? [])) as ExamQuestion[];
+  const answers = fb?.answers && Object.keys(fb.answers).length > 0 ? fb.answers : (answersOverride ?? {});
   const byId = new Map(items.map((it) => [it.id, it]));
+  const showAnswer = fb?.showAnswer === true;
   const typeLabel: Record<string, string> = {
     choice: '单选',
     truefalse: '判断',
@@ -358,32 +465,72 @@ async function showFeedback(exam: ExamRow, answersOverride?: Record<string, stri
     short: '简答',
     code: '编程',
   };
-  const rows = displayPaper.map((q, i) => {
-    const it = byId.get(q.id);
-    const correct = it?.correct === true;
-    const earned = it?.earned ?? 0;
-    const partial = earned > 0 && !correct;
-    return `<li class="exam-fb-item" data-correct="${correct}" data-partial="${partial}">
-      <div class="exam-fb-head">
-        <span class="exam-fb-no">第 ${i + 1} 题</span>
-        <span class="exam-fb-type">${typeLabel[q.type] ?? '题目'}</span>
-        <span class="exam-fb-mark">${correct ? '✓ 正确' : partial ? '◐ 部分得分' : '✗ 错误'}</span>
-        <span class="exam-fb-score">${earned} / ${q.points} 分</span>
-      </div>
-      <div class="exam-fb-prompt">${q.prompt}</div>
-      <div class="exam-fb-given">你的作答:${escape(answerText(q, lastAnswers[q.id]))}</div>
-    </li>`;
-  });
-  const right = displayPaper.filter((q) => byId.get(q.id)?.correct).length;
-  resultBox.innerHTML = `<h2>逐题回看</h2>
-    <p>本场得分 <strong>${fb?.score ?? '-'}</strong> / ${fb?.totalScore ?? '-'} · 答对 ${right} / ${displayPaper.length} 题</p>
-    <p class="report-hint">仅显示你的作答与对错,正确答案不公开,如需讲评请联系教师。</p>
+  const rows = paper
+    .map((q, i) => {
+      const it = byId.get(q.id);
+      if (!it) return '';
+      const correct = it.correct === true;
+      const earned = it.earned ?? 0;
+      const partial = earned > 0 && !correct;
+      const given = answers[q.id];
+      const haveAnswer = showAnswer && Array.isArray(it.answer);
+      const explanation = showAnswer ? ((it.explanation ?? '').trim() || questionExplanation(q.id)) : '';
+      return `<li class="exam-fb-item" data-correct="${correct}" data-partial="${partial}" data-qid="${escape(q.id)}">
+        <div class="exam-fb-head">
+          <span class="exam-fb-no">第 ${i + 1} 题</span>
+          <span class="exam-fb-type">${typeLabel[q.type] ?? '题目'}</span>
+          <span class="exam-fb-mark">${correct ? '✓ 正确' : partial ? '◐ 部分得分' : '✗ 错误'}</span>
+          <span class="exam-fb-score">${earned} / ${q.points} 分</span>
+        </div>
+        <div class="exam-fb-prompt">${q.prompt}</div>
+        ${haveAnswer ? reviewOptionsHtml(q, it, given) : ''}
+        <div class="exam-fb-given"><span class="exam-fb-label">你的作答:</span>${givenHtml(q, given)}</div>
+        ${
+          haveAnswer
+            ? `<div class="exam-fb-explain">
+                <div class="exam-fb-answer"><strong>${correctLabelTitle(q)}:</strong>${correctLabels(q, it)}</div>
+                <div class="exam-fb-expl"><strong>解析:</strong>${explanation || '本题暂无文字解析。'}</div>
+              </div>`
+            : ''
+        }
+      </li>`;
+    })
+    .filter(Boolean);
+  const right = items.filter((it) => it.correct).length;
+  const hint = showAnswer
+    ? '已公布正确答案与解析:可取消勾选「显示答案解析」只看对错,或勾选「只看未全对题」快速复习。'
+    : (fb?.message || '本场仅公布对错与得分,不展示正确答案与解析。');
+  const toolbar = showAnswer
+    ? `<div class="exam-fb-tools">
+        <label class="exam-check"><input id="exam-fb-show-ans" type="checkbox" checked /> 显示答案解析</label>
+        <label class="exam-check"><input id="exam-fb-only-wrong" type="checkbox" /> 只看未全对题</label>
+      </div>`
+    : '';
+  resultBox.innerHTML = `<div class="exam-fb-top">
+      <h2>逐题回看 · ${escape(exam.title)}</h2>
+      <button class="btn sm" type="button" data-fb-back>返回列表</button>
+    </div>
+    <p class="exam-fb-summary">本场得分 <strong>${fb?.score ?? '-'}</strong> / ${fb?.totalScore ?? '-'} · 答对 ${right} / ${items.length} 题${fb?.variant ? ` · ${escape(fb.variant)} 卷` : ''}</p>
+    <p class="report-hint">${escape(hint)}</p>
+    ${toolbar}
     <ol class="exam-fb-list">${rows.join('')}</ol>
-    <div class="btn-row"><button id="exam-result-back" class="btn sm" type="button">返回列表</button></div>`;
-  el<HTMLButtonElement>('exam-result-back').addEventListener('click', () => {
-    showList();
-    void refresh();
-  });
+    <div class="btn-row"><button class="btn sm" type="button" data-fb-back>返回列表</button></div>`;
+  bindBack();
+  const ansToggle = resultBox.querySelector<HTMLInputElement>('#exam-fb-show-ans');
+  const wrongToggle = resultBox.querySelector<HTMLInputElement>('#exam-fb-only-wrong');
+  const applyToggles = (): void => {
+    const showExpl = ansToggle ? ansToggle.checked : false;
+    const onlyWrong = wrongToggle ? wrongToggle.checked : false;
+    resultBox.querySelectorAll<HTMLElement>('.exam-fb-item').forEach((li) => {
+      li.hidden = onlyWrong && li.dataset.correct === 'true';
+      li.querySelectorAll<HTMLElement>('.exam-fb-explain').forEach((ex) => {
+        ex.hidden = !showExpl;
+      });
+    });
+  };
+  ansToggle?.addEventListener('change', applyToggles);
+  wrongToggle?.addEventListener('change', applyToggles);
+  applyToggles();
 }
 
 /** 编程题判分状态: pass/total 为该生通过的评分点数,老卷 total=1 */
@@ -443,22 +590,66 @@ function renderOptions(q: ExamQuestion, index: number): string {
     return `<div class="exam-fill"><textarea name="${escape(q.id)}" rows="2" placeholder="简要作答(需包含关键词)" ></textarea></div>`;
   }
   if (q.type === 'code') {
-    // 隐藏域承载判分结果;textarea 为学生编辑区
+    // 隐藏域承载判分结果;编辑器宿主由 CodeMirror 挂载
     return `<div class="exam-code">
       <input type="hidden" name="${escape(q.id)}" data-code-pass value="" />
-      <textarea class="exam-code-editor" name="${escape(q.id)}" spellcheck="false" rows="6">${escape(q.starter ?? '')}</textarea>
-      <div class="btn-row">
-        <button type="button" class="btn sm" data-code-run="${escape(q.id)}">运行并判分</button>
+      <div class="exam-code-editor-host" data-code-host="${escape(q.id)}"></div>
+      <div class="exam-code-actions">
+        <button type="button" class="btn sm primary" data-code-run="${escape(q.id)}">运行并判分</button>
         <span class="exam-code-status" data-code-status="${escape(q.id)}">未判分</span>
-        <span class="report-hint">共 ${q.codeChecks?.length ?? 1} 个评分点</span>
+        <span class="report-hint">共 ${q.codeChecks?.length ?? 1} 个评分点 · Ctrl+Enter 运行</span>
       </div>
     </div>`;
   }
   return '';
 }
 
+/** 当前显示的题号(0-based)。每次只显示一题,由题号导航 / 上一题 / 下一题切换。 */
+let currentQuestion = 0;
+
+const TYPE_LABEL: Record<string, string> = {
+  choice: '单选题',
+  truefalse: '判断题',
+  multi: '多选题',
+  fill: '填空题',
+  short: '简答题',
+  code: '编程题',
+};
+
+/** 读取某道编程题当前编辑器内容(CodeMirror 为主,老结构 textarea 兜底) */
+function getCodeValue(form: HTMLFormElement, qid: string): string {
+  const editor = codeEditors.get(qid);
+  if (editor) return editor.getValue();
+  return form.querySelector<HTMLTextAreaElement>(`textarea[name="${escape(qid)}"]`)?.value ?? '';
+}
+
+/** 回填某道编程题的代码内容 */
+function setCodeValue(form: HTMLFormElement, qid: string, value: string): void {
+  const editor = codeEditors.get(qid);
+  if (editor) {
+    editor.setValue(value);
+    return;
+  }
+  const area = form.querySelector<HTMLTextAreaElement>(`textarea[name="${escape(qid)}"]`);
+  if (area) area.value = value;
+}
+
+function destroyCodeEditors(): void {
+  for (const editor of codeEditors.values()) {
+    try { editor.destroy(); } catch { /* 容器已移除时忽略 */ }
+  }
+  codeEditors.clear();
+}
+
+/**
+ * 单题作答区:一次只显示一题。
+ * 左侧「题目信息」由 #exam-q-info 渲染;右侧答题区只放这一题的作答控件。
+ * 所有题的 fieldset 仍一次性渲染进表单(收集答案、心跳备份、续答恢复口径不变),
+ * 但同一时刻只有当前题可见。
+ */
 function renderQuestions(exam: ExamRow, paperOverride?: ExamQuestion[], savedAnswers?: Record<string, string[]>): void {
   const form = el<HTMLFormElement>('exam-form');
+  destroyCodeEditors();
   codeState.clear();
   // ABC 卷:优先用 exam_start 按 uid 下发的那套卷;老考试无下发则用 exams.paper。
   const paper = paperOverride && paperOverride.length > 0 ? paperOverride : (exam.paper ?? []);
@@ -479,28 +670,171 @@ function renderQuestions(exam: ExamRow, paperOverride?: ExamQuestion[], savedAns
   }
   form.innerHTML = displayPaper
     .map((q, index) => {
-      const typeLabel: Record<string, string> = {
-        choice: '单选题',
-        truefalse: '判断题',
-        multi: '多选题',
-        fill: '填空题',
-        short: '简答题',
-        code: '编程题',
-      };
-      const label = typeLabel[q.type] ?? '题目';
-      return `<fieldset class="exam-question" data-qtype="${escape(q.type)}"><legend>第 ${index + 1} 题 · ${label} · ${q.points} 分</legend><div class="exam-prompt">${q.prompt}</div>${renderOptions(q, index)}</fieldset>`;
+      const label = TYPE_LABEL[q.type] ?? '题目';
+      return `<fieldset class="exam-question" data-qindex="${index}" data-qtype="${escape(q.type)}"${index === 0 ? '' : ' hidden'}>
+        <legend class="sr-only">第 ${index + 1} 题 · ${label} · ${q.points} 分</legend>
+        ${renderOptions(q, index)}
+      </fieldset>`;
     })
     .join('');
+
+  // 编程题挂载 CodeMirror 编辑器
+  form.querySelectorAll<HTMLElement>('[data-code-host]').forEach((host) => {
+    const qid = host.dataset.codeHost as string;
+    const q = displayPaper.find((item) => item.id === qid);
+    const index = displayPaper.findIndex((item) => item.id === qid);
+    const editor = createExamCodeEditor({
+      parent: host,
+      value: q?.starter ?? '',
+      label: `第 ${index + 1} 题 Python 代码编辑器`,
+      onChange: () => updateNavState(),
+      onRun: () => void runCodeQuestion(qid),
+    });
+    codeEditors.set(qid, editor);
+  });
 
   // 绑定编程题"运行并判分"事件
   form.querySelectorAll<HTMLButtonElement>('[data-code-run]').forEach((button) => {
     button.addEventListener('click', () => void runCodeQuestion(button.dataset.codeRun as string));
   });
 
+  // 题号导航 + 单题切换 + 已做标识
+  buildQuestionNav();
+  // 用属性赋值而非 addEventListener,重开考试重建表单时不会叠加监听。
+  form.oninput = () => updateNavState();
+  form.onchange = () => updateNavState();
+  currentQuestion = 0;
+  showQuestion(0);
+
   // 续答:刷新/关闭页面重进时,用服务端心跳备份的答案回填表单
   if (savedAnswers && Object.keys(savedAnswers).length > 0) {
     restoreAnswers(savedAnswers);
   }
+  updateNavState();
+}
+
+/** 左侧「题目信息」:当前题的题号 / 题型 / 分值 / 题干 */
+function renderQuestionInfo(): void {
+  const box = document.getElementById('exam-q-info');
+  if (!box) return;
+  const q = displayPaper[currentQuestion];
+  if (!q) {
+    box.innerHTML = '<p class="report-hint">本卷暂无题目</p>';
+    return;
+  }
+  const label = TYPE_LABEL[q.type] ?? '题目';
+  box.innerHTML = `<div class="exam-q-meta">
+      <span class="exam-q-no">第 ${currentQuestion + 1} 题</span>
+      <span class="exam-q-type">${label}</span>
+      <span class="exam-q-points">${q.points} 分</span>
+    </div>
+    <div class="exam-prompt">${q.prompt}</div>`;
+  box.parentElement?.scrollTo({ top: 0 });
+}
+
+/** 渲染左侧题号导航按钮(已做/未做/当前题的状态由 updateNavState / showQuestion 维护) */
+function buildQuestionNav(): void {
+  const nav = document.getElementById('exam-nav');
+  if (!nav) return;
+  nav.innerHTML = displayPaper
+    .map((_, i) => `<button type="button" class="exam-nav-btn" data-nav-index="${i}" aria-label="第 ${i + 1} 题">${i + 1}</button>`)
+    .join('');
+  nav.onclick = (event) => {
+    const target = event.target as HTMLElement | null;
+    const button = target?.closest<HTMLButtonElement>('[data-nav-index]');
+    if (!button) return;
+    showQuestion(Number(button.dataset.navIndex), true);
+  };
+}
+
+/** 单题是否已作答(用于题号导航的已做标识与交卷前提醒) */
+function isAnswered(q: ExamQuestion, form: HTMLFormElement): boolean {
+  if (q.type === 'fill' || q.type === 'short') {
+    const input = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${escape(q.id)}"]`);
+    return Boolean(input && input.value.trim());
+  }
+  if (q.type === 'code') {
+    const state = codeState.get(q.id);
+    if (state && (state.pass > 0 || state.grading)) return true;
+    const value = getCodeValue(form, q.id).trim();
+    return value.length > 0 && value !== (q.starter ?? '').trim();
+  }
+  return Boolean(form.querySelector(`input[name="${escape(q.id)}"]:checked`));
+}
+
+function countAnswered(): number {
+  const form = document.getElementById('exam-form') as HTMLFormElement | null;
+  if (!form) return 0;
+  let n = 0;
+  for (const q of displayPaper) if (isAnswered(q, form)) n += 1;
+  return n;
+}
+
+/** 刷新题号导航的「已做」高亮、已答计数与分页信息 */
+function updateNavState(): void {
+  const form = document.getElementById('exam-form') as HTMLFormElement | null;
+  if (!form) return;
+  let answered = 0;
+  document.querySelectorAll<HTMLButtonElement>('#exam-nav [data-nav-index]').forEach((button, i) => {
+    const q = displayPaper[i];
+    const ok = q ? isAnswered(q, form) : false;
+    if (ok) answered += 1;
+    button.classList.toggle('is-answered', ok);
+    button.setAttribute('aria-label', `第 ${i + 1} 题,${ok ? '已作答' : '未作答'}`);
+    button.title = ok ? '已作答' : '未作答';
+  });
+  const progress = document.getElementById('exam-progress');
+  if (progress) progress.textContent = `已答 ${answered} / ${displayPaper.length}`;
+  updatePagerInfo(answered);
+}
+
+function updatePagerInfo(answered = countAnswered()): void {
+  const node = document.getElementById('exam-pager-info');
+  if (!node) return;
+  const total = displayPaper.length;
+  if (total === 0) {
+    node.textContent = '本卷暂无题目';
+    return;
+  }
+  const last = currentQuestion === total - 1 ? ' · 已是最后一题' : '';
+  node.textContent = `第 ${currentQuestion + 1} / ${total} 题 · 已答 ${answered} / ${total}${last}`;
+}
+
+/** 切换当前显示的题目:只显示这一题,并同步题号导航与上一题/下一题按钮状态 */
+function showQuestion(index: number, scroll = false): void {
+  if (displayPaper.length === 0) {
+    updatePagerInfo(0);
+    return;
+  }
+  const next = Math.max(0, Math.min(displayPaper.length - 1, index));
+  const wasCurrent = next === currentQuestion;
+  currentQuestion = next;
+  const form = document.getElementById('exam-form') as HTMLFormElement | null;
+  form?.querySelectorAll<HTMLFieldSetElement>('.exam-question').forEach((fieldset, i) => {
+    fieldset.hidden = i !== next;
+    if (i === next && !wasCurrent) fieldset.scrollTop = 0;
+  });
+  renderQuestionInfo();
+  const visibleQ = displayPaper[next];
+  if (visibleQ?.type === 'code') codeEditors.get(visibleQ.id)?.refresh();
+  const prev = document.getElementById('exam-prev') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('exam-next') as HTMLButtonElement | null;
+  if (prev) prev.disabled = next === 0;
+  if (nextBtn) nextBtn.disabled = next === displayPaper.length - 1;
+  document.querySelectorAll<HTMLButtonElement>('#exam-nav [data-nav-index]').forEach((button) => {
+    const on = Number(button.dataset.navIndex) === next;
+    button.classList.toggle('is-current', on);
+    if (on) {
+      button.setAttribute('aria-current', 'step');
+      // 横向题号条:把当前题号滚进可视范围
+      const nav = button.parentElement;
+      if (nav) {
+        const left = button.offsetLeft - nav.clientWidth / 2 + button.offsetWidth / 2;
+        nav.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      }
+    } else button.removeAttribute('aria-current');
+  });
+  updatePagerInfo();
 }
 
 /** 把服务端备份的作答回填到当前表单(仅学生自己的答案,不涉及正确答案) */
@@ -510,18 +844,17 @@ function restoreAnswers(saved: Record<string, string[]>): void {
     const values = saved[q.id];
     if (!values || values.length === 0) continue;
     if (q.type === 'code') {
-      const editor = form.querySelector<HTMLTextAreaElement>(`textarea[name="${escape(q.id)}"]`);
       const hidden = form.querySelector<HTMLInputElement>(`input[name="${escape(q.id)}"][data-code-pass]`);
       const codePart = values.find((v) => v.startsWith('code:'));
       const passPart = values.find((v) => /^(PASS|PASS:)/.test(v));
-      if (editor && codePart) editor.value = codePart.slice(5);
+      if (codePart) setCodeValue(form, q.id, codePart.slice(5));
       if (hidden && passPart) {
         hidden.value = passPart;
         const status = form.querySelector<HTMLElement>(`[data-code-status="${escape(q.id)}"]`);
         if (status) { status.textContent = '已恢复上次判分结果'; status.dataset.kind = 'info'; }
         // 恢复 codeState,避免续答后判分状态丢失
         const m = passPart.match(/(\d+)\/(\d+)/);
-        codeState.set(q.id, { code: editor?.value ?? '', pass: m ? Number(m[1]) : 1, total: m ? Number(m[2]) : 1, grading: false });
+        codeState.set(q.id, { code: getCodeValue(form, q.id), pass: m ? Number(m[1]) : 1, total: m ? Number(m[2]) : 1, grading: false });
       }
     } else if (q.type === 'fill' || q.type === 'short') {
       const input = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${escape(q.id)}"]`);
@@ -541,21 +874,21 @@ function restoreAnswers(saved: Record<string, string[]>): void {
  */
 async function runCodeQuestion(qid: string): Promise<void> {
   const form = el<HTMLFormElement>('exam-form');
-  const editor = form.querySelector<HTMLTextAreaElement>(`textarea[name="${escape(qid)}"]`);
-  if (!editor) return;
+  if (!codeEditors.has(qid) && !form.querySelector(`textarea[name="${escape(qid)}"]`)) return;
   const status = form.querySelector<HTMLElement>(`[data-code-status="${escape(qid)}"]`);
   const btn = form.querySelector<HTMLButtonElement>(`[data-code-run="${escape(qid)}"]`);
   const hidden = form.querySelector<HTMLInputElement>(`input[name="${escape(qid)}"][data-code-pass]`);
   // ABC 卷:按考生实际拿到的那套卷取题,不能用主卷 exams.paper
   const question = displayPaper.find((q) => q.id === qid);
 
-  const code = editor.value;
+  const code = getCodeValue(form, qid);
   const ratioMode = Boolean(question?.codeChecks && question.codeChecks.length > 1);
   const checks: string[] = ratioMode
     ? question!.codeChecks!
     : question?.check?.trim() ? [question.check] : [];
   const total = checks.length || 1;
   codeState.set(qid, { code, pass: 0, total, grading: true });
+  updateNavState();
   if (status) { status.textContent = checks.length > 1 ? `判分中… 0/${total}` : '判分中…'; status.dataset.kind = 'info'; }
   if (btn) btn.disabled = true;
 
@@ -590,6 +923,7 @@ async function runCodeQuestion(qid: string): Promise<void> {
     : allPass ? '已通过判分' : (lastError || '未通过,请检查代码');
   if (status) { status.textContent = message; status.dataset.kind = allPass ? 'ok' : 'bad'; }
   if (btn) btn.disabled = false;
+  updateNavState();
 }
 
 function updateTimer(): void {
@@ -640,18 +974,25 @@ async function startExam(exam: ExamRow): Promise<void> {
   el('exam-result').hidden = true;
   el('exam-runner').hidden = false;
   el('exam-run-title').textContent = exam.title;
+  // 顶部信息栏:考试名称 / 题量满分 / 姓名 / 学号 / 倒计时
+  const paperList = state.paper && state.paper.length > 0 ? state.paper : (exam.paper ?? []);
+  const fullScore = paperList.reduce((sum, q) => sum + (Number(q.points) || 0), 0);
+  const variantNote = (state.variantCount ?? 1) > 1 ? ` · ${state.variant} 卷(共 ${state.variantCount} 套)` : '';
+  el('exam-run-meta').textContent = `共 ${paperList.length} 题 · 满分 ${fullScore} 分${variantNote}`;
+  el('exam-run-name').textContent = studentName || '未填写';
+  el('exam-run-no').textContent = studentNo || '未填写';
   // ABC 卷:用服务端按 uid 下发的那套卷渲染(老卷回退 exams.paper);answers 用于续答回填
   renderQuestions(active, state.paper, state.answers);
+  setExamFocus(true);
 
   updateTimer();
   timer = window.setInterval(updateTimer, 1000);
   startHeartbeat();
   enterExamGuards();
-  const variantNote = (state.variantCount ?? 1) > 1 ? ` · ${state.variant} 卷(共 ${state.variantCount} 套,按你分配)` : '';
-  const focusNote = maxFocusLoss > 0 ? `切屏达 ${maxFocusLoss} 次将自动交卷(当前 ${focusLoss})` : '切屏/离焦会被记录';
-  const resumed = state.answers && Object.keys(state.answers).length > 0 ? ' · 已恢复上次作答' : '';
-  msg(`答题中(第 ${state.attempts ?? 1}${state.maxAttempts ? `/${state.maxAttempts}` : ''} 次)${variantNote}${resumed}。已锁定全屏并禁用复制;${focusNote},时间到自动交卷。`);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const resumed = state.answers && Object.keys(state.answers).length > 0 ? '已恢复上次作答。' : '';
+  // 状态提示只保留必要信息(恢复作答 / 错误),不再整段说明占用答题空间。
+  msg(resumed);
+  window.scrollTo({ top: 0 });
 }
 
 /** 服务器权威时间(ms) */
@@ -712,9 +1053,8 @@ function collectAnswers(_exam: ExamRow): Record<string, string[]> {
   for (const q of displayPaper) {
     if (q.type === 'code') {
       const hidden = form.querySelector<HTMLInputElement>(`input[name="${escape(q.id)}"][data-code-pass]`);
-      const editor = form.querySelector<HTMLTextAreaElement>(`textarea[name="${escape(q.id)}"]`);
       const pass = hidden?.value ?? '';
-      const code = editor?.value ?? '';
+      const code = getCodeValue(form, q.id);
       out[q.id] = pass ? [pass, `code:${code}`] : ['', `code:${code}`];
     } else {
       out[q.id] = answerValuesFor(q.type, q.id, form);
@@ -726,6 +1066,12 @@ function collectAnswers(_exam: ExamRow): Record<string, string[]> {
 // ── 防作弊守卫(浏览器端只能提高成本,无法绝对阻止) ─────────────────────────
 let guardsOn = false;
 const blockCtx = (e: Event) => e.preventDefault();
+/** 代码编辑器内允许拖选文本(便于修改自己的代码);复制/剪切仍被全局拦截。 */
+const blockSelect = (e: Event): void => {
+  const target = e.target as HTMLElement | null;
+  if (target && typeof target.closest === 'function' && target.closest('.exam-code-editor-host')) return;
+  e.preventDefault();
+};
 const onBlur = () => { if (active && guardsOn) focusLoss += 1; };
 const onVisibility = () => { if (document.hidden && active && guardsOn) { focusLoss += 1; tabSwitchCount += 1; } };
 const onFullscreenChange = () => {
@@ -740,7 +1086,7 @@ function enterExamGuards(): void {
   document.addEventListener('copy', blockCtx);
   document.addEventListener('cut', blockCtx);
   document.addEventListener('paste', blockCtx);
-  document.addEventListener('selectstart', blockCtx);
+  document.addEventListener('selectstart', blockSelect);
   document.addEventListener('dragstart', blockCtx);
   window.addEventListener('blur', onBlur);
   document.addEventListener('visibilitychange', onVisibility);
@@ -759,7 +1105,7 @@ function exitExamGuards(): void {
   document.removeEventListener('copy', blockCtx);
   document.removeEventListener('cut', blockCtx);
   document.removeEventListener('paste', blockCtx);
-  document.removeEventListener('selectstart', blockCtx);
+  document.removeEventListener('selectstart', blockSelect);
   document.removeEventListener('dragstart', blockCtx);
   window.removeEventListener('blur', onBlur);
   document.removeEventListener('visibilitychange', onVisibility);
@@ -797,7 +1143,10 @@ async function submitExam(auto = false): Promise<void> {
   }
   if (!auto) {
     const revealNote = revealLabel(active);
-    if (!window.confirm(`交卷后不能修改答案,确定提交吗?\n本场解析:${revealNote}。`)) return;
+    const form = document.getElementById('exam-form') as HTMLFormElement | null;
+    const unanswered = form ? displayPaper.filter((q) => !isAnswered(q, form)).length : 0;
+    const missingNote = unanswered > 0 ? `\n还有 ${unanswered} 题未作答!` : '\n全部题目已作答。';
+    if (!window.confirm(`确定要交卷吗?${missingNote}\n交卷后不能修改答案。\n本场解析:${revealNote}。`)) return;
   }
   const button = el<HTMLButtonElement>('exam-submit');
   button.disabled = true;
@@ -821,6 +1170,8 @@ async function submitExam(auto = false): Promise<void> {
   timer = null;
   stopHeartbeat();
   exitExamGuards();
+  destroyCodeEditors();
+  setExamFocus(false);
   const result = (Array.isArray(data) ? data[0] : data) as { score?: number; totalScore?: number; pass?: boolean; passPct?: number } | null;
   el('exam-runner').hidden = true;
   el('exam-result').hidden = false;
@@ -839,10 +1190,16 @@ async function refresh(): Promise<void> {
   const [examResult, subResult, profileResult] = await Promise.all([
     cloud.database.from('exams').select('*').eq('published', true).order('created_at', { ascending: false }),
     cloud.database.from('exam_submissions').select('exam_id, score, submitted_at, focus_loss_count, duration_sec, answers').eq('owner_id', uid),
-    cloud.database.from('student_profiles').select('class_id').eq('owner_id', uid).maybeSingle(),
+    cloud.database.from('student_profiles').select('class_id, student_no, real_name').eq('owner_id', uid).maybeSingle(),
   ]);
 
-  profileBound = !profileResult.error && Boolean(profileResult.data);
+  const profile = (!profileResult.error && profileResult.data ? profileResult.data : null) as
+    | { class_id?: string | null; student_no?: string | null; real_name?: string | null }
+    | null;
+  profileBound = Boolean(profile);
+  studentClass = profile?.class_id?.trim() ?? '';
+  studentName = profile?.real_name?.trim() ?? '';
+  studentNo = profile?.student_no?.trim() ?? '';
   const warn = el('exam-profile-warn');
   warn.hidden = profileBound;
   if (!warn.hidden) {
@@ -859,7 +1216,7 @@ async function refresh(): Promise<void> {
     el('exam-list-msg').textContent = subResult.error ? `读取交卷记录失败:${errorMessage(subResult.error)}` : '';
   }
   submissions = new Map(((subResult.data ?? []) as SubmissionRow[]).map((row) => [row.exam_id, row]));
-  renderList((profileResult.data as { class_id?: string } | null)?.class_id ?? '');
+  renderList(studentClass);
   } catch (error) {
     el('exam-list-msg').textContent = `加载失败:${errorMessage(error, '请检查网络后刷新')}`;
   }
@@ -905,6 +1262,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-exam-tab]').forEach((button)
 });
 el<HTMLButtonElement>('exam-submit').addEventListener('click', () => void submitExam());
 el<HTMLButtonElement>('exam-back').addEventListener('click', showList);
+el<HTMLButtonElement>('exam-prev').addEventListener('click', () => showQuestion(currentQuestion - 1, true));
+el<HTMLButtonElement>('exam-next').addEventListener('click', () => showQuestion(currentQuestion + 1, true));
 el<HTMLButtonElement>('exam-refresh').addEventListener('click', () => {
   el('exam-list-msg').textContent = '正在刷新考试列表…';
   refreshIfIdle(true);

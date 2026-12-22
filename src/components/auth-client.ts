@@ -26,6 +26,7 @@ function status(text: string, kind: 'info' | 'error' = 'info'): void {
 }
 
 let activeSession: CloudSessionData = null;
+let activeUid = '';
 
 /**
  * 全站身份状态条。
@@ -66,10 +67,9 @@ async function refreshIdentityBanner(session: CloudSessionData): Promise<void> {
 function render(session: CloudSessionData): void {
   const loginBtn = el<HTMLButtonElement>('auth-login');
   const userBox = el('auth-user');
-  const uidBox = el('auth-uid');
-  activeSession = session;
 
   if (!session) {
+    activeUid = '';
     status('未登录 · 可照常学习(记录存本机)');
     loginBtn.hidden = false;
     userBox.hidden = true;
@@ -80,13 +80,24 @@ function render(session: CloudSessionData): void {
   }
 
   const uid = session.user.id ?? '';
-  status(`已登录 · ${uid.slice(0, 6)}…`);
+  activeUid = uid;
+  // 登录后只展示「已登录」，uid 不再直接显示在页面顶部（仍可用「复制 uid」按钮复制给教师登记权限）。
+  status('已登录');
   loginBtn.hidden = true;
   userBox.hidden = false;
-  uidBox.textContent = uid;
-  el('auth-uid-box').hidden = false;
+  // 隐藏节点保留 uid 文本，供「复制 uid」读取。
+  el('auth-uid').textContent = uid;
+  el('auth-uid-box').hidden = true;
   emitAuth(session);
   void refreshIdentityBanner(session);
+  // 档案里的姓名 / 学号跟在登录信息后面；未绑定档案则保持「已登录」。
+  void loadProfile(session).then((state) => {
+    if (realUid(activeSession) !== realUid(session)) return;
+    const profile = state.known ? state.profile : null;
+    if (!profile) return;
+    const bits = [profile.real_name?.trim(), profile.student_no?.trim()].filter(Boolean);
+    if (bits.length > 0) status(`已登录 · ${bits.join(' · ')}`);
+  });
 }
 
 const CALLBACK_KEYS = ['code', 'state', 'provider', 'error', 'error_code', 'error_description'];
@@ -156,7 +167,7 @@ async function restoreAuth(): Promise<void> {
 }
 
 async function copyUid(): Promise<void> {
-  const uid = el('auth-uid').textContent?.trim() ?? '';
+  const uid = activeUid || el('auth-uid').textContent?.trim() || '';
   if (!uid) return;
   const button = el<HTMLButtonElement>('auth-copy');
   try {
@@ -175,8 +186,8 @@ async function copyUid(): Promise<void> {
     button.textContent = '已复制 ✓';
     window.setTimeout(() => (button.textContent = '复制 uid'), 1800);
   } catch {
-    status('浏览器拒绝了剪贴板访问,请手动选中下面的 uid 复制。', 'error');
-    el('auth-uid-box').hidden = false;
+    // 剪贴板被拒绝时不再把 uid 横幅亮出来，改用对话框让用户手动复制。
+    window.prompt('浏览器拒绝了剪贴板访问，请手动复制你的 uid：', uid);
   }
 }
 
@@ -224,8 +235,14 @@ function bind(): void {
   });
 }
 
-/** 档案页保存 / 删除后,状态条立即跟着变,不用等刷新页面。 */
-onProfileChange(() => void refreshIdentityBanner(activeSession));
+/** 档案页保存 / 删除后,状态条与登录信息里的姓名学号立即跟着变,不用等刷新页面。 */
+onProfileChange((profile) => {
+  if (activeSession) {
+    const bits = [profile?.real_name?.trim(), profile?.student_no?.trim()].filter(Boolean);
+    status(bits.length > 0 ? `已登录 · ${bits.join(' · ')}` : '已登录');
+  }
+  void refreshIdentityBanner(activeSession);
+});
 
 bind();
 void restoreAuth().catch((error) => {

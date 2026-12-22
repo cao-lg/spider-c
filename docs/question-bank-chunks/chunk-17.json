@@ -1,0 +1,511 @@
+[
+  {
+    "id": "exm-z3-u1-c06",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-c06",
+      "type": "choice",
+      "prompt": "用 requests 发请求时,要携带 User-Agent 等自定义请求头,应把字典传给哪个参数?",
+      "options": [
+        "headers",
+        "params",
+        "timeout",
+        "stream"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-c07",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-c07",
+      "type": "choice",
+      "prompt": "向接口提交 JSON 格式的请求体,requests 中最直接的写法是?",
+      "options": [
+        "requests.post(url, json=payload)",
+        "requests.get(url, json=payload)",
+        "requests.post(url, timeout=payload)",
+        "requests.post(url, headers=payload)"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-c08",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-4",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-c08",
+      "type": "choice",
+      "prompt": "希望单独捕获请求超时的异常,应捕获下面哪个异常类最准确?",
+      "options": [
+        "requests.exceptions.Timeout",
+        "KeyError",
+        "FileNotFoundError",
+        "json.JSONDecodeError"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-t01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "truefalse",
+    "objective_id": "01-environment-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-t01",
+      "type": "truefalse",
+      "prompt": "激活虚拟环境后,命令行提示符通常会出现环境名(如 (.venv)),可用它初步确认环境是否已激活。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-t02",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "truefalse",
+    "objective_id": "01-environment-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-t02",
+      "type": "truefalse",
+      "prompt": "requirements.txt 里只写包名 requests 不写版本号,同样能保证每次安装到完全相同的版本。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-t03",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "truefalse",
+    "objective_id": "01-environment-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-t03",
+      "type": "truefalse",
+      "prompt": "用 python -m pip install 安装包,能确保使用与当前 python 解释器对应的 pip,避免解释器与 pip 不属于同一环境。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-t04",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-t04",
+      "type": "truefalse",
+      "prompt": "HTTP 响应的状态行包含协议版本、状态码与原因短语,例如 HTTP/1.1 200 OK。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-t05",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-t05",
+      "type": "truefalse",
+      "prompt": "请求头只出现在 POST 请求中,GET 请求没有任何请求头。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-t06",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-t06",
+      "type": "truefalse",
+      "prompt": "状态码 4xx 表示服务端内部程序出错,客户端一般不需要检查自己的请求。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-t07",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-4",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-t07",
+      "type": "truefalse",
+      "prompt": "响应头没有声明 charset 时,resp.text 可能按不合适的编码解码而出现乱码,此时可手动设置 resp.encoding 后再取 text。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-t08",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "truefalse",
+    "objective_id": "03-requests-basics-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-t08",
+      "type": "truefalse",
+      "prompt": "用 with requests.Session() as s: 可以在代码块结束时自动关闭会话、释放连接资源。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-m01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "multi",
+    "objective_id": "01-environment-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-m01",
+      "type": "multi",
+      "prompt": "激活 .venv 之后执行 pip install requests,下列说法正确的有哪些?(多选)",
+      "options": [
+        "包会安装到 .venv 的 site-packages 中",
+        "同一终端里 python 命令指向 .venv 的解释器",
+        "项目内的依赖与全局环境相互隔离",
+        "全局 Python 也会同步安装同一个包"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-m02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "multi",
+    "objective_id": "02-http-basics-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-m02",
+      "type": "multi",
+      "prompt": "以下哪些字段通常出现在 HTTP 响应头中?(多选)",
+      "options": [
+        "Content-Type",
+        "Set-Cookie",
+        "Location",
+        "User-Agent"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-m03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "multi",
+    "objective_id": "03-requests-basics-4",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-m03",
+      "type": "multi",
+      "prompt": "使用 requests 发出的请求要更健壮,下列做法正确的有哪些?(多选)",
+      "options": [
+        "用 params=字典 传查询参数,交给 requests 负责编码",
+        "用 headers=字典 传自定义请求头",
+        "用 timeout=(连接秒数, 读取秒数) 限制等待时间",
+        "为了省事把 timeout 设为 None 并关闭异常捕获"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-m04",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "multi",
+    "objective_id": "02-http-basics-2",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
+    "paper_base": {
+      "id": "exm-z3-u1-m04",
+      "type": "multi",
+      "prompt": "根据状态码判断问题归属,下列说法正确的有哪些?(多选)",
+      "options": [
+        "401 通常需要登录或刷新身份凭证",
+        "404 表示请求的路径或资源不存在",
+        "500 表示服务端内部出错",
+        "403 表示服务器内部程序崩溃"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-f01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "fill",
+    "objective_id": "01-environment-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-f01",
+      "type": "fill",
+      "prompt": "在终端执行 pip install -r ______ 可以按清单一次装好项目全部依赖。(填文件名)",
+      "accept": [
+        "requirements.txt",
+        "requirements"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "requirements.txt",
+        "requirements"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-f02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "fill",
+    "objective_id": "02-http-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-f02",
+      "type": "fill",
+      "prompt": "HTTP 响应报文由状态行、响应头和 ______ 三部分组成。(填三个字)",
+      "accept": [
+        "响应体",
+        "正文",
+        "body"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "响应体",
+        "正文",
+        "body"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-f03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "fill",
+    "objective_id": "03-requests-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-f03",
+      "type": "fill",
+      "prompt": "用 requests 携带 User-Agent 等自定义请求头时,应把字典传给关键字参数 ______ 。(填英文参数名)",
+      "accept": [
+        "headers"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "headers"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-f04",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "fill",
+    "objective_id": "03-requests-basics-4",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-f04",
+      "type": "fill",
+      "prompt": "想捕获 requests 请求超时,应捕获 requests.exceptions.______ 。(填英文类名)",
+      "accept": [
+        "timeout",
+        "requesttimeout",
+        "readtimeout",
+        "connecttimeout"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "timeout",
+        "requesttimeout",
+        "readtimeout",
+        "connecttimeout"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-s01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "short",
+    "objective_id": "01-environment-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-s01",
+      "type": "short",
+      "prompt": "一句话说明:为什么激活虚拟环境后仍然建议用 python -m pip 而不是直接 pip?(写出关键词即可)",
+      "keywords": [
+        "同一",
+        "解释器",
+        "对应",
+        "环境",
+        "路径",
+        "不一致",
+        "绑定"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "同一",
+        "解释器",
+        "对应",
+        "环境",
+        "路径",
+        "不一致",
+        "绑定"
+      ]
+    }
+  }
+]

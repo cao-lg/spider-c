@@ -39,17 +39,40 @@ import { unitOptions } from '../lib/exam-data';
       <div id="exam-rules" hidden></div>
 
       <div id="exam-runner" hidden>
-        <div class="exam-head">
-          <h2 id="exam-run-title"></h2>
-          <span class="exam-timer" id="exam-timer" aria-live="off"></span>
+        <header class="exam-top">
+          <div class="exam-top-title">
+            <h2 id="exam-run-title"></h2>
+            <span id="exam-run-meta" class="exam-top-meta"></span>
+          </div>
+          <div class="exam-top-user">
+            <span class="exam-top-chip">姓名 <strong id="exam-run-name">—</strong></span>
+            <span class="exam-top-chip">学号 <strong id="exam-run-no">—</strong></span>
+          </div>
+          <div class="exam-top-right">
+            <span class="exam-timer" id="exam-timer" aria-live="off"></span>
+            <button id="exam-back" type="button" class="btn sm">返回列表</button>
+            <button id="exam-submit" type="button" class="btn primary">交卷</button>
+          </div>
+        </header>
+        <div class="exam-nav-bar">
+          <span class="exam-nav-label">题号</span>
+          <div id="exam-nav" class="exam-nav" role="navigation" aria-label="题号导航"></div>
+          <span id="exam-progress" class="exam-progress"></span>
         </div>
-        <p class="report-hint">交卷后不能修改,也不会显示正确答案;分数由服务端计算后返回。</p>
-        <form id="exam-form"></form>
-        <div class="btn-row">
-          <button id="exam-submit" type="button" class="btn primary">交卷</button>
-          <button id="exam-back" type="button" class="btn">返回列表</button>
+        <div class="exam-body">
+          <aside class="exam-q-info" aria-label="题目信息">
+            <div id="exam-q-info"></div>
+          </aside>
+          <div class="exam-answer">
+            <form id="exam-form" class="exam-form"></form>
+            <div class="exam-pager">
+              <button id="exam-prev" type="button" class="btn">上一题</button>
+              <span id="exam-pager-info" class="exam-pager-info" aria-live="polite"></span>
+              <button id="exam-next" type="button" class="btn">下一题</button>
+            </div>
+          </div>
         </div>
-        <p id="exam-run-msg" class="report-hint" role="status" aria-live="polite"></p>
+        <p id="exam-run-msg" class="report-hint exam-run-msg" role="status" aria-live="polite"></p>
       </div>
 
       <div id="exam-result" class="report-card" hidden></div>
@@ -66,7 +89,7 @@ import { unitOptions } from '../lib/exam-data';
       <section class="report-card">
         <div class="report-card-title">创建考试 <a class="btn sm qb-link" href="/question-bank/">题库管理</a></div>
         <p class="report-hint">
-          从课程题库按题型配比抽题生成试卷快照(全站 284 题:单选/判断/多选/填空/简答/编程六种题型,编程题 40 道浏览器自动判分),答案单独加密保存在仅教师可读的答案表中。题库是公开教材,建议配合乱序、限时与监考使用。
+          从课程题库按题型配比抽题生成试卷快照(全站 465 题:单选/判断/多选/填空/简答/编程六种题型,编程题 50 道浏览器自动判分),答案单独加密保存在仅教师可读的答案表中。题库是公开教材,建议配合乱序、限时与监考使用。
         </p>
         <div class="account-form">
           <label>考试标题<input id="exam-new-title" type="text" maxlength="40" placeholder="如 第一单元随堂测验" /></label>
@@ -79,12 +102,49 @@ import { unitOptions } from '../lib/exam-data';
               <option value="2班">2班</option>
             </select>
           </label>
-          <label>
-            抽题范围
-            <select id="exam-new-unit">
-              {unitOptions().map((u) => <option value={u.id}>{u.label}</option>)}
-            </select>
-          </label>
+          <div class="exam-filter-block">
+            <div class="exam-filter-head">
+              <strong>抽题范围 · 单元(可多选)</strong>
+              <span class="report-hint">勾选要出题的单元;全部取消勾选 = 不限制单元(全站题池)</span>
+              <span class="exam-filter-actions">
+                <button type="button" class="btn sm" id="exam-unit-all">全选</button>
+                <button type="button" class="btn sm" id="exam-unit-clear">清空</button>
+              </span>
+            </div>
+            <div id="exam-pool-units" class="exam-chip-group" role="group" aria-label="抽题单元(可多选)">
+              {unitOptions().filter((u) => u.id).map((u) => (
+                <label class="exam-chip">
+                  <input type="checkbox" name="exam-pool-unit" value={u.id} checked />
+                  <span>{u.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div class="exam-filter-block">
+            <div class="exam-filter-head">
+              <strong>知识点(可多选 / 可排除)</strong>
+              <span class="report-hint">「只考」= 只从勾选的知识点出题;「排除」= 剔除勾选的知识点(如本次没讲的内容)。同一行两项互斥;都不勾 = 不限制</span>
+            </div>
+            <input id="exam-obj-search" type="search" class="exam-filter-search" placeholder="搜索知识点,如 分页 / 存储 / 反爬…" aria-label="搜索知识点" />
+            <div id="exam-pool-objectives" class="exam-check-list" role="group" aria-label="知识点筛选"></div>
+          </div>
+
+          <div class="exam-filter-block">
+            <div class="exam-filter-head">
+              <strong>技能点(可多选 / 可排除)</strong>
+              <span class="report-hint">「只考」= 题目至少涉及所选技能之一;「排除」= 题目涉及所选技能任一即剔除</span>
+            </div>
+            <div id="exam-pool-skills" class="exam-check-list exam-check-list-inline" role="group" aria-label="技能点筛选"></div>
+          </div>
+
+          <div class="exam-filter-block">
+            <div class="exam-filter-head">
+              <strong>排除关键词(可选)</strong>
+              <span class="report-hint">题干 / 选项 / 代码 / 判分脚本里出现这些词的题会被剔除;英文按整词匹配(re 不会误伤 requests、return),中文按包含匹配;多个用逗号分隔</span>
+            </div>
+            <input id="exam-exclude-keywords" type="text" class="exam-filter-search" placeholder="如 re, 正则, XPath" aria-label="排除关键词" />
+          </div>
           <div class="exam-type-plan">
             <div class="exam-type-plan-title">题量与分值 <span class="report-hint">逐题型设置;题数填 0 即不出该题型;编程题默认高分,可按难度调整</span></div>
             <div class="exam-type-plan-head"><span>题型</span><span>题数</span><span>每题分值</span><span>小计</span></div>
@@ -96,6 +156,7 @@ import { unitOptions } from '../lib/exam-data';
             <div class="exam-plan-row"><span>简答<small class="plan-avail" data-plan-avail="short" title="该题型题库可用题数"></small></span><input id="plan-short" type="number" min="0" max="30" value="0" aria-label="简答题数" /><input id="pts-short" type="number" min="1" max="100" value="10" aria-label="简答每题分值" /><span class="plan-sub" data-plan-sub="short"></span></div>
             <div class="exam-plan-row"><span>编程<small class="plan-avail" data-plan-avail="code" title="该题型题库可用题数"></small></span><input id="plan-code" type="number" min="0" max="30" value="4" aria-label="编程题数" /><input id="pts-code" type="number" min="1" max="100" value="10" aria-label="编程每题分值" /><span class="plan-sub" data-plan-sub="code"></span></div>
             </div>
+            <p id="exam-pool-summary" class="report-hint" role="status" aria-live="polite"></p>
             <p id="exam-plan-summary" class="report-hint" role="status" aria-live="polite"></p>
             <p id="exam-plan-diff" class="report-hint" role="status" aria-live="polite"></p>
           </div>
@@ -129,10 +190,11 @@ import { unitOptions } from '../lib/exam-data';
           </label>
           <label>及格线(%)<input id="exam-new-pass-pct" type="number" min="0" max="100" value="60" /> <span class="report-hint">达到该比例即为及格,成绩册逐生标注</span></label>
           <label>最多作答次数<input id="exam-new-max-attempts" type="number" min="1" max="20" value="1" /> <span class="report-hint">次数用尽后学生不能重开,需教师授权补考</span></label>
-          <label>答案解析公布
+          <label>交卷后解析公布
             <select id="exam-new-reveal">
-              <option value="after_submit" selected>交卷后公布对错</option>
-              <option value="scheduled">定时公布</option>
+              <option value="after_explain" selected>交卷后公布对错与解析(推荐)</option>
+              <option value="after_submit">交卷后只公布对错(不含解析)</option>
+              <option value="scheduled">定时公布(到点后公布对错与解析)</option>
               <option value="never">暂不公布(只给分)</option>
             </select>
           </label>
@@ -149,6 +211,7 @@ import { unitOptions } from '../lib/exam-data';
 
       <section class="report-card">
         <div class="report-card-title">试卷列表</div>
+        <p class="report-hint">「编辑题目」可在开考前移除 / 替换 / 添加题目;已有考生开考或交卷后卷面锁定,只能预览。</p>
         <div id="exam-admin-list" class="table-scroll"></div>
       </section>
 
@@ -202,6 +265,68 @@ import { unitOptions } from '../lib/exam-data';
         </div>
       </div>
       <div id="exam-preview-body" class="exam-preview-body"></div>
+    </div>
+  </div>
+
+  <!-- 编辑题目弹层:移除 / 替换 / 添加题目(仅未开考的试卷可改) -->
+  <div id="exam-edit-modal" class="exam-preview-modal exam-edit-modal" hidden>
+    <div class="exam-preview-dialog exam-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="exam-edit-title">
+      <div class="exam-preview-head">
+        <h3 id="exam-edit-title">编辑题目</h3>
+        <div class="btn-row">
+          <span id="exam-edit-variant-tabs" class="btn-row" hidden></span>
+          <button id="exam-edit-add" type="button" class="btn sm primary">添加题目</button>
+          <button id="exam-edit-close" type="button" class="btn sm">完成</button>
+        </div>
+      </div>
+      <p id="exam-edit-note" class="report-hint exam-edit-note" role="status" aria-live="polite"></p>
+      <div id="exam-edit-picker" class="exam-edit-picker" hidden>
+        <div class="exam-edit-picker-head">
+          <strong id="exam-edit-picker-title"></strong>
+          <button id="exam-edit-picker-close" type="button" class="btn sm">取消</button>
+        </div>
+        <div class="exam-edit-picker-controls">
+          <label>题型<select id="exam-edit-pick-type"></select></label>
+          <label>单元<select id="exam-edit-pick-unit"></select></label>
+          <label class="exam-edit-pick-kw-label">关键词<input id="exam-edit-pick-kw" type="search" placeholder="题干 / 题号 / 知识点 id" /></label>
+          <label>分值<input id="exam-edit-pick-points" type="number" min="1" max="100" /></label>
+        </div>
+        <p id="exam-edit-picker-hint" class="report-hint" role="status" aria-live="polite"></p>
+        <div id="exam-edit-picker-list" class="exam-edit-picker-list"></div>
+        <div class="exam-edit-picker-pager">
+          <button id="exam-edit-pick-prev" type="button" class="btn sm">上一页</button>
+          <span id="exam-edit-pick-page" class="report-hint"></span>
+          <button id="exam-edit-pick-next" type="button" class="btn sm">下一页</button>
+        </div>
+      </div>
+      <div id="exam-edit-body" class="exam-preview-body exam-edit-body"></div>
+      <p id="exam-edit-msg" class="report-hint exam-edit-msg" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- 解析与回看设置弹层:调整已有考试的交卷后解析公布方式 -->
+  <div id="exam-reveal-modal" class="exam-preview-modal" hidden>
+    <div class="exam-preview-dialog exam-reveal-dialog" role="dialog" aria-modal="true" aria-labelledby="exam-reveal-title">
+      <div class="exam-preview-head">
+        <h3 id="exam-reveal-title">解析与回看设置</h3>
+        <button id="exam-reveal-close" type="button" class="btn sm">关闭</button>
+      </div>
+      <div class="account-form">
+        <p id="exam-reveal-exam" class="report-hint"></p>
+        <label>交卷后解析公布
+          <select id="exam-reveal-mode">
+            <option value="after_explain">交卷后公布对错与解析</option>
+            <option value="after_submit">交卷后只公布对错(不含解析)</option>
+            <option value="scheduled">定时公布(到点后公布对错与解析)</option>
+            <option value="never">暂不公布(只给分)</option>
+          </select>
+        </label>
+        <label>定时公布时间<input id="exam-reveal-at" type="datetime-local" disabled /> <span class="report-hint">仅"定时公布"时生效</span></label>
+        <div class="btn-row">
+          <button id="exam-reveal-save" type="button" class="btn sm primary">保存设置</button>
+        </div>
+        <p id="exam-reveal-msg" class="report-hint" role="status" aria-live="polite"></p>
+      </div>
     </div>
   </div>
 </Site>

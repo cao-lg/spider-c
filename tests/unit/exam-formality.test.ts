@@ -2,7 +2,7 @@
 // 对应服务端 exam_start / submit_exam / exam_feedback / exam_monitor 的前端同口径镜像。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canStartAttempt, passLine, isPass, canRevealItems, revealText, needsAttention } from '../../src/lib/exam-formality.ts';
+import { canStartAttempt, passLine, isPass, canRevealItems, canRevealExplanation, revealText, needsAttention } from '../../src/lib/exam-formality.ts';
 
 test('次数上限：attempts <= maxAttempts + grantedExtra', () => {
   assert.equal(canStartAttempt(1, 1), true, '首次开考应允许');
@@ -36,6 +36,21 @@ test('公布时机：after_submit 可见、never 永不、scheduled 到点才可
   assert.equal(canRevealItems('scheduled', future, now), false, '未到点不可见');
   assert.equal(canRevealItems('scheduled', past, now), true, '到点后可见');
   assert.equal(canRevealItems('scheduled', null, now), false, '未设时间不可见');
+  assert.equal(canRevealItems('after_explain', null, now), true, '交卷后可看对错');
+});
+
+test('解析公布：仅 after_explain 或到点的 scheduled 才显示答案与解析', () => {
+  const now = new Date('2026-12-17T12:00:00Z').getTime();
+  const future = '2026-12-18T00:00:00Z';
+  const past = '2026-12-01T00:00:00Z';
+  assert.equal(canRevealExplanation('after_explain', null, now), true);
+  assert.equal(canRevealExplanation('after_submit', null, now), false, '只给对错时不显示解析');
+  assert.equal(canRevealExplanation('never', null, now), false);
+  assert.equal(canRevealExplanation('scheduled', future, now), false, '未到点不显示解析');
+  assert.equal(canRevealExplanation('scheduled', past, now), true, '到点后显示解析');
+  assert.equal(canRevealExplanation('scheduled', null, now), false, '未设时间不显示解析');
+  assert.match(revealText('after_explain'), /解析/);
+  assert.match(revealText('after_submit'), /对错/);
 });
 
 test('公布文案三档稳定', () => {

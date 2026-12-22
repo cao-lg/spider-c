@@ -18,10 +18,19 @@ import { conceptQuestions } from '../src/data/questions.ts';
 import { examQuestions } from '../src/data/exam-questions.ts';
 import { examQuestionsExtra } from '../src/data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../src/data/exam-questions-extra2.ts';
+import { examQuestionsExtra3 } from '../src/data/exam-questions-extra3.ts';
+import { examQuestionsExtra4 } from '../src/data/exam-questions-extra4.ts';
 import { splitCheckPoints } from '../src/lib/check-points.ts';
 import { estimateDifficulty } from '../src/lib/difficulty.ts';
 
-const all = [...conceptQuestions, ...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
+const all = [
+  ...conceptQuestions,
+  ...examQuestions,
+  ...examQuestionsExtra,
+  ...examQuestionsExtra2,
+  ...examQuestionsExtra3,
+  ...examQuestionsExtra4,
+];
 
 const rows = all.map((question) => {
   const q = question as any;

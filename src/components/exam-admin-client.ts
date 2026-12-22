@@ -6,9 +6,12 @@
  */
 import { cloud, currentSession, onAuthChange, isTeacher, errorMessage } from '../lib/cloud';
 import type { CloudSessionData } from '../lib/cloud';
-import { gradeQuestion, countQuestionsByType, countQuestionsByDifficulty, splitCheckPoints, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ObjectiveRule } from '../lib/exam-data';
+import { gradeQuestion, countQuestionsByType, countQuestionsByDifficulty, splitCheckPoints, objectiveOptions, skillOptions, unitOptions, type ExamTypePlan, type ExamPointsPlan, type ExamQuestionType, type ExamPoolFilter, type ObjectiveRule } from '../lib/exam-data';
+import { lessons } from '../data/course';
 import type { ExamQuestion } from '../lib/exam-data';
 import { difficultyQuota, formatMix, type DifficultyMix } from '../lib/difficulty';
+import { EDIT_TYPE_ORDER, defaultPointsForType, questionMeta, summarizePaper } from '../lib/exam-edit';
+import { revealText } from '../lib/exam-formality';
 import { highlightPython } from './code-editor';
 
 interface ExamAdminRow {
@@ -140,11 +143,123 @@ function isWafBlocked(error: unknown): boolean {
   return /^\s*<!doctype\s+html/i.test(text) || /^\s*<html[\s>]/i.test(text);
 }
 
+// ── 抽题筛选(单元多选 / 知识点 / 技能点 / 排除关键词)────────────────────
+const lessonTitleMap = new Map(lessons.map((l) => [l.id, l.title]));
+
+/** 解析排除关键词输入:中英文逗号、分号、顿号、空白都作为分隔符,自动去重。 */
+function parseKeywords(raw: string): string[] {
+  const seen = new Set<string>();
+  for (const part of raw.split(/[\s,，;；、]+/u)) {
+    const k = part.trim();
+    if (k) seen.add(k);
+  }
+  return [...seen];
+}
+
+/** 读取当前筛选条件;空条件不下发(等价不限制)。 */
+function readPoolFilter(): ExamPoolFilter {
+  const units = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="exam-pool-unit"]:checked')).map((i) => i.value);
+  const objectives = Array.from(document.querySelectorAll<HTMLInputElement>('[data-obj-include]:checked')).map((i) => i.dataset.objInclude as string);
+  const excludeObjectives = Array.from(document.querySelectorAll<HTMLInputElement>('[data-obj-exclude]:checked')).map((i) => i.dataset.objExclude as string);
+  const skills = Array.from(document.querySelectorAll<HTMLInputElement>('[data-skill-include]:checked')).map((i) => i.dataset.skillInclude as string);
+  const excludeSkills = Array.from(document.querySelectorAll<HTMLInputElement>('[data-skill-exclude]:checked')).map((i) => i.dataset.skillExclude as string);
+  const excludeKeywords = parseKeywords(el<HTMLInputElement>('exam-exclude-keywords').value);
+  const filter: ExamPoolFilter = {};
+  if (units.length > 0) filter.units = units;
+  if (objectives.length > 0) filter.objectives = objectives;
+  if (excludeObjectives.length > 0) filter.excludeObjectives = excludeObjectives;
+  if (skills.length > 0) filter.skills = skills;
+  if (excludeSkills.length > 0) filter.excludeSkills = excludeSkills;
+  if (excludeKeywords.length > 0) filter.excludeKeywords = excludeKeywords;
+  return filter;
+}
+
+/** 渲染并绑定筛选控件:知识点 / 技能点每行「只考 / 排除」互斥,任一变化都重新统计可用题量。 */
+function initPoolFilters(): void {
+  const mutualRow = (input: HTMLInputElement): void => {
+    const row = input.closest('.exam-tri-row');
+    if (!row) return;
+    row.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((box) => {
+      if (box !== input) box.checked = false;
+    });
+  };
+
+  const objBox = document.getElementById('exam-pool-objectives');
+  if (objBox) {
+    objBox.innerHTML = objectiveOptions()
+      .map((o) => {
+        const lesson = lessonTitleMap.get(o.lessonId) ?? o.lessonId;
+        const searchText = `${o.statement} ${lesson} ${o.id}`.toLowerCase();
+        return `<div class="exam-tri-row" data-obj-row="${escape(o.id)}" data-obj-text="${escape(searchText)}">
+          <span class="exam-tri-label"><span class="exam-tri-text">${escape(o.statement)}</span><small class="report-hint">${escape(lesson)}</small></span>
+          <label class="exam-tri-opt"><input type="checkbox" data-obj-include="${escape(o.id)}" /><span>只考</span></label>
+          <label class="exam-tri-opt"><input type="checkbox" data-obj-exclude="${escape(o.id)}" /><span>排除</span></label>
+        </div>`;
+      })
+      .join('');
+    objBox.addEventListener('change', (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.type !== 'checkbox') return;
+      mutualRow(input);
+      syncPlanSummary();
+    });
+  }
+
+  const search = document.getElementById('exam-obj-search') as HTMLInputElement | null;
+  if (search && objBox) {
+    search.addEventListener('input', () => {
+      const kw = search.value.trim().toLowerCase();
+      objBox.querySelectorAll<HTMLElement>('.exam-tri-row').forEach((row) => {
+        row.hidden = Boolean(kw) && !(row.dataset.objText ?? '').includes(kw);
+      });
+    });
+  }
+
+  const skillBox = document.getElementById('exam-pool-skills');
+  if (skillBox) {
+    skillBox.innerHTML = skillOptions()
+      .map((s) => `<div class="exam-tri-row" data-skill-row="${escape(s)}">
+        <span class="exam-tri-label"><span class="exam-tri-text">${escape(s)}</span></span>
+        <label class="exam-tri-opt"><input type="checkbox" data-skill-include="${escape(s)}" /><span>只考</span></label>
+        <label class="exam-tri-opt"><input type="checkbox" data-skill-exclude="${escape(s)}" /><span>排除</span></label>
+      </div>`)
+      .join('');
+    skillBox.addEventListener('change', (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.type !== 'checkbox') return;
+      mutualRow(input);
+      syncPlanSummary();
+    });
+  }
+
+  const unitBox = document.getElementById('exam-pool-units');
+  unitBox?.addEventListener('change', () => syncPlanSummary());
+  const setAllUnits = (checked: boolean): void => {
+    unitBox?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((box) => {
+      box.checked = checked;
+    });
+    syncPlanSummary();
+  };
+  el('exam-unit-all').addEventListener('click', () => setAllUnits(true));
+  el('exam-unit-clear').addEventListener('click', () => setAllUnits(false));
+  el<HTMLInputElement>('exam-exclude-keywords').addEventListener('input', () => syncPlanSummary());
+}
+
 /** 按题型实时汇总「题数 × 每题分值」,并展示各题型题库可用量,避免超配。 */
 function syncPlanSummary(): void {
-  const unitId = el<HTMLSelectElement>('exam-new-unit')?.value ?? '';
-  const available = countQuestionsByType(unitId);
-  const byDifficulty = countQuestionsByDifficulty(unitId);
+  const filter = readPoolFilter();
+  const available = countQuestionsByType('', filter);
+  const byDifficulty = countQuestionsByDifficulty('', filter);
+  const allAvailable = countQuestionsByType('', undefined);
+  const poolTotal = PLAN_TYPES.reduce((sum, type) => sum + available[type], 0);
+  const allTotal = PLAN_TYPES.reduce((sum, type) => sum + allAvailable[type], 0);
+  const poolNode = document.getElementById('exam-pool-summary');
+  if (poolNode) {
+    poolNode.textContent = poolTotal === 0
+      ? '当前筛选条件下没有可用题目,请放宽单元 / 知识点 / 技能点范围或减少排除关键词。'
+      : `当前筛选可用 ${poolTotal} 题${poolTotal === allTotal ? '(全站题池)' : ` / 全站 ${allTotal} 题`}。`;
+    poolNode.dataset.kind = poolTotal === 0 ? 'error' : '';
+  }
   const variants = Math.max(1, Math.min(5, Number(el<HTMLSelectElement>('exam-new-variants')?.value) || 1));
   const mix: DifficultyMix = { 1: 0, 2: 0, 3: 0 };
   const tight: string[] = [];
@@ -199,7 +314,7 @@ let gradeKey: AnswerKey | null = null;
 async function loadExams(): Promise<void> {
   const { data, error } = await cloud.database
     .from('exams')
-    .select('id, code, title, class_id, paper, duration_min, published, created_at, shuffle_questions, shuffle_options, opens_at, closes_at, variants, max_focus_loss')
+    .select('id, code, title, class_id, paper, duration_min, published, created_at, shuffle_questions, shuffle_options, opens_at, closes_at, variants, max_focus_loss, pass_pct, exam_kind, reveal_mode, reveal_at, paper_mode, max_attempts')
     .order('created_at', { ascending: false });
   if (error) {
     el('exam-admin-list').innerHTML = `<p class="report-hint">读取失败:${escape(errorMessage(error))}</p>`;
@@ -216,7 +331,7 @@ function renderExamList(): void {
     box.innerHTML = '<p class="report-hint">还没有试卷,用上面的表单创建第一场。</p>';
     return;
   }
-  box.innerHTML = `<table class="design-table"><thead><tr><th>标题 / 代号</th><th>班级</th><th>题量</th><th>难度构成</th><th>时长</th><th>防作弊</th><th>开放窗口</th><th>状态</th><th>操作</th></tr></thead><tbody>${examRows
+  box.innerHTML = `<table class="design-table"><thead><tr><th>标题 / 代号</th><th>班级</th><th>题量</th><th>难度构成</th><th>时长</th><th>防作弊</th><th>开放窗口</th><th>解析公布</th><th>状态</th><th>操作</th></tr></thead><tbody>${examRows
     .map((row) => {
       const vcount = Array.isArray(row.variants) && row.variants.length > 1 ? `${row.variants.length}套ABC卷` : '单卷';
       const focus = row.max_focus_loss && row.max_focus_loss > 0 ? `切屏>${row.max_focus_loss}强交` : '';
@@ -237,10 +352,17 @@ function renderExamList(): void {
         <td>${row.duration_min} 分钟</td>
         <td>${ac}</td>
         <td class="report-hint">${windowLabel}</td>
+        <td>
+          <span class="exam-reveal-label">${escape(revealText(row.reveal_mode ?? 'after_submit', row.reveal_at))}</span><br />
+          <button type="button" class="btn sm" data-exam-reveal="${row.id}">解析设置</button>
+        </td>
         <td>${row.published ? '<span class="exam-published">已发布</span>' : '草稿'}</td>
         <td>
-          <button type="button" class="btn sm" data-exam-preview="${row.id}">预览试卷</button>
-          <button type="button" class="btn sm" data-exam-toggle="${row.id}">${row.published ? '停止发布' : '发布'}</button>
+          <div class="exam-row-actions">
+            <button type="button" class="btn sm" data-exam-edit="${row.id}">编辑题目</button>
+            <button type="button" class="btn sm" data-exam-preview="${row.id}">预览试卷</button>
+            <button type="button" class="btn sm" data-exam-toggle="${row.id}">${row.published ? '停止发布' : '发布'}</button>
+          </div>
         </td>
       </tr>`;
     })
@@ -251,6 +373,69 @@ function renderExamList(): void {
   box.querySelectorAll<HTMLButtonElement>('[data-exam-preview]').forEach((button) => {
     button.addEventListener('click', () => openPreview(Number(button.dataset.examPreview)));
   });
+  box.querySelectorAll<HTMLButtonElement>('[data-exam-edit]').forEach((button) => {
+    button.addEventListener('click', () => void openEditor(Number(button.dataset.examEdit)));
+  });
+  box.querySelectorAll<HTMLButtonElement>('[data-exam-reveal]').forEach((button) => {
+    button.addEventListener('click', () => openRevealModal(Number(button.dataset.examReveal)));
+  });
+}
+
+/** ISO 时间转 datetime-local 输入框值(本地时间) */
+function toLocalInput(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+let revealExamId: number | null = null;
+
+/** 打开发试卷的「解析设置」弹层:决定学生交卷后能否看对错 / 正确答案 / 解析 */
+function openRevealModal(id: number): void {
+  const row = examRows.find((r) => r.id === id);
+  if (!row) return;
+  revealExamId = id;
+  const mode = row.reveal_mode || 'after_submit';
+  el('exam-reveal-exam').textContent = `「${row.title}」(${row.code})`;
+  el<HTMLSelectElement>('exam-reveal-mode').value = mode;
+  const at = el<HTMLInputElement>('exam-reveal-at');
+  at.value = toLocalInput(row.reveal_at);
+  at.disabled = mode !== 'scheduled';
+  msg('exam-reveal-msg', '');
+  el('exam-reveal-modal').hidden = false;
+}
+
+function closeRevealModal(): void {
+  el('exam-reveal-modal').hidden = true;
+  revealExamId = null;
+}
+
+async function saveRevealModal(): Promise<void> {
+  if (revealExamId == null) return;
+  const mode = el<HTMLSelectElement>('exam-reveal-mode').value;
+  const atRaw = el<HTMLInputElement>('exam-reveal-at').value;
+  const revealAt = mode === 'scheduled' && atRaw ? new Date(atRaw).toISOString() : null;
+  if (mode === 'scheduled' && !revealAt) {
+    msg('exam-reveal-msg', '选择了"定时公布",请填写公布时间。', 'error');
+    return;
+  }
+  const button = el<HTMLButtonElement>('exam-reveal-save');
+  button.disabled = true;
+  const { error } = await cloud.database
+    .from('exams')
+    .update({ reveal_mode: mode, reveal_at: revealAt })
+    .eq('id', revealExamId)
+    .select('id');
+  button.disabled = false;
+  if (error) {
+    msg('exam-reveal-msg', `保存失败:${errorMessage(error)}`, 'error');
+    return;
+  }
+  await loadExams();
+  window.dispatchEvent(new Event('exam-list-changed'));
+  closeRevealModal();
 }
 
 /** 当前预览的答案规则(教师 RLS 可读);仅在勾选「显示答案」时加载 */
@@ -373,6 +558,496 @@ async function openPreview(examId: number): Promise<void> {
   modal.hidden = false;
 }
 
+// ── 编辑题目(移除 / 替换 / 添加)──────────────────────────────────
+/** 候选题(exam_bank_pick 返回) */
+interface PickRow {
+  id: string;
+  type: ExamQuestionType;
+  unitId?: string | null;
+  lessonId?: string | null;
+  objectiveId?: string | null;
+  difficulty?: number | null;
+  skills?: string[] | null;
+  prompt: string;
+  options?: string[] | null;
+  accept?: string[] | null;
+  keywords?: string[] | null;
+  starter?: string | null;
+  mode?: string | null;
+  answer?: string[] | null;
+}
+
+interface PickerState {
+  mode: 'add' | 'replace';
+  /** replace 时被替换的题 id */
+  qid?: string;
+  type: string;
+  unit: string;
+  keyword: string;
+  offset: number;
+}
+
+interface EditorState {
+  examId: number;
+  variant: number;
+  /** 已有考生开考或交卷 → 卷面锁定,仅可查看 */
+  locked: boolean;
+  picker: PickerState | null;
+}
+
+interface PaperSet {
+  label: string;
+  paper: ExamQuestion[];
+  meta?: VariantMeta;
+}
+
+const PICK_PAGE = 20;
+let editor: EditorState | null = null;
+let editorSeq = 0;
+let pickerRows: PickRow[] = [];
+let pickerTotal = 0;
+let pickerKwTimer: number | null = null;
+
+function editMsg(text: string, kind: 'info' | 'error' = 'info'): void {
+  msg('exam-edit-msg', text, kind);
+}
+
+function rpcObject(data: unknown): Record<string, unknown> | null {
+  if (Array.isArray(data)) return (data[0] as Record<string, unknown>) ?? null;
+  return data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
+}
+
+/** 单卷(paper)或平行卷(variants[].paper)统一成若干套,便于按套展示与改题 */
+function paperSetsOf(exam: ExamAdminRow): PaperSet[] {
+  const variants = variantMetas(exam);
+  if (variants) {
+    return variants.map((v, i) => ({
+      label: v.label ?? String.fromCharCode(65 + i),
+      paper: Array.isArray(v.paper) ? v.paper : [],
+      meta: v,
+    }));
+  }
+  return [{ label: 'A', paper: Array.isArray(exam.paper) ? exam.paper : [] }];
+}
+
+function editorExam(): ExamAdminRow | null {
+  if (!editor) return null;
+  return examRows.find((r) => r.id === editor?.examId) ?? null;
+}
+
+/** 候选题的答案摘要(教师视图,只用于挑选时判断) */
+function pickAnswerText(row: PickRow): string {
+  const ans = Array.isArray(row.answer) ? row.answer : [];
+  if (row.mode === 'any') return `可接受:${ans.join(' / ')}`;
+  if (row.mode === 'keyword') return `关键词:${ans.join(' / ')}`;
+  if (row.mode === 'ratio') return `${ans[0] ?? 1} 个评分点(比例给分)`;
+  if (row.type === 'truefalse') {
+    return `答案:${ans.map((v) => (v === 'T' ? '正确' : v === 'F' ? '错误' : String(v))).join(' / ')}`;
+  }
+  const labels = ans.map((v) => {
+    const i = Number(v);
+    const opt = Number.isInteger(i) && row.options?.[i] ? row.options[i].replace(/<[^>]+>/g, '') : String(v);
+    return opt;
+  });
+  return `答案:${labels.join(' / ')}`;
+}
+
+/** 打开改题弹层;先查是否已有考生开考 / 交卷(有则锁定卷面,仅可查看) */
+async function openEditor(examId: number): Promise<void> {
+  const exam = examRows.find((r) => r.id === examId);
+  if (!exam) return;
+  editorSeq += 1;
+  const seq = editorSeq;
+  editor = { examId, variant: 0, locked: false, picker: null };
+  pickerRows = [];
+  pickerTotal = 0;
+  el('exam-edit-modal').hidden = false;
+  editMsg('');
+  renderEditor();
+  const [sess, subs] = await Promise.all([
+    cloud.database.from('exam_sessions').select('owner_id').eq('exam_id', examId).limit(1),
+    cloud.database.from('exam_submissions').select('owner_id').eq('exam_id', examId).limit(1),
+  ]);
+  if (!editor || editorSeq !== seq) return;
+  if (!sess.error && !subs.error) {
+    editor.locked = Boolean((sess.data && sess.data.length) || (subs.data && subs.data.length));
+    if (editor.locked) editor.picker = null;
+    renderEditor();
+  }
+}
+
+function closeEditor(): void {
+  editor = null;
+  editorSeq += 1;
+  pickerRows = [];
+  pickerTotal = 0;
+  if (pickerKwTimer !== null) {
+    window.clearTimeout(pickerKwTimer);
+    pickerKwTimer = null;
+  }
+  el('exam-edit-modal').hidden = true;
+}
+
+function updatePickerVisibility(): void {
+  const box = el('exam-edit-picker');
+  box.hidden = !editor?.picker;
+  if (editor?.picker) box.dataset.mode = editor.picker.mode;
+}
+
+/** 渲染改题弹层的卷别标签、说明与题目列表 */
+function renderEditor(): void {
+  const exam = editorExam();
+  if (!editor || !exam) return;
+  const sets = paperSetsOf(exam);
+  if (editor.variant >= sets.length) editor.variant = 0;
+  const set = sets[editor.variant];
+
+  el('exam-edit-title').textContent = `编辑题目 · ${exam.title}`;
+  const tabs = el('exam-edit-variant-tabs');
+  tabs.innerHTML = sets.length > 1
+    ? sets.map((s, i) => `<button type="button" class="btn sm${i === editor!.variant ? ' primary' : ''}" data-edit-variant="${i}">${escape(s.label)} 卷</button>`).join('')
+    : '';
+  tabs.hidden = sets.length <= 1;
+  tabs.querySelectorAll<HTMLButtonElement>('[data-edit-variant]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (!editor) return;
+      editor.variant = Number(b.dataset.editVariant);
+      editor.picker = null;
+      updatePickerVisibility();
+      renderEditor();
+    });
+  });
+
+  const addBtn = el<HTMLButtonElement>('exam-edit-add');
+  addBtn.disabled = editor.locked;
+  const sum = summarizePaper(set.paper);
+  const notes = [
+    sets.length > 1 ? `正在编辑 ${set.label} 卷(平行卷共 ${sets.length} 套,各套单独改题)` : '单卷',
+    `${sum.count} 题`,
+    `满分 ${sum.totalPoints} 分`,
+  ];
+  if (editor.locked) notes.push('已有考生开考或交卷 → 卷面已锁定,仅可查看,不能移除 / 替换 / 添加题目');
+  const note = el('exam-edit-note');
+  note.textContent = notes.join(' · ');
+  note.dataset.kind = editor.locked ? 'error' : '';
+
+  const body = el('exam-edit-body');
+  if (set.paper.length === 0) {
+    body.innerHTML = '<p class="report-hint">这套卷还没有题目,点右上角「添加题目」从题库选题。</p>';
+    updatePickerVisibility();
+    return;
+  }
+  body.innerHTML = `<ol class="exam-edit-list">${set.paper.map((q, i) => {
+    const meta = questionMeta(q.id);
+    const tags = [meta?.unitLabel, meta?.difficultyLabel, meta?.objectiveText]
+      .filter((t): t is string => Boolean(t))
+      .map((t) => `<span class="exam-edit-tag">${escape(t)}</span>`)
+      .join('');
+    let extra = '';
+    if (q.type === 'choice' || q.type === 'multi') {
+      extra = `<ul class="exam-edit-opts">${(q.options ?? []).map((o) => `<li>${o}</li>`).join('')}</ul>`;
+    } else if (q.type === 'code') {
+      const checks = q.codeChecks?.length ? q.codeChecks : splitCheckPoints(q.check ?? '');
+      extra = `<p class="report-hint exam-edit-extra">评分点 ${checks.length} 个 · 部分通过按比例给分</p>`;
+    } else if (q.type === 'fill') {
+      extra = `<p class="report-hint exam-edit-extra">可接受答案:${escape((q.accept ?? []).join(' / '))}</p>`;
+    } else if (q.type === 'short') {
+      extra = `<p class="report-hint exam-edit-extra">关键词:${escape((q.keywords ?? []).join(' / '))}</p>`;
+    }
+    return `<li class="exam-edit-item">
+      <span class="exam-edit-no">${i + 1}</span>
+      <div class="exam-edit-main">
+        <div class="exam-edit-item-head">
+          <span class="exam-edit-type">${TYPE_CN[q.type] ?? q.type}</span>
+          <strong class="exam-edit-points">${q.points} 分</strong>
+          ${tags}
+          <code class="exam-edit-id">${escape(q.id)}</code>
+        </div>
+        <div class="exam-edit-prompt">${q.prompt}</div>
+        ${extra}
+      </div>
+      <div class="exam-edit-actions">
+        <button type="button" class="btn sm" data-edit-replace="${escape(q.id)}"${editor!.locked ? ' disabled' : ''}>替换</button>
+        <button type="button" class="btn sm danger" data-edit-remove="${escape(q.id)}"${editor!.locked ? ' disabled' : ''}>移除</button>
+      </div>
+    </li>`;
+  }).join('')}</ol>`;
+
+  body.querySelectorAll<HTMLButtonElement>('[data-edit-replace]').forEach((b) => {
+    b.addEventListener('click', () => openPicker('replace', b.dataset.editReplace as string));
+  });
+  body.querySelectorAll<HTMLButtonElement>('[data-edit-remove]').forEach((b) => {
+    b.addEventListener('click', () => void removeFromPaper(b.dataset.editRemove as string));
+  });
+  updatePickerVisibility();
+}
+
+/** 初始化候选题筛选控件(题型 / 单元下拉) */
+function initEditPickerControls(): void {
+  el<HTMLSelectElement>('exam-edit-pick-type').innerHTML =
+    '<option value="">全部题型</option>' +
+    EDIT_TYPE_ORDER.map((t) => `<option value="${t}">${TYPE_CN[t]}</option>`).join('');
+  el<HTMLSelectElement>('exam-edit-pick-unit').innerHTML =
+    '<option value="">全部单元</option>' +
+    unitOptions().filter((u) => u.id).map((u) => `<option value="${escape(u.id)}">${escape(u.label)}</option>`).join('');
+
+  el<HTMLSelectElement>('exam-edit-pick-type').addEventListener('change', () => {
+    if (!editor?.picker) return;
+    editor.picker.type = el<HTMLSelectElement>('exam-edit-pick-type').value;
+    editor.picker.offset = 0;
+    void loadPicker();
+  });
+  el<HTMLSelectElement>('exam-edit-pick-unit').addEventListener('change', () => {
+    if (!editor?.picker) return;
+    editor.picker.unit = el<HTMLSelectElement>('exam-edit-pick-unit').value;
+    editor.picker.offset = 0;
+    void loadPicker();
+  });
+  el<HTMLInputElement>('exam-edit-pick-kw').addEventListener('input', () => {
+    if (!editor?.picker) return;
+    if (pickerKwTimer !== null) window.clearTimeout(pickerKwTimer);
+    pickerKwTimer = window.setTimeout(() => {
+      pickerKwTimer = null;
+      if (!editor?.picker) return;
+      editor.picker.keyword = el<HTMLInputElement>('exam-edit-pick-kw').value.trim();
+      editor.picker.offset = 0;
+      void loadPicker();
+    }, 280);
+  });
+  el('exam-edit-pick-prev').addEventListener('click', () => {
+    if (!editor?.picker) return;
+    editor.picker.offset = Math.max(0, editor.picker.offset - PICK_PAGE);
+    void loadPicker();
+  });
+  el('exam-edit-pick-next').addEventListener('click', () => {
+    if (!editor?.picker) return;
+    editor.picker.offset += PICK_PAGE;
+    void loadPicker();
+  });
+  el('exam-edit-picker-close').addEventListener('click', () => {
+    if (!editor) return;
+    editor.picker = null;
+    updatePickerVisibility();
+  });
+}
+
+/** 打开候选题面板:replace 仅同题型(分值沿用原题),add 可选题型并追加到卷末 */
+function openPicker(mode: 'add' | 'replace', qid?: string): void {
+  const exam = editorExam();
+  if (!editor || !exam || editor.locked) return;
+  const set = paperSetsOf(exam)[editor.variant];
+  const old = qid ? set.paper.find((q) => q.id === qid) : undefined;
+  if (mode === 'replace' && !old) return;
+  const type = mode === 'replace' ? old!.type : '';
+  editor.picker = { mode, qid, type, unit: '', keyword: '', offset: 0 };
+
+  const typeSel = el<HTMLSelectElement>('exam-edit-pick-type');
+  typeSel.value = type;
+  typeSel.disabled = mode === 'replace';
+  el<HTMLSelectElement>('exam-edit-pick-unit').value = '';
+  el<HTMLInputElement>('exam-edit-pick-kw').value = '';
+  const pts = el<HTMLInputElement>('exam-edit-pick-points');
+  pts.value = mode === 'replace' ? String(old!.points) : '';
+  pts.placeholder = mode === 'replace'
+    ? `沿用原题 ${old!.points} 分`
+    : '留空:按同题型常用分值';
+  el('exam-edit-picker-title').textContent = mode === 'replace'
+    ? `替换第 ${set.paper.findIndex((q) => q.id === qid) + 1} 题 · 只显示${TYPE_CN[old!.type]}题`
+    : `添加题目到 ${set.label} 卷(追加到卷末)`;
+  updatePickerVisibility();
+  void loadPicker();
+}
+
+/** 读取候选题(exam_bank_pick:排除当前卷已有题)并渲染 */
+async function loadPicker(): Promise<void> {
+  const exam = editorExam();
+  if (!editor?.picker || !exam) return;
+  const seq = editorSeq;
+  const st = editor.picker;
+  st.type = el<HTMLSelectElement>('exam-edit-pick-type').value;
+  st.unit = el<HTMLSelectElement>('exam-edit-pick-unit').value;
+  st.keyword = el<HTMLInputElement>('exam-edit-pick-kw').value.trim();
+  const set = paperSetsOf(exam)[editor.variant];
+  const list = el('exam-edit-picker-list');
+  const hint = el('exam-edit-picker-hint');
+  hint.textContent = '正在读取候选题…';
+  hint.dataset.kind = '';
+  list.innerHTML = '';
+  const { data, error } = await cloud.database.rpc('exam_bank_pick', {
+    p_type: st.type || null,
+    p_unit: st.unit || null,
+    p_keyword: st.keyword || null,
+    p_exclude: set.paper.map((q) => q.id),
+    p_limit: PICK_PAGE,
+    p_offset: st.offset,
+  });
+  if (!editor || editorSeq !== seq || !editor.picker) return;
+  if (error) {
+    pickerRows = [];
+    pickerTotal = 0;
+    hint.textContent = `读取候选题失败:${errorMessage(error)}`;
+    hint.dataset.kind = 'error';
+    renderPickerList();
+    return;
+  }
+  const r = rpcObject(data);
+  pickerRows = Array.isArray(r?.items) ? (r!.items as PickRow[]) : [];
+  pickerTotal = Number(r?.total) || 0;
+  renderPickerList();
+}
+
+function renderPickerList(): void {
+  const exam = editorExam();
+  if (!editor?.picker || !exam) return;
+  const st = editor.picker;
+  const set = paperSetsOf(exam)[editor.variant];
+  const list = el('exam-edit-picker-list');
+  const hint = el('exam-edit-picker-hint');
+  const scope = st.mode === 'replace'
+    ? `替换 ${set.label} 卷第 ${set.paper.findIndex((q) => q.id === st.qid) + 1} 题 · 只列${TYPE_CN[st.type as ExamQuestionType] ?? st.type}题`
+    : `添加到 ${set.label} 卷 · 已排除本卷已有题`;
+  hint.dataset.kind = '';
+  hint.textContent = `${scope} · 共 ${pickerTotal} 道可选`;
+
+  const prev = el<HTMLButtonElement>('exam-edit-pick-prev');
+  const next = el<HTMLButtonElement>('exam-edit-pick-next');
+  prev.disabled = st.offset <= 0;
+  next.disabled = st.offset + PICK_PAGE >= pickerTotal;
+  el('exam-edit-pick-page').textContent = pickerTotal > 0
+    ? `第 ${st.offset + 1}–${Math.min(st.offset + PICK_PAGE, pickerTotal)} 题`
+    : '';
+
+  if (pickerRows.length === 0) {
+    list.innerHTML = '<p class="report-hint">没有符合条件的候选题,换个题型 / 单元或关键词再试。</p>';
+    return;
+  }
+  list.innerHTML = pickerRows.map((row) => {
+    const meta = questionMeta(row.id);
+    const tags = [TYPE_CN[row.type] ?? row.type, meta?.unitLabel, meta?.difficultyLabel, meta?.objectiveText]
+      .filter((t): t is string => Boolean(t))
+      .map((t) => `<span class="exam-edit-tag">${escape(t)}</span>`)
+      .join('');
+    const opts = row.type === 'choice' || row.type === 'multi'
+      ? `<ul class="exam-edit-opts">${(row.options ?? []).map((o) => `<li>${o}</li>`).join('')}</ul>`
+      : '';
+    const starter = row.type === 'code' && row.starter
+      ? `<pre class="exam-edit-starter"><code>${highlightPython(row.starter)}</code></pre>`
+      : '';
+    const ans = row.mode ? `<p class="exam-edit-ans">${escape(pickAnswerText(row))}</p>` : '';
+    return `<div class="exam-edit-cand">
+      <div class="exam-edit-cand-main">
+        <div class="exam-edit-item-head">${tags}<code class="exam-edit-id">${escape(row.id)}</code></div>
+        <div class="exam-edit-prompt">${row.prompt}</div>
+        ${opts}${starter}${ans}
+      </div>
+      <div class="exam-edit-cand-side">
+        <button type="button" class="btn sm primary" data-edit-pick="${escape(row.id)}">${st.mode === 'add' ? '添加此题' : '替换为此题'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll<HTMLButtonElement>('[data-edit-pick]').forEach((b) => {
+    b.addEventListener('click', () => void applyPick(b.dataset.editPick as string));
+  });
+}
+
+/** 调用改卷 RPC,返回 {ok, message} */
+async function rpcEdit(params: Record<string, unknown>): Promise<{ ok: boolean; message: string }> {
+  const { data, error } = await cloud.database.rpc('exam_paper_edit', params);
+  if (error) return { ok: false, message: errorMessage(error) };
+  const r = rpcObject(data);
+  return { ok: true, message: String(r?.message ?? '已保存') };
+}
+
+/** 改卷成功后的统一刷新:重新拉取试卷,保持编辑弹层打开 */
+async function refreshEditorAfterEdit(): Promise<void> {
+  const seq = editorSeq;
+  await loadExams();
+  if (!editor || editorSeq !== seq) return;
+  renderEditor();
+  updatePickerVisibility();
+}
+
+async function removeFromPaper(qid: string): Promise<void> {
+  const exam = editorExam();
+  if (!editor || !exam || editor.locked) return;
+  const set = paperSetsOf(exam)[editor.variant];
+  const idx = set.paper.findIndex((q) => q.id === qid);
+  if (idx < 0) return;
+  if (set.paper.length <= 1) {
+    editMsg('试卷至少保留 1 道题,不能移除最后一题;如需清空请直接删除考试。', 'error');
+    return;
+  }
+  const q = set.paper[idx];
+  const ok = window.confirm(
+    `确定从 ${set.label} 卷移除第 ${idx + 1} 题(${TYPE_CN[q.type]} · ${q.points} 分)吗?\n\n移除后该题分值从满分中扣除,答案规则一并删除;保存后立即生效。`,
+  );
+  if (!ok) return;
+  editMsg('正在移除题目…');
+  const res = await rpcEdit({
+    p_exam_id: editor.examId,
+    p_variant_index: editor.variant,
+    p_action: 'remove',
+    p_qid: qid,
+  });
+  if (!res.ok) {
+    editMsg(`移除失败:${res.message}`, 'error');
+    return;
+  }
+  editMsg(`${res.message}。`);
+  await refreshEditorAfterEdit();
+}
+
+async function applyPick(newQid: string): Promise<void> {
+  if (!editor?.picker || editor.locked) return;
+  const exam = editorExam();
+  if (!exam) return;
+  const p = editor.picker;
+  const ptsRaw = el<HTMLInputElement>('exam-edit-pick-points').value.trim();
+  const ptsNum = ptsRaw ? Math.round(Number(ptsRaw)) : null;
+  if (ptsRaw && (!Number.isFinite(ptsNum) || (ptsNum as number) < 1 || (ptsNum as number) > 100)) {
+    editMsg('分值需为 1–100 的整数。', 'error');
+    return;
+  }
+  // 添加且未填分值:按同题型在卷面中的常用分值预先填入(实际口径以数据库为准)
+  if (p.mode === 'add' && ptsNum == null) {
+    const row = pickerRows.find((r) => r.id === newQid);
+    const set = paperSetsOf(exam)[editor.variant];
+    if (row) {
+      const suggested = defaultPointsForType(set.paper, row.type);
+      editMsg(`正在添加题目(${TYPE_CN[row.type]} · 默认沿用 ${suggested} 分)…`);
+    } else {
+      editMsg('正在添加题目…');
+    }
+  } else {
+    editMsg(p.mode === 'add' ? '正在添加题目…' : '正在替换题目…');
+  }
+  const res = await rpcEdit(p.mode === 'add'
+    ? {
+        p_exam_id: editor.examId,
+        p_variant_index: editor.variant,
+        p_action: 'add',
+        p_new_qid: newQid,
+        p_points: ptsNum,
+        p_position: null,
+      }
+    : {
+        p_exam_id: editor.examId,
+        p_variant_index: editor.variant,
+        p_action: 'replace',
+        p_qid: p.qid,
+        p_new_qid: newQid,
+        p_points: ptsNum,
+      });
+  if (!res.ok) {
+    editMsg(`${p.mode === 'add' ? '添加' : '替换'}失败:${res.message}`, 'error');
+    return;
+  }
+  if (editor) editor.picker = null;
+  updatePickerVisibility();
+  editMsg(`${res.message}。`);
+  await refreshEditorAfterEdit();
+}
+
 function renderGradeSelect(): void {
   const opts =
     '<option value="">选择考试</option>' +
@@ -403,7 +1078,7 @@ async function createExam(): Promise<void> {
   const title = el<HTMLInputElement>('exam-new-title').value.trim();
   const code = el<HTMLInputElement>('exam-new-code').value.trim();
   const classId = el<HTMLSelectElement>('exam-new-class').value;
-  const unitId = el<HTMLSelectElement>('exam-new-unit').value;
+  const filter = readPoolFilter();
   const plan: ExamTypePlan = {};
   const pointsByType: ExamPointsPlan = {};
   for (const type of PLAN_TYPES) {
@@ -436,6 +1111,11 @@ async function createExam(): Promise<void> {
   }
   if (count < 1 || !Number.isFinite(duration) || duration < 1) {
     msg('exam-create-msg', '至少为一种题型填写题数,时长也要是正整数。', 'error');
+    return;
+  }
+  const poolAvailable = countQuestionsByType('', filter);
+  if (PLAN_TYPES.reduce((sum, type) => sum + poolAvailable[type], 0) === 0) {
+    msg('exam-create-msg', '当前筛选条件下没有可用题目,请放宽单元 / 知识点 / 技能点范围或减少排除关键词。', 'error');
     return;
   }
   if (revealMode === 'scheduled' && !revealAt) {
@@ -525,10 +1205,11 @@ async function createExam(): Promise<void> {
   msg('exam-create-msg', '正在由数据库抽取题目并写入卷面…');
   const build = await cloud.database.rpc('exam_build_variants', {
     p_exam_id: examId,
-    p_unit_id: unitId,
+    p_unit_id: '',
     p_plan: plan,
     p_points: pointsByType,
     p_variant_count: variantCount,
+    p_filter: filter,
   });
 
   if (build.error) {
@@ -546,11 +1227,13 @@ async function createExam(): Promise<void> {
         difficultyPlan?: Record<string, number>;
         variantMix?: { label?: string; mix?: Record<string, number>; objectives?: number; repeat?: number }[];
         balanced?: boolean;
+        poolCount?: number;
       }
     | undefined;
   const covered = Number(built?.objectivesCovered ?? 0);
   const coverNote = covered > 0 ? `,覆盖 ${covered} 个教学目标` : '';
   const mixNote = built?.difficultyPlan ? `;难度 ${mixText(built.difficultyPlan)}` : '';
+  const poolNote = built?.poolCount != null ? `;本次筛选可用题池 ${built.poolCount} 题` : '';
   const alignNote = built?.variantMix && built.variantMix.length > 1
     ? built.balanced
       ? '(A/B/C 完全一致)'
@@ -567,8 +1250,8 @@ async function createExam(): Promise<void> {
     published.error
       ? `试卷已创建但发布失败:${errorMessage(published.error)}`
       : isMulti
-        ? `已发布:${variantCount} 套平行卷(考生按 uid 自动分配),每套 ${count} 题,满分 ${fullScore} 分${coverNote}${mixNote}${alignNote}${objNote}。`
-        : `已发布:${count} 题,满分 ${fullScore} 分${coverNote}${mixNote}。`,
+        ? `已发布:${variantCount} 套平行卷(考生按 uid 自动分配),每套 ${count} 题,满分 ${fullScore} 分${coverNote}${mixNote}${alignNote}${objNote}${poolNote}。`
+        : `已发布:${count} 题,满分 ${fullScore} 分${coverNote}${mixNote}${poolNote}。`,
     published.error ? 'error' : 'info',
   );
   await loadExams();
@@ -909,8 +1592,7 @@ for (const type of PLAN_TYPES) {
   el<HTMLInputElement>(`plan-${type}`).addEventListener('input', syncPlanSummary);
   el<HTMLInputElement>(`pts-${type}`).addEventListener('input', syncPlanSummary);
 }
-// 抽题范围变化会改变各题型可用题数,重新汇总提示。
-el<HTMLSelectElement>('exam-new-unit').addEventListener('change', syncPlanSummary);
+// 抽题范围/筛选变化会改变各题型可用题数,重新汇总提示由 initPoolFilters 内绑定。
 el<HTMLSelectElement>('exam-new-variants').addEventListener('change', syncPlanSummary);
 // 答案公布方式:仅"定时公布"时启用时间输入
 el<HTMLSelectElement>('exam-new-reveal').addEventListener('change', () => {
@@ -918,6 +1600,7 @@ el<HTMLSelectElement>('exam-new-reveal').addEventListener('change', () => {
   const at = el<HTMLInputElement>('exam-new-reveal-at');
   at.disabled = !scheduled;
 });
+initPoolFilters();
 syncPlanSummary();
 
 el<HTMLButtonElement>('exam-create').addEventListener('click', () => void createExam());
@@ -927,6 +1610,23 @@ el<HTMLButtonElement>('exam-grade-answers-csv').addEventListener('click', export
 el<HTMLButtonElement>('exam-preview-close').addEventListener('click', () => { el('exam-preview-modal').hidden = true; });
 el('exam-preview-modal').addEventListener('click', (e) => {
   if (e.target === el('exam-preview-modal')) el('exam-preview-modal').hidden = true;
+});
+// 编辑题目弹层
+initEditPickerControls();
+el('exam-edit-close').addEventListener('click', closeEditor);
+el('exam-edit-add').addEventListener('click', () => openPicker('add'));
+el('exam-edit-modal').addEventListener('click', (e) => {
+  if (e.target === el('exam-edit-modal')) closeEditor();
+});
+// 解析设置弹层
+el<HTMLSelectElement>('exam-reveal-mode').addEventListener('change', () => {
+  const scheduled = el<HTMLSelectElement>('exam-reveal-mode').value === 'scheduled';
+  el<HTMLInputElement>('exam-reveal-at').disabled = !scheduled;
+});
+el('exam-reveal-close').addEventListener('click', closeRevealModal);
+el('exam-reveal-save').addEventListener('click', () => void saveRevealModal());
+el('exam-reveal-modal').addEventListener('click', (e) => {
+  if (e.target === el('exam-reveal-modal')) closeRevealModal();
 });
 bindProctor();
 

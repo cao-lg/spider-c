@@ -1,0 +1,496 @@
+[
+  {
+    "id": "exm-z4-u5-c08",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "choice",
+    "objective_id": "13-final-project-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-c08",
+      "type": "choice",
+      "prompt": "把爬虫拆成取数、解析、入库三个模块,最直接的好处是?",
+      "options": [
+        "三段职责清晰,可分别测试、重跑和替换",
+        "代码行数必然更少",
+        "不需要任何异常处理",
+        "可以跳过 robots 检查"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-c09",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "choice",
+    "objective_id": "13-final-project-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-c09",
+      "type": "choice",
+      "prompt": "脚本在第 300 条中断,希望重跑时不重复抓已完成的链接,应依据什么判断?",
+      "options": [
+        "持久化保存的已处理 URL 集合或数据库记录",
+        "本次内存中的临时变量",
+        "随机数",
+        "页面标题"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-c10",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "choice",
+    "objective_id": "13-final-project-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-c10",
+      "type": "choice",
+      "prompt": "运行日志中保留时间、处理条数和失败清单,主要价值是?",
+      "options": [
+        "便于复盘问题、定位失败原因并支持重跑",
+        "让代码运行更快",
+        "替代所有异常处理",
+        "用来绕过反爬"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-t01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u5-t01",
+      "type": "truefalse",
+      "prompt": "robots.txt 是国家法律文件,网站写入 Disallow 后任何抓取行为都必然违法。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-t02",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t02",
+      "type": "truefalse",
+      "prompt": "robots.txt 中 Disallow 的只是访问路径约束,它并不等于网站授权你随意使用页面内容。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-t03",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t03",
+      "type": "truefalse",
+      "prompt": "页面内容公开可见,就不涉及个人信息保护问题。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-t04",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-t04",
+      "type": "truefalse",
+      "prompt": "对采集到的手机号做脱敏或哈希处理,可以降低个人信息泄露风险。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-t05",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t05",
+      "type": "truefalse",
+      "prompt": "转载采集来的他人文章时,只要注明来源就一定不需要考虑著作权。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-t06",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t06",
+      "type": "truefalse",
+      "prompt": "将 fetch/parse/save 拆成独立函数,更便于单元测试和单独重跑某一段。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-t07",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-2",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-t07",
+      "type": "truefalse",
+      "prompt": "断点续爬只需把已抓 URL 记在 Python 列表里,进程重启后记录仍然存在。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-t08",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t08",
+      "type": "truefalse",
+      "prompt": "失败清单只需记录失败条数,不需要记录失败 URL 与原因。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-t09",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t09",
+      "type": "truefalse",
+      "prompt": "运行日志应包含时间、处理数量、失败条目等可复盘信息。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-t10",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-4",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-t10",
+      "type": "truefalse",
+      "prompt": "项目交付说明里写清数据来源、合规判断、字段含义和已知缺陷,有助于他人正确使用与复现。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-m01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "multi",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-m01",
+      "type": "multi",
+      "prompt": "关于 robots.txt,下列说法正确的有哪些?(多选)",
+      "options": [
+        "通常放在网站根目录,由爬虫主动读取并遵守",
+        "可以声明 User-agent、Disallow、Allow、Crawl-delay 等",
+        "它是约定与规范,不是网站授予的数据使用许可",
+        "只要 robots 允许抓取,页面上的个人信息就可以随意收集"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-m02",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "multi",
+    "objective_id": "12-ethics-2",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-m02",
+      "type": "multi",
+      "prompt": "判断爬虫方案是否合规,通常应考察哪些维度?(多选)",
+      "options": [
+        "是否遵守 robots 协议与网站服务条款",
+        "是否涉及个人信息与隐私保护",
+        "是否尊重著作权",
+        "是否控制频率、避免影响目标系统",
+        "是否使用了最新的 Python 版本"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-m03",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "multi",
+    "objective_id": "13-final-project-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-m03",
+      "type": "multi",
+      "prompt": "让爬虫支持断点续爬与重复运行不重复入库,哪些做法正确?(多选)",
+      "options": [
+        "把已抓 URL 持久化到文件或数据库",
+        "重启后加载已抓集合跳过已完成链接",
+        "入库使用主键 + UPSERT 保证幂等",
+        "每次启动先清空全部历史数据从头抓"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-m04",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "multi",
+    "objective_id": "13-final-project-4",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-m04",
+      "type": "multi",
+      "prompt": "一份完整的项目交付说明通常应包含哪些内容?(多选)",
+      "options": [
+        "数据来源与采集范围",
+        "合规判断与 robots 检查结论",
+        "字段含义与数据更新频率",
+        "已知缺陷与未覆盖的情况"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-f01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "fill",
+    "objective_id": "12-ethics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u5-f01",
+      "type": "fill",
+      "prompt": "robots.txt 中 User-agent: * 里的 * 表示规则适用于 ______ 爬虫。(填“所有”或“仅百度”)",
+      "accept": [
+        "所有",
+        "全部",
+        "所有爬虫"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "所有",
+        "全部",
+        "所有爬虫"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-f02",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "fill",
+    "objective_id": "13-final-project-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u5-f02",
+      "type": "fill",
+      "prompt": "日志通常分级,其中表示程序出错的级别是 ______ 。(填英文级别名)",
+      "accept": [
+        "error",
+        "错误"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "error",
+        "错误"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-f03",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "fill",
+    "objective_id": "13-final-project-4",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-f03",
+      "type": "fill",
+      "prompt": "项目说明除了写数据来源与合规判断,还应交代每个字段的 ______ 。(填两个字)",
+      "accept": [
+        "含义",
+        "意思",
+        "定义",
+        "说明"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "含义",
+        "意思",
+        "定义",
+        "说明"
+      ]
+    }
+  }
+]

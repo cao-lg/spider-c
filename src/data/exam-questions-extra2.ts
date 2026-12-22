@@ -700,7 +700,7 @@ assert store == {1: '红富士', 2: '香蕉'}, f"store 不符: {store}"`,
   {
     id: 'exm-y2-c13', lessonId: '10-dynamic-pages', unitId: 'unit-4', type: 'code', level: 'apply', points: 10,
     objectiveId: '10-dynamic-pages-1', anchor: '一、动态页面判断',
-    prompt: '给定 HTML 字符串 <code>html</code>,用 <code>re.sub</code> 去掉所有类似 <code>&lt;...&gt;</code> 的标签,得到纯文本存入 <code>plain</code> 并打印。',
+    prompt: '给定 HTML 字符串 <code>html</code>,用 <code>re.sub</code> 去掉其中所有尖括号 HTML 标签(如 <code>&lt;div&gt;</code>、<code>&lt;/p&gt;</code>),得到纯文本存入 <code>plain</code> 并打印。',
     starter: `import re
 html = "<div><p>标题</p><p>正文</p></div>"
 

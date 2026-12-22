@@ -145,7 +145,7 @@ assert total == 56, f"total 应为 56,实际 {total}"`,
     level: 'understand',
     points: 5,
     anchor: '四、设置请求头',
-    prompt: 'requests 中,通过 <code>requests.get(url, ______=..., timeout=10)</code> 传入键值对形式的请求参数。',
+    prompt: 'requests 中,要把字典形式的查询参数附加到 URL 上,应使用 <code>requests.get(url, ______=query, timeout=10)</code> 中的哪个关键字参数?(填英文参数名)',
     accept: ['params'],
     explanation: 'GET 请求的参数用 <code>params</code> 关键字传入,requests 会自动拼接成查询串。',
     skills: [],
@@ -278,7 +278,7 @@ assert titles == _expect, f"应为 {_expect},实际 {titles}"`,
     level: 'apply',
     points: 10,
     anchor: '三、提取字段',
-    prompt: '给定一个表格 HTML,用 BeautifulSoup 把它每一行的书名与价格提取并配对,存入列表 <code>rows</code>(每个元素是 <code>{"title": ..., "price": ...}</code>)。',
+    prompt: '给定一个表格 HTML,用 BeautifulSoup 把它每一行的书名与价格提取并配对,存入列表 <code>rows</code>(每个元素是形如 <code>{"title": 书名, "price": 价格}</code> 的字典)。',
     starter: `from bs4 import BeautifulSoup
 
 html = "<table><tr><td>Java</td><td>59</td></tr><tr><td>Python</td><td>69</td></tr></table>"

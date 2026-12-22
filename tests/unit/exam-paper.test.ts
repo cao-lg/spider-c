@@ -13,11 +13,43 @@ import { readFileSync } from 'node:fs';
 import { examQuestions } from '../../src/data/exam-questions.ts';
 import { examQuestionsExtra } from '../../src/data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../../src/data/exam-questions-extra2.ts';
+import { examQuestionsExtra3 } from '../../src/data/exam-questions-extra3.ts';
+import { examQuestionsExtra4 } from '../../src/data/exam-questions-extra4.ts';
 import { conceptQuestions } from '../../src/data/questions.ts';
-import { lessons } from '../../src/data/course.ts';
-import { buildPaper, buildVariants, assignVariant, hashSeed, seededShuffle, variantLabel, gradeQuestion, countQuestionsByType, chunkArray, splitCheckPoints, codeRatioValue, DEFAULT_POINTS_BY_TYPE } from '../../src/lib/exam-data.ts';
+import { lessons, skillDomains } from '../../src/data/course.ts';
+import { designList } from '../../src/data/design.ts';
+import {
+  buildPaper,
+  buildVariants,
+  assignVariant,
+  hashSeed,
+  seededShuffle,
+  variantLabel,
+  gradeQuestion,
+  countQuestionsByType,
+  countQuestionsByDifficulty,
+  chunkArray,
+  splitCheckPoints,
+  codeRatioValue,
+  DEFAULT_POINTS_BY_TYPE,
+  ALL_QUESTIONS,
+  filterExamPool,
+  matchesPoolFilter,
+  questionSkills,
+  textMatchesKeyword,
+  objectiveOptions,
+  skillOptions,
+  type ExamPoolFilter,
+} from '../../src/lib/exam-data.ts';
 
-const extQuestions = [...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
+const extQuestions = [
+  ...examQuestions,
+  ...examQuestionsExtra,
+  ...examQuestionsExtra2,
+  ...examQuestionsExtra3,
+  ...examQuestionsExtra4,
+];
+const EXAM_TOTAL = conceptQuestions.length + extQuestions.length;
 const EXT_TYPES = ['multi', 'fill', 'short', 'code'] as const;
 const ALL_TYPES = ['choice', 'truefalse', ...EXT_TYPES] as const;
 
@@ -28,13 +60,22 @@ test('六种题型齐备,且每种都有题目', () => {
   for (const t of ALL_TYPES) assert.ok(counts[t] > 0, `题型 ${t} 没有题目`);
 });
 
-test('全库题号唯一,总量达到正式考试规模(>=280)', () => {
+test('全库题号唯一,总量达到正式考试规模(>=460)', () => {
   const all = [...conceptQuestions, ...extQuestions];
   const ids = all.map((q) => q.id);
   assert.equal(new Set(ids).size, ids.length, '存在重复题号');
-  assert.ok(all.length >= 280, `题库总量仅 ${all.length},不足以支撑多套不重复试卷`);
+  assert.equal(all.length, EXAM_TOTAL, '测试用的题库口径应与 ALL_QUESTIONS 一致');
+  assert.ok(all.length >= 460, `题库总量仅 ${all.length},不足以支撑多套不重复试卷`);
   const codeCount = all.filter((q) => q.type === 'code').length;
-  assert.ok(codeCount >= 40, `编程题仅 ${codeCount} 道`);
+  assert.ok(codeCount >= 50, `编程题仅 ${codeCount} 道`);
+  // 每个单元都要有六种题型,单单元组卷才不会被逼到只有客观题
+  for (const unit of ['unit-1', 'unit-2', 'unit-3', 'unit-4', 'unit-5']) {
+    const inUnit = all.filter((q) => (q as { unitId?: string }).unitId === unit);
+    for (const t of ALL_TYPES) {
+      assert.ok(inUnit.some((q) => q.type === t), `${unit} 缺少 ${t} 题型`);
+    }
+    assert.ok(inUnit.length >= 80, `${unit} 仅 ${inUnit.length} 题,不足以支撑平行卷`);
+  }
 });
 
 test('扩展题库:每单元齐备四种题型,且编程题总量 >= 10', () => {
@@ -206,8 +247,8 @@ test('splitCheckPoints:按 assert 行拆分评分点,前置变量并入对应断
 });
 
 test('全部编程题都有至少 2 个可独立运行的评分点', () => {
-  const codeQuestions = [...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2].filter((q) => q.type === 'code');
-  assert.ok(codeQuestions.length >= 40);
+  const codeQuestions = [...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2, ...examQuestionsExtra3, ...examQuestionsExtra4].filter((q) => q.type === 'code');
+  assert.ok(codeQuestions.length >= 50);
   for (const q of codeQuestions) {
     const pts = splitCheckPoints(q.check);
     assert.ok(pts.length >= 2, `${q.id} 仅有 ${pts.length} 个评分点,无法体现部分得分`);
@@ -215,7 +256,7 @@ test('全部编程题都有至少 2 个可独立运行的评分点', () => {
 });
 
 test('题库内容不含触发云端 WAF 的字面量', () => {
-  const all = [...conceptQuestions, ...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
+  const all = [...conceptQuestions, ...extQuestions];
   const dangerous = [/<script/i, /eval\s*\(/i, /\bDROP\s+TABLE\b/i];
   for (const q of all) {
     const text = [q.prompt, ...(q.options ?? []), q.starter, q.check].filter(Boolean).join('\n');
@@ -249,7 +290,12 @@ test('countQuestionsByType:全部范围统计各题型,合计等于题库总量'
   const all = countQuestionsByType('');
   const sum = Object.values(all).reduce((a, b) => a + b, 0);
   const expected =
-    conceptQuestions.length + examQuestions.length + examQuestionsExtra.length + examQuestionsExtra2.length;
+    conceptQuestions.length +
+    examQuestions.length +
+    examQuestionsExtra.length +
+    examQuestionsExtra2.length +
+    examQuestionsExtra3.length +
+    examQuestionsExtra4.length;
   assert.equal(sum, expected, `题库合计应为 ${expected} 题`);
   assert.ok(all.code >= 40, '编程题应至少 40 道');
   assert.ok(all.choice >= 60, '单选题应至少 60 道');
@@ -323,7 +369,12 @@ test('默认49题/100分配置:主卷 insert 为空,每块8题均远低于网关
 test('题库导出文件可供数据库组卷:题号唯一、快照不含答案、判分规则完整', () => {
   const rows = JSON.parse(readFileSync(new URL('../../docs/question-bank.json', import.meta.url), 'utf8')) as Record<string, any>[];
   const expected =
-    conceptQuestions.length + examQuestions.length + examQuestionsExtra.length + examQuestionsExtra2.length;
+    conceptQuestions.length +
+    examQuestions.length +
+    examQuestionsExtra.length +
+    examQuestionsExtra2.length +
+    examQuestionsExtra3.length +
+    examQuestionsExtra4.length;
   assert.equal(rows.length, expected, '导出文件必须覆盖源码题库全部题目');
   assert.equal(new Set(rows.map((r) => r.id)).size, expected, '题号必须唯一');
   const modes = new Set(['set', 'any', 'keyword', 'ratio']);
@@ -338,6 +389,121 @@ test('题库导出文件可供数据库组卷:题号唯一、快照不含答案�
     assert.ok(modes.has(String(objective.mode)), `${row.id} 判分模式非法`);
     assert.ok(Array.isArray(objective.answer), `${row.id} 判分答案必须是数组`);
     assert.ok(!('points' in paper) && !('points' in objective), `${row.id} 分值应由组卷 RPC 按题型写入`);
+  }
+});
+
+// ── 抽题范围筛选:多单元 / 知识点 / 技能点 / 排除关键词 ──────────────
+
+test('filterExamPool:多选单元等于各单元并集,空数组视为全部', () => {
+  const u1 = filterExamPool({ units: ['unit-1'] });
+  const u2 = filterExamPool({ units: ['unit-2'] });
+  const both = filterExamPool({ units: ['unit-1', 'unit-2'] });
+  assert.equal(both.length, u1.length + u2.length, '多选单元应取并集');
+  assert.ok(both.every((q) => q.unitId === 'unit-1' || q.unitId === 'unit-2'));
+  assert.equal(filterExamPool({ units: [] }).length, ALL_QUESTIONS.length);
+  assert.equal(filterExamPool().length, ALL_QUESTIONS.length);
+  // 五个单元都选 = 全库
+  const allFive = filterExamPool({ units: ['unit-1', 'unit-2', 'unit-3', 'unit-4', 'unit-5'] });
+  assert.equal(allFive.length, ALL_QUESTIONS.length);
+});
+
+test('filterExamPool:知识点包含 / 排除,且与单元条件取交集', () => {
+  const only = filterExamPool({ objectives: ['04-beautifulsoup-1', '04-beautifulsoup-2'] });
+  assert.ok(only.length > 0);
+  assert.ok(only.every((q) => q.objectiveId === '04-beautifulsoup-1' || q.objectiveId === '04-beautifulsoup-2'));
+
+  const excluded = filterExamPool({ excludeObjectives: ['01-environment-1'] });
+  assert.equal(excluded.length, ALL_QUESTIONS.filter((q) => q.objectiveId !== '01-environment-1').length);
+  assert.ok(excluded.every((q) => q.objectiveId !== '01-environment-1'));
+
+  // 只考单元二,但要排除解析里的某个知识点
+  const intersect = filterExamPool({ units: ['unit-2'], excludeObjectives: ['04-beautifulsoup-1'] });
+  assert.ok(intersect.length > 0);
+  assert.ok(intersect.every((q) => q.unitId === 'unit-2' && q.objectiveId !== '04-beautifulsoup-1'));
+});
+
+test('filterExamPool:技能点按"题目自身 ∪ 所属课程"判定,可只考也可排除', () => {
+  const parse = filterExamPool({ skills: ['解析'] });
+  assert.ok(parse.length > 0);
+  assert.ok(parse.every((q) => questionSkills(q).includes('解析')));
+  assert.ok(parse.some((q) => q.lessonId === '04-beautifulsoup'));
+  assert.ok(!parse.some((q) => q.lessonId === '11-anti-crawling' && !questionSkills(q).includes('解析')));
+
+  const noParse = filterExamPool({ excludeSkills: ['解析'] });
+  assert.ok(noParse.every((q) => !questionSkills(q).includes('解析')));
+
+  // 联合筛选:单元三 + 只考"存储"技能 → 只剩 JSON/存储课与综合项目里的题
+  const storage = filterExamPool({ units: ['unit-3'], skills: ['存储'] });
+  assert.ok(storage.length > 0);
+  assert.ok(storage.every((q) => q.unitId === 'unit-3' && questionSkills(q).includes('存储')));
+  assert.ok(storage.every((q) => q.lessonId === '09-json-and-storage'));
+
+  const both = filterExamPool({ skills: ['解析', '分页'] });
+  assert.ok(both.every((q) => {
+    const s = questionSkills(q);
+    return s.includes('解析') || s.includes('分页');
+  }));
+});
+
+test('排除关键词:ASCII 整词匹配(re 不误杀 requests),中文按子串,命中即剔除', () => {
+  // 整词语义
+  assert.equal(textMatchesKeyword('用 re.findall 提取', 're'), true);
+  assert.equal(textMatchesKeyword('import re', 're'), true);
+  assert.equal(textMatchesKeyword('requests 发送请求', 're'), false);
+  assert.equal(textMatchesKeyword('return response', 're'), false);
+  assert.equal(textMatchesKeyword('用正则表达式提取', '正则'), true);
+  assert.equal(textMatchesKeyword('不用正则也能解析', '正则'), true);
+
+  const noRe = filterExamPool({ excludeKeywords: ['re'] });
+  assert.ok(noRe.length < ALL_QUESTIONS.length, '应剔除含 re 的题');
+  assert.ok(noRe.every((q) => !/textMatches/.test('')));
+  // 依赖 requests 的题不能被误杀
+  assert.ok(noRe.some((q) => q.id === 'exm-03-f1'), '含 requests 的题不应被 re 误杀');
+  // re.findall 编程题应被剔除
+  assert.ok(!noRe.some((q) => q.id === 'exm-y2-c05'));
+  // 与其它条件叠加
+  const noReUnit2 = filterExamPool({ units: ['unit-2'], excludeKeywords: ['re', '正则'] });
+  assert.ok(noReUnit2.length > 0 && noReUnit2.length < ALL_QUESTIONS.filter((q) => q.unitId === 'unit-2').length);
+});
+
+test('buildPaper / buildVariants 只在筛选后的题池里抽题', () => {
+  const filter: ExamPoolFilter = { units: ['unit-2', 'unit-3'], excludeKeywords: ['re'], excludeObjectives: ['05-xpath-3'] };
+  const pool = filterExamPool(filter);
+  const allowed = new Set(pool.map((q) => q.id));
+  const built = buildPaper('', 12, 5, { choice: 4, multi: 3, fill: 2, code: 2 }, undefined, filter);
+  assert.equal(built.paper.length, 12);
+  for (const q of built.paper) {
+    assert.ok(allowed.has(q.id), `${q.id} 不在筛选后的题池中`);
+  }
+  // 卷面快照不带 unitId/objectiveId,题池内已有单元与知识点约束
+  assert.ok(pool.every((q) => (q.unitId === 'unit-2' || q.unitId === 'unit-3') && q.objectiveId !== '05-xpath-3'));
+  const variants = buildVariants('', 10, 5, { choice: 3, multi: 2, fill: 2, code: 2 }, 3, undefined, filter);
+  assert.equal(variants.variants.length, 3);
+  for (const v of variants.variants) {
+    for (const q of v.paper) assert.ok(allowed.has(q.id), `${v.label}/${q.id} 越出筛选池`);
+  }
+  // countQuestionsByType / ByDifficulty 与筛选一致
+  const counts = countQuestionsByType('', filter);
+  const sum = Object.values(counts).reduce((a, b) => a + b, 0);
+  assert.equal(sum, pool.length);
+  const diff = countQuestionsByDifficulty('', filter);
+  const diffSum = Object.values(diff).reduce((a, m) => a + m[1] + m[2] + m[3], 0);
+  assert.equal(diffSum, pool.length);
+});
+
+test('筛选面板选项:知识点覆盖全部教学目标且按单元排序,技能点为五个维度', () => {
+  const objs = objectiveOptions();
+  const expected = designList.reduce((n, d) => n + d.objectives.length, 0);
+  assert.equal(objs.length, expected);
+  assert.equal(new Set(objs.map((o) => o.id)).size, expected);
+  const unitOrder = ['unit-1', 'unit-2', 'unit-3', 'unit-4', 'unit-5'];
+  const seq = objs.map((o) => unitOrder.indexOf(o.unitId));
+  assert.ok(seq.every((v, i) => i === 0 || v >= seq[i - 1]), '知识点应按单元顺序排列');
+  assert.deepEqual(skillOptions(), [...skillDomains]);
+  // 每个知识点都至少能筛出 1 道题
+  for (const o of objs) {
+    assert.ok(matchesPoolFilter(ALL_QUESTIONS.find((q) => q.objectiveId === o.id)!, { objectives: [o.id] }));
+    assert.ok(ALL_QUESTIONS.some((q) => q.objectiveId === o.id), `知识点 ${o.id} 没有对应题目`);
   }
 });
 

@@ -1,0 +1,488 @@
+[
+  {
+    "id": "exm-z3-u3-k02",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "code",
+    "objective_id": "09-json-and-storage-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-k02",
+      "type": "code",
+      "prompt": "给定 JSON 字符串 raw,其中 data.items 是列表,有些元素没有 name 字段。请把每个元素的 name 取出(缺失时用字符串 '未知' 代替),依次存入列表 names 并打印。",
+      "starter": "import json\n\nraw = '{\"data\": {\"items\": [{\"name\": \"A\"}, {\"price\": 2}, {\"name\": \"C\"}]}}'\ndata = json.loads(raw)\n\n# TODO: 逐个取 name,缺失用 '未知' 代替,存入列表 names\nnames = []\nprint(names)",
+      "check": "assert 'names' in globals() and isinstance(names, list), \"请把结果存入列表 names\"\nassert names == ['A', '未知', 'C'], f\"names 应为 ['A', '未知', 'C'],实际 {names}\"",
+      "codeChecks": [
+        "assert 'names' in globals() and isinstance(names, list), \"请把结果存入列表 names\"",
+        "assert names == ['A', '未知', 'C'], f\"names 应为 ['A', '未知', 'C'],实际 {names}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-c01",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-c01",
+      "type": "choice",
+      "prompt": "右键“查看网页源代码”搜不到商品价格,但在浏览器 Elements 面板里能看到价格,最可能的原因是?",
+      "options": [
+        "价格由 JavaScript 在浏览器中动态渲染",
+        "网络断了",
+        "网站没有价格",
+        "浏览器显示错误"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-c02",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-c02",
+      "type": "choice",
+      "prompt": "在 Network 面板发现一个 XHR 请求返回了页面上的完整列表数据,最优下一步是?",
+      "options": [
+        "直接分析并请求这个数据接口",
+        "坚持解析 HTML 源码",
+        "立刻用截图识别",
+        "放弃采集"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-c03",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-c03",
+      "type": "choice",
+      "prompt": "Playwright 打开页面后,最稳妥的提取方式是?",
+      "options": [
+        "用 wait_for_selector 等目标元素出现后再提取",
+        "不等任何东西立即取",
+        "固定 sleep 10 秒后取一次",
+        "只能读取 page.title()"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-c04",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-c04",
+      "type": "choice",
+      "prompt": "用 page.wait_for_timeout(5000) 固定等 5 秒代替条件等待,主要问题是?",
+      "options": [
+        "加载快时浪费时间,加载慢时仍可能取不到元素",
+        "它不会等待",
+        "只能用于静态页面",
+        "会直接关闭浏览器"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-c05",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-c05",
+      "type": "choice",
+      "prompt": "网站通过检查请求是否带有浏览器 User-Agent 来拦截脚本,属于哪类反爬?",
+      "options": [
+        "请求头校验",
+        "数据库主键冲突",
+        "HTML 语法错误",
+        "字体渲染"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-c06",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-2",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-c06",
+      "type": "choice",
+      "prompt": "请求返回 403,已经改了 User-Agent 仍然被拒绝,下一步较合理的排查是?",
+      "options": [
+        "检查是否还需要 Referer、Cookie 等请求头,以及是否缺少访问权限",
+        "把请求速度提高 10 倍",
+        "把 timeout 改为 0",
+        "忽略状态码继续解析"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-c07",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-c07",
+      "type": "choice",
+      "prompt": "HTTP 响应头 Retry-After 的作用是?",
+      "options": [
+        "告诉客户端在限流后建议等待多久再重试",
+        "指定网页编码",
+        "设置 Cookie 过期时间",
+        "声明响应体长度"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-c08",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-c08",
+      "type": "choice",
+      "prompt": "为了可持续地抓取目标站点,较合理的做法是?",
+      "options": [
+        "设置合理请求间隔并遵守 robots 中的频率约定",
+        "无限并发加快速度",
+        "每秒请求上百次",
+        "忽略 429 继续猛抓"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-c09",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-c09",
+      "type": "choice",
+      "prompt": "代理 IP 池主要用来应对哪类反爬限制?",
+      "options": [
+        "基于 IP 的访问频率限制或封禁",
+        "页面 HTML 标签嵌套",
+        "JSON 字段缺失",
+        "CSV 编码乱码"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-c10",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-4",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-c10",
+      "type": "choice",
+      "prompt": "以下哪种做法即使技术可行,也越过了课程要求的合规边界?",
+      "options": [
+        "伪造他人登录态或绕过验证码获取受保护的私密数据",
+        "抓取 robots 允许的公开列表",
+        "控制请求频率后再抓取",
+        "对公开字段做统计分析"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-t01",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-t01",
+      "type": "truefalse",
+      "prompt": "查看网页源代码看不到目标数据,说明数据很可能是在页面加载后由 JavaScript 动态获取或渲染的。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-t02",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-t02",
+      "type": "truefalse",
+      "prompt": "浏览器 Elements 面板看到的是浏览器执行 JavaScript 之后生成的最终 DOM 结构。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-t03",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-t03",
+      "type": "truefalse",
+      "prompt": "只要使用了 Playwright 的 page.goto(),返回后页面数据一定已经全部渲染完成,不需要任何等待。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-t04",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-t04",
+      "type": "truefalse",
+      "prompt": "wait_for_selector 是条件等待:目标元素一出现就继续,不必固定等满若干秒。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-t05",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-t05",
+      "type": "truefalse",
+      "prompt": "若能找到页面背后的数据接口,直接请求接口通常比启动无头浏览器更快、更省资源。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-t06",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-t06",
+      "type": "truefalse",
+      "prompt": "反爬手段只有图形验证码一种,别的方法都不算。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-t07",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-t07",
+      "type": "truefalse",
+      "prompt": "服务器返回 401 通常表示服务端内部程序崩溃了。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-t08",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-t08",
+      "type": "truefalse",
+      "prompt": "收到 429 限流后继续加大并发、立刻发送更多请求是合理的处理方式。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-t09",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-t09",
+      "type": "truefalse",
+      "prompt": "合理设置请求头、控制请求频率并尊重 robots 约定,是合规且可持续的抓取方式。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  }
+]

@@ -1051,7 +1051,7 @@ export const extraConceptQuestions: ConceptQuestion[] = [
     points: 5,
     skills: ['存储'],
     anchor: 'UPSERT 前提',
-    prompt: '要让 SQLite 的 <code>INSERT ... ON CONFLICT(item_id) DO UPDATE</code>(UPSERT)真正生效,表结构上必须让 item_id 具备主键或唯一索引约束。',
+    prompt: '在 SQLite 中,用 <code>ON CONFLICT(item_id) DO UPDATE</code> 子句实现“冲突即更新”(UPSERT)时,表结构上必须让 item_id 具备主键或唯一索引约束。',
     answer: ['T'],
     explanation:
       'ON CONFLICT 依赖"冲突目标"能识别出重复。若 item_id 没有唯一约束,SQLite 不知道哪些行算冲突,UPSERT 就无从触发。',

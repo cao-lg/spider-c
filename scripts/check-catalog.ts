@@ -18,6 +18,8 @@ import { designList } from '../src/data/design.ts';
 import { examQuestions } from '../src/data/exam-questions.ts';
 import { examQuestionsExtra } from '../src/data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../src/data/exam-questions-extra2.ts';
+import { examQuestionsExtra3 } from '../src/data/exam-questions-extra3.ts';
+import { examQuestionsExtra4 } from '../src/data/exam-questions-extra4.ts';
 import { difficultyLabel, difficultyMix, estimateDifficulty } from '../src/lib/difficulty.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -268,7 +270,13 @@ for (const d of designList) {
 // ── 3d. 考试题库:目标标注与可抽题池覆盖 ────────────────────────
 // 组卷虽按题型配额抽题,但「这个目标考试里到底考没考」必须可回答:
 // 每道扩展题都要有 objectiveId,每个目标在可抽题池里至少要有一题。
-const examExtras = [...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
+const examExtras = [
+  ...examQuestions,
+  ...examQuestionsExtra,
+  ...examQuestionsExtra2,
+  ...examQuestionsExtra3,
+  ...examQuestionsExtra4,
+];
 const examIds = new Set<string>();
 for (const q of examExtras) {
   if (examIds.has(q.id)) fail(`考试题 ${q.id} 重复`);
@@ -315,6 +323,44 @@ for (const unit of units) {
 const diffTotal = difficultyMix(poolAll.map((q) => ({ type: q.type, level: q.level })));
 if (diffTotal[1] + diffTotal[2] + diffTotal[3] !== poolAll.length) {
   fail('难度分档统计与题库总量不符');
+}
+
+// ── 3f. 试题题干质量:截断/占位/空位不清在构建期拦截 ──────────────
+// 真实事故:填空题干写成 `requests.get(url, ______=..., timeout=10)`,
+// 卷面上只剩一个孤零零的 "..."。学生看不出要填什么,题干本身就是残缺的。
+// 这里对可进考卷的全部题干统一硬校验,新增题写残了构建直接失败。
+const PROMPT_BAD_PATTERNS: [RegExp, string][] = [
+  [/\.\.\.|…/, '含省略号(.../…),题干疑似不完整,请把省略处写清楚'],
+  [/TODO|待补|待完善|此处省略/, '含占位/待补字样'],
+];
+for (const q of poolAll) {
+  const prompt = String((q as { prompt?: string }).prompt ?? '');
+  const trimmed = prompt.trim();
+  if (!trimmed) {
+    fail(`试题 ${q.id} 题干为空`);
+    continue;
+  }
+  if (trimmed.length < 8) fail(`试题 ${q.id} 题干过短(${trimmed.length} 字),不足以构成完整设问`);
+  for (const [re, why] of PROMPT_BAD_PATTERNS) {
+    if (re.test(prompt)) fail(`试题 ${q.id} 题干${why}`);
+  }
+  const openCode = (prompt.match(/<code>/g) ?? []).length;
+  const closeCode = (prompt.match(/<\/code>/g) ?? []).length;
+  if (openCode !== closeCode) fail(`试题 ${q.id} 题干 <code> 标签不配对(${openCode}/${closeCode})`);
+  if (/[，,、；;：:]\s*$/.test(trimmed)) fail(`试题 ${q.id} 题干以逗号/分号/冒号结尾,疑似被截断`);
+  if (!/[?？。.!！）)\]>`"”]$/.test(trimmed)) fail(`试题 ${q.id} 题干结尾缺少标点,疑似被截断`);
+  if (q.type === 'fill' && !/_{2,}|（\s*）|\(\s*\)/.test(prompt)) {
+    fail(`试题 ${q.id} 是填空题但题干没有空位(______)`);
+  }
+  if ((q.type === 'choice' || q.type === 'multi') && (q.options ?? []).length < 2) {
+    fail(`试题 ${q.id} 选项不足 2 个`);
+  }
+  if ((q.type === 'choice' || q.type === 'multi') && new Set(q.options ?? []).size !== (q.options ?? []).length) {
+    fail(`试题 ${q.id} 存在重复选项`);
+  }
+  if (q.type === 'multi' && (q.answer ?? []).length < 2) {
+    fail(`试题 ${q.id} 多选题正确项少于 2 个`);
+  }
 }
 
 // ── 4. 靶站文件是否真实存在 ───────────────────────────────────

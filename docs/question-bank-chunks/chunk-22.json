@@ -1,0 +1,571 @@
+[
+  {
+    "id": "exm-z4-u4-t10",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-4",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-t10",
+      "type": "truefalse",
+      "prompt": "绕过目标网站登录验证或付费墙去获取受保护数据,即使技术上可行也不符合课程合规要求。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-m01",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "multi",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-m01",
+      "type": "multi",
+      "prompt": "哪些现象可以作为“页面由前端 JavaScript 渲染”的证据?(多选)",
+      "options": [
+        "查看源代码没有目标数据,但 Elements 面板有",
+        "Network 面板里有 XHR/fetch 响应返回列表数据",
+        "页面打开后数据稍晚才出现",
+        "HTTP 状态码 200 就能证明是静态页面"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-m02",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "multi",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-m02",
+      "type": "multi",
+      "prompt": "使用 Playwright 抓取动态页面时,哪些做法合理?(多选)",
+      "options": [
+        "打开页面后用 wait_for_selector 等目标元素",
+        "优先考虑直接请求底层数据接口,接口可用时不必上浏览器",
+        "需要时等待列表和详情对应的元素再提取",
+        "所有页面一律固定 sleep 10 秒代替条件等待"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-m03",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "multi",
+    "objective_id": "11-anti-crawling-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-m03",
+      "type": "multi",
+      "prompt": "以下哪些属于常见的技术型反爬手段?(多选)",
+      "options": [
+        "校验 User-Agent 等请求头",
+        "按 IP 限制单位时间请求次数",
+        "返回 429 或要求稍后重试",
+        "校验数据库主键是否重复"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-m04",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "multi",
+    "objective_id": "11-anti-crawling-4",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-m04",
+      "type": "multi",
+      "prompt": "判断一个抓取方案是否越过合规红线,应考虑哪些方面?(多选)",
+      "options": [
+        "是否绕过登录验证、验证码或付费墙",
+        "是否抓取与任务无关的个人敏感信息",
+        "是否高频请求影响目标站正常服务",
+        "只要网页能打开就可以无视 robots 与网站条款"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-f01",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "fill",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-f01",
+      "type": "fill",
+      "prompt": "在浏览器开发者工具中查看 JavaScript 执行后的最终 DOM 结构,应打开 ______ 面板。(填英文面板名)",
+      "accept": [
+        "elements",
+        "element",
+        "元素"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "elements",
+        "element",
+        "元素"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-f02",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "fill",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-f02",
+      "type": "fill",
+      "prompt": "Playwright 中让页面导航到指定网址应调用 page.______(url)。(填方法名)",
+      "accept": [
+        "goto",
+        "goto()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "goto",
+        "goto()"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-f03",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "fill",
+    "objective_id": "11-anti-crawling-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-f03",
+      "type": "fill",
+      "prompt": "网站限制同一 IP 单位时间内的请求次数来拦截爬虫,这类措施称为 ______ 限制。(填两个字)",
+      "accept": [
+        "频率",
+        "访问频率",
+        "速率",
+        "限频"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "频率",
+        "访问频率",
+        "速率",
+        "限频"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-f04",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "fill",
+    "objective_id": "11-anti-crawling-2",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-f04",
+      "type": "fill",
+      "prompt": "robots.txt 中 Crawl-delay 的值表示抓取间隔,常用单位是 ______ 。(填“秒”或“s”)",
+      "accept": [
+        "秒",
+        "s",
+        "second",
+        "seconds"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "秒",
+        "s",
+        "second",
+        "seconds"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-s01",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "short",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-s01",
+      "type": "short",
+      "prompt": "一句话说明:为什么找到底层数据接口后,优先直接请求接口而不是启动无头浏览器?(写出关键词即可)",
+      "keywords": [
+        "快",
+        "轻",
+        "接口",
+        "json",
+        "稳定",
+        "资源",
+        "浏览器",
+        "简单"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "快",
+        "轻",
+        "接口",
+        "json",
+        "稳定",
+        "资源",
+        "浏览器",
+        "简单"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-s02",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "short",
+    "objective_id": "11-anti-crawling-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-s02",
+      "type": "short",
+      "prompt": "一句话说明:收到 429 限流响应时应该怎么处理?(写出关键词即可)",
+      "keywords": [
+        "等待",
+        "降低",
+        "频率",
+        "retry-after",
+        "退避",
+        "重试",
+        "减速"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "等待",
+        "降低",
+        "频率",
+        "retry-after",
+        "退避",
+        "重试",
+        "减速"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-k01",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "code",
+    "objective_id": "11-anti-crawling-3",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-k01",
+      "type": "code",
+      "prompt": "给定多行响应头文本 headers_text(每行形如 'Key: Value'),解析成字典 headers 并打印。",
+      "starter": "headers_text = \"Content-Type: text/html\\nSet-Cookie: sid=abc\\nCache-Control: no-cache\"\n\n# TODO: 按第一个冒号切分每一行,去掉键和值首尾空白,存入字典 headers\nheaders = {}\nprint(headers)",
+      "check": "assert 'headers' in globals() and isinstance(headers, dict), \"请把结果存入字典变量 headers\"\nassert headers.get('Content-Type') == 'text/html', f\"Content-Type 解析不正确:{headers}\"\nassert headers.get('Set-Cookie') == 'sid=abc' and len(headers) == 3, f\"应解析出 3 个头,实际 {headers}\"",
+      "codeChecks": [
+        "assert 'headers' in globals() and isinstance(headers, dict), \"请把结果存入字典变量 headers\"",
+        "assert headers.get('Content-Type') == 'text/html', f\"Content-Type 解析不正确:{headers}\"",
+        "assert headers.get('Set-Cookie') == 'sid=abc' and len(headers) == 3, f\"应解析出 3 个头,实际 {headers}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u4-k02",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "code",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-k02",
+      "type": "code",
+      "prompt": "给定 URL 字符串 url,提取查询参数 page 的值并转为整数存入变量 page_num 并打印。",
+      "starter": "from urllib.parse import urlparse, parse_qs\n\nurl = 'https://example.com/list?page=7&size=20'\n\n# TODO: 取出 page 参数并转为 int 存入变量 page_num\npage_num = 0\nprint(page_num)",
+      "check": "assert 'page_num' in globals() and isinstance(page_num, int), \"请把页码存入整数变量 page_num\"\nassert page_num == 7, f\"page_num 应为 7,实际 {page_num}\"",
+      "codeChecks": [
+        "assert 'page_num' in globals() and isinstance(page_num, int), \"请把页码存入整数变量 page_num\"",
+        "assert page_num == 7, f\"page_num 应为 7,实际 {page_num}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-c01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u5-c01",
+      "type": "choice",
+      "prompt": "robots.txt 文件通常应放在网站的什么位置?",
+      "options": [
+        "站点根目录,如 https://example.com/robots.txt",
+        "任意子目录都可以",
+        "只能放在服务器本地磁盘",
+        "页面的 head 标签里"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-c02",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-c02",
+      "type": "choice",
+      "prompt": "robots.txt 中的 User-agent: * 表示?",
+      "options": [
+        "规则适用于所有爬虫",
+        "只适用于名为 * 的爬虫",
+        "表示禁止所有访问",
+        "表示只允许搜索引擎"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-c03",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-1",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-c03",
+      "type": "choice",
+      "prompt": "关于 robots.txt 的效力,下列说法正确的是?",
+      "options": [
+        "它是行业约定与规范,不是法律授权也不是技术强制",
+        "它是国家法律,违反必然判刑",
+        "遵守它就可以随意使用页面内容",
+        "有它就可以绕过登录"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-c04",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-c04",
+      "type": "choice",
+      "prompt": "收集用户评论做学习分析时,符合个人信息保护要求的做法是?",
+      "options": [
+        "只采集任务必需的字段,并对敏感信息脱敏",
+        "多收集手机号和住址备用",
+        "把原始个人数据公开分享",
+        "长期保存所有能拿到的信息"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-c05",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u5-c05",
+      "type": "choice",
+      "prompt": "把他人网站的整篇原创文章批量采集后原样发布,最直接涉及的是哪类合规问题?",
+      "options": [
+        "著作权",
+        "网络延迟",
+        "HTML 标签",
+        "字符编码"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-c06",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-2",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-c06",
+      "type": "choice",
+      "prompt": "爬虫请求过于频繁导致目标网站访问变慢甚至瘫痪,主要涉及哪个合规维度?",
+      "options": [
+        "对目标系统的正常服务造成影响",
+        "著作权",
+        "个人信息",
+        "页面配色"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z4-u5-c07",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-3",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-c07",
+      "type": "choice",
+      "prompt": "“页面公开可见”就批量收集页面上的姓名、手机号,这种想法错在哪里?",
+      "options": [
+        "公开不等于允许收集和使用个人信息,仍受合规约束",
+        "公开页面无法用程序访问",
+        "手机号一定不存在",
+        "只要速度慢就可以"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  }
+]

@@ -21,13 +21,14 @@ export function isPass(score: number, totalScore: number, passPct = 60): boolean
   return score >= passLine(totalScore, passPct);
 }
 
-export type RevealMode = 'after_submit' | 'scheduled' | 'never';
+export type RevealMode = 'after_submit' | 'after_explain' | 'scheduled' | 'never';
 
 /**
  * 逐题对错是否应对学生可见。
- * - after_submit：交卷即可见
- * - scheduled  ：到 revealAt 才可见（未设置时间视为不可见）
- * - never      ：永不公布
+ * - after_submit ：交卷即可见对错(不含答案与解析)
+ * - after_explain：交卷即可见对错 + 正确答案 + 解析
+ * - scheduled    ：到 revealAt 才可见(未设置时间视为不可见),可见范围含答案解析
+ * - never        ：永不公布
  */
 export function canRevealItems(mode: RevealMode | string, revealAt: string | null | undefined, nowMs: number): boolean {
   if (mode === 'never') return false;
@@ -36,17 +37,25 @@ export function canRevealItems(mode: RevealMode | string, revealAt: string | nul
     const t = new Date(revealAt).getTime();
     return Number.isFinite(t) && nowMs >= t;
   }
-  return true; // after_submit 及未知值维持现状
+  return true; // after_submit / after_explain 及未知值维持现状
+}
+
+/** 在逐题对错可见的前提下,是否同时公布正确答案与解析(与服务端 exam_feedback 同口径) */
+export function canRevealExplanation(mode: RevealMode | string, revealAt: string | null | undefined, nowMs: number): boolean {
+  if (mode === 'after_explain') return true;
+  if (mode === 'scheduled') return canRevealItems(mode, revealAt, nowMs);
+  return false;
 }
 
 /** 公布时机可读文案（学生端 / 教师端共用） */
 export function revealText(mode: RevealMode | string, revealAt?: string | null): string {
-  if (mode === 'never') return '解析暂不公布(只给分)';
+  if (mode === 'never') return '暂不公布(只给分)';
   if (mode === 'scheduled') {
     if (!revealAt) return '解析按教师设定时间公布';
     return `解析将于 ${new Date(revealAt).toLocaleString('zh-CN')} 公布`;
   }
-  return '交卷后公布对错';
+  if (mode === 'after_explain') return '交卷后公布对错与解析';
+  return '交卷后只公布对错(不含解析)';
 }
 
 /**

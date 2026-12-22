@@ -1,0 +1,575 @@
+[
+  {
+    "id": "exm-z3-u2-m01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "multi",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-m01",
+      "type": "multi",
+      "prompt": "关于从 BeautifulSoup 节点提取内容,下列说法正确的有哪些?(多选)",
+      "options": [
+        "get_text() 会合并节点及其子节点的文本",
+        "str(tag) 会包含标签名与属性等 HTML 原文",
+        "get_text(strip=True) 会去掉各文本片段首尾空白",
+        "tag.text 只返回第一个子节点的文本"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-m02",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "multi",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-m02",
+      "type": "multi",
+      "prompt": "关于 CSS 选择器写法,下列说法正确的有哪些?(多选)",
+      "options": [
+        ".price 选中 class 含 price 的元素",
+        "#list li 选中 id=list 元素内部所有后代 li",
+        "ul > li 只选中 ul 的直接子 li",
+        "div span 只选中 div 的直接子 span"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-m03",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "multi",
+    "objective_id": "05-xpath-2",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-m03",
+      "type": "multi",
+      "prompt": "使用 lxml 的 xpath() 时,下列说法正确的有哪些?(多选)",
+      "options": [
+        "//li/text() 返回字符串列表",
+        "//li 返回元素列表",
+        "取第一个匹配通常用结果[0],并先判断列表非空",
+        "html.xpath() 总是返回单个字符串"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-m04",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "multi",
+    "objective_id": "06-single-page-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-m04",
+      "type": "multi",
+      "prompt": "按“取—解—存”三段式写单页爬虫,下列做法合理的有哪些?(多选)",
+      "options": [
+        "请求后先检查状态码,再解析正文",
+        "把解析和保存拆成独立函数,便于单独重跑",
+        "抓完后与页面标示的总条数核对是否漏抓",
+        "解析出错时只 print 一句就丢弃该条,不做任何记录"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-f01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "fill",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-f01",
+      "type": "fill",
+      "prompt": "CSS 选择器中,用符号 ______ 加类名可以选择 class 为该值的元素(如 .price)。(填符号)",
+      "accept": [
+        ".",
+        "点",
+        "点号"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        ".",
+        "点",
+        "点号"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-f02",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "fill",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-f02",
+      "type": "fill",
+      "prompt": "BeautifulSoup 中读取节点属性且属性不存在时返回 None 的方法是 tag.______('href')。(填方法名)",
+      "accept": [
+        "get",
+        "get()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "get",
+        "get()"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-f03",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "fill",
+    "objective_id": "05-xpath-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-f03",
+      "type": "fill",
+      "prompt": "XPath 中,.. 表示选取当前节点的 ______ 节点。(填两个字)",
+      "accept": [
+        "父",
+        "父亲",
+        "父级",
+        "父节点"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "父",
+        "父亲",
+        "父级",
+        "父节点"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-f04",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "fill",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-f04",
+      "type": "fill",
+      "prompt": "BeautifulSoup 中 soup.find('a') 找不到匹配元素时返回 ______ 。(填英文)",
+      "accept": [
+        "none",
+        "null"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "none",
+        "null"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-s01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "short",
+    "objective_id": "04-beautifulsoup-4",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 分析",
+    "paper_base": {
+      "id": "exm-z3-u2-s01",
+      "type": "short",
+      "prompt": "一句话说明:解析结果“多了”时,为什么先怀疑选择器过宽?(写出关键词即可)",
+      "keywords": [
+        "过宽",
+        "太宽",
+        "范围",
+        "误匹配",
+        "导航",
+        "噪音",
+        "缩小",
+        "更具体",
+        "精确"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "过宽",
+        "太宽",
+        "范围",
+        "误匹配",
+        "导航",
+        "噪音",
+        "缩小",
+        "更具体",
+        "精确"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-s02",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "short",
+    "objective_id": "05-xpath-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-s02",
+      "type": "short",
+      "prompt": "一句话说明:lxml 的 xpath() 返回列表后,取单个值前为什么要先判断是否为空?(写出关键词即可)",
+      "keywords": [
+        "空",
+        "越界",
+        "indexerror",
+        "判断",
+        "长度",
+        "为空",
+        "不存在"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "空",
+        "越界",
+        "indexerror",
+        "判断",
+        "长度",
+        "为空",
+        "不存在"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-k01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "code",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-k01",
+      "type": "code",
+      "prompt": "给定 HTML 字符串,用 BeautifulSoup 提取所有 class 为 price 的文本,转成整数存入列表 prices,再求和存入整数 total 并打印。",
+      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<div><span class='price'>12</span><span class='price'>30</span></div>\"\nsoup = BeautifulSoup(html, 'html.parser')\n\n# TODO: 提取 class='price' 的文本,转 int 存入列表 prices,再求和存入 total\nprices = []\ntotal = 0\nprint(prices, total)",
+      "check": "assert 'prices' in globals() and isinstance(prices, list), \"请把价格列表存入变量 prices\"\nassert prices == [12, 30], f\"prices 应为 [12, 30],实际 {prices}\"\nassert 'total' in globals() and total == 42, f\"total 应为 42,实际 {globals().get('total')}\"",
+      "codeChecks": [
+        "assert 'prices' in globals() and isinstance(prices, list), \"请把价格列表存入变量 prices\"",
+        "assert prices == [12, 30], f\"prices 应为 [12, 30],实际 {prices}\"",
+        "assert 'total' in globals() and total == 42, f\"total 应为 42,实际 {globals().get('total')}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-k02",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "code",
+    "objective_id": "06-single-page-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-k02",
+      "type": "code",
+      "prompt": "给定嵌套 HTML,用 BeautifulSoup 的 CSS 选择器 soup.select('div > p') 只取 div 的直接子 p 文本,去掉首尾空白后存入列表 items 并打印。",
+      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<div><p>价格</p><section><p>嵌套</p></section></div>\"\nsoup = BeautifulSoup(html, 'html.parser')\n\n# TODO: 用 soup.select('div > p') 取直接子 p 的文本,strip 后存入列表 items\nitems = []\nprint(items)",
+      "check": "assert 'items' in globals() and isinstance(items, list), \"请把结果存入列表变量 items\"\nassert items == ['价格'], f\"items 应只包含直接子元素文本 ['价格'],实际 {items}\"",
+      "codeChecks": [
+        "assert 'items' in globals() and isinstance(items, list), \"请把结果存入列表变量 items\"",
+        "assert items == ['价格'], f\"items 应只包含直接子元素文本 ['价格'],实际 {items}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-c01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-c01",
+      "type": "choice",
+      "prompt": "某站点的分页链接形如 ?page=1、?page=2、?page=3,但不知道总页数,最稳妥的翻页结束条件是?",
+      "options": [
+        "某页返回空列表,或页面不再出现“下一页”链接",
+        "固定只循环 1 次",
+        "直到 HTTP 状态码变成 404 才停",
+        "按电脑内存大小决定"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-c02",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-c02",
+      "type": "choice",
+      "prompt": "每页 20 条、用 offset 分页,第 4 页的 offset 应为?",
+      "options": [
+        "60",
+        "80",
+        "40",
+        "20"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-c03",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-c03",
+      "type": "choice",
+      "prompt": "翻页循环里给每一页的请求都包一层 try/except,主要目的是?",
+      "options": [
+        "记录失败页并继续抓取后续页,不让单页异常中断整体",
+        "让请求速度更快",
+        "绕过登录验证",
+        "自动提高并发数"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-c04",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-c04",
+      "type": "choice",
+      "prompt": "翻页抓取时设置请求间隔,下列哪种做法更合理?",
+      "options": [
+        "每页之间 sleep 1~3 秒并适当随机,遇 429 按 Retry-After 等待",
+        "间隔设为 0 尽量快",
+        "只在第一页 sleep",
+        "完全忽略响应状态码"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-c05",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "choice",
+    "objective_id": "08-multi-level-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-c05",
+      "type": "choice",
+      "prompt": "先抓列表页拿到链接、再抓详情页,最主要的原因是?",
+      "options": [
+        "列表页往往只有摘要字段,完整字段在详情页",
+        "详情页一定比列表页小",
+        "列表页无法用 requests 请求",
+        "这样一定能绕过反爬"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-c06",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "choice",
+    "objective_id": "08-multi-level-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-c06",
+      "type": "choice",
+      "prompt": "在两级抓取中,去重最合适的时机是?",
+      "options": [
+        "发详情页请求之前,判断该链接是否已抓过",
+        "全部抓完后再删除重复数据库行",
+        "入库后才发现重复再重抓",
+        "不需要去重"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-c07",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "choice",
+    "objective_id": "09-json-and-storage-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-c07",
+      "type": "choice",
+      "prompt": "JSON 接口返回 {\"data\":{\"items\":[{\"id\":1}]}} 这样的嵌套结构,解析后访问 data['items'] 更稳妥的写法是?",
+      "options": [
+        "逐层判断或用 .get 提供默认值,字段缺失时不中断",
+        "直接多层 [] 连着取,不做任何判断",
+        "用 eval 执行字符串",
+        "把整个 JSON 当字符串切片"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u3-c08",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "choice",
+    "objective_id": "09-json-and-storage-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-c08",
+      "type": "choice",
+      "prompt": "用 sqlite3 执行带参数的 INSERT,下列写法正确且安全的是?",
+      "options": [
+        "cur.execute('INSERT INTO t(name) VALUES (?)', (name,))",
+        "cur.execute('INSERT INTO t(name) VALUES (?)' % name)",
+        "cur.execute('INSERT INTO t(name) VALUES (' + name + ')')",
+        "cur.execute('INSERT INTO t(name) VALUES (?)', name)"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  }
+]

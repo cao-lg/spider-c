@@ -151,3 +151,74 @@
 **次数模型**：`attempts`(已考次数，首次=1，重做+1) ≤ `max_attempts` + `granted_extra`(教师授权加考)。首次开考默认 1 次；教师点"允许重做"在超限(+1 后 > 上限)时自动 `granted_extra+1` 并记 `attempt_granted_by`，保证重做始终有效且留痕；另有独立"授权补考+1"按钮，增加机会但不清空当前答卷。
 
 **仍属第二批（阶段 4→5，未做）**：教师端试卷管理(增删题/调题序分值/恢复默认)、期末固定卷锁定、成绩册 14 列完整交付格式与分布视图、正式考试错题回流补救清单。沿用边界：不把切屏判为作弊、不在学生端露出答案、不改判分口径、不以正式考分污染掌握度。
+
+---
+
+## 8. 第二轮优化（2026-12-18 已验证并上线）
+
+针对「正式考试」的可用性与题量质量，本轮完成 4 项：
+
+| 需求 | 落地内容 | 交付物 |
+|---|---|---|
+| 考试界面优化 | 学生端改为**单题显示**：题卡左侧「试题描述」、右侧「答题区域」；侧栏**题号导航**（当前题高亮 / 已作答绿色 ✓ / 未作答灰底，显示"已答 x / n"）；底部「上一题 / 下一题」独立分页条，**交卷按钮单独放在侧栏交卷区**（与下一题物理分离）；交卷确认会提示未作答题数 | `src/pages/exam.astro` + `src/components/exam-client.ts` + `src/styles/global.css` |
+| 出题筛选 | 抽题范围从单选「全部/单个单元」升级为**多选单元**；**知识点**可多选「只考」或「排除」；**技能点**（请求/解析/分页/反爬/存储）可多选「只考/排除」；**排除关键词**（英文整词、中文子串，只看学生可见文本，不看解析）；筛选后各题型可用题数实时联动；组卷 RPC 增第 6 参 `p_filter` 并把题池/配额/抽题全部改为筛选后口径 | `src/lib/exam-data.ts`（`filterExamPool/matchesPoolFilter/questionSkills/textMatchesKeyword`）+ `src/components/exam-admin-client.ts` + `exam.astro` + `docs/exam-build-variants-v4.sql` |
+| 题量扩充 | 题库由 315 题扩至 **465 题**（+150）：`exam-questions-extra3.ts`（unit-1/2/3 共 86 题）与 `exam-questions-extra4.ts`（unit-4/5 共 64 题），每单元六题型齐全、均 ≥89 题；`exam_bank` 新增 `skills text[]` 列并同步入库；线上 `/question-bank/` 导出同步更新 | `src/data/exam-questions-extra3.ts` / `extra4.ts`、`docs/question-bank.json` 及 chunks |
+| 试题质量检查 | `scripts/check-catalog.ts` 新增 3f 段：题干非空 ≥8 字、禁止 `...`/`…` 与待补占位、`<code>` 标签闭合、不得以标点结尾、必须有结束标点；填空题必须含空位下划线/括号；选项 ≥2 且不重复；多选正确项 ≥2。修复 12 处含省略号的残缺题干（含截图中的 `exm-03-f1` 等）并同步线上 `paper_base/objective_base` | `scripts/check-catalog.ts`、5 个题目源文件、`docs/question-bank.json` |
+
+**筛选口径一致性**：前端 `matchesPoolFilter` 与数据库 `exam_bank_matches` 同口径（单元 ∩ 只考 − 排除；技能点 = 题目 `skills` ∪ 课程技能维度；关键词只看题干/选项/accept/keywords/starter/check）。上线后以 8 组筛选组合逐一对数，结果完全一致（多单元 190、知识点只考 28、知识点排除 455、技能点只考 103、技能点排除 327、排除 re 458、排除 正则 462、组合 91）。
+
+**数据库变更**：新增函数 `exam_question_skills`、`exam_keyword_hit`、`exam_bank_matches`、6 参 `exam_build_variants`（旧 5 参已删除）；`exam_bank` 加 `skills` 列；临时导入函数已清理。
+
+**边界不变**：不把切屏判为作弊、不在学生端露出答案/解析、不改判分口径、不以正式考分污染课程掌握度。
+
+---
+
+## 9. 编辑题目（2026-12-22 已验证并上线）
+
+在「预览试卷」之外新增教师端**编辑题目**弹层：可**移除 / 替换 / 添加**题目，卷面、平行卷元信息与判分规则同步维护。
+
+| 能力 | 落地内容 | 交付物 |
+|---|---|---|
+| 移除题目 | 从当前卷（A/B/C 任一平行卷）删去该题；该题分值从满分扣除，答案规则仅在所有平行卷都不再使用时删除；最后 1 题不可移除 | 数据库 RPC `exam_paper_edit`（`remove`）、`src/components/exam-admin-client.ts` |
+| 替换题目 | 仅可替换为**同题型**候选题（沿用原题分值，可在候选题面板改分值）；旧题答案规则清理、新题答案规则写入 `exam_keys.objective`；位置不变 | `exam_paper_edit`（`replace`）+ 候选题 RPC `exam_bank_pick` |
+| 添加题目 | 从题库任意题型候选题添加到当前卷末尾；未填分值时按「同题型在卷面中的常用分值」兜底（单选 1 / 判断 1 / 多选 2 / 填空 2 / 简答 10 / 编程 10），再兜底与数据库一致 | `exam_paper_edit`（`add`，支持 `p_position` 指定位置）、`src/lib/exam-edit.ts` |
+| 候选题检索 | 面板按题型 / 单元 / 关键词筛选、分页（20/页），自动排除当前卷已有题；显示单元、难度、知识点与答案摘要（教师视图） | `exam_bank_pick`（仅教师）、`exam-admin-client.ts` 编辑面板 |
+| 口径一致性 | 每次改题后重算：`exams.paper`（同步 A 卷）、`variants[i].paper/questionIds/mix/objectives/repeat`、`exam_keys.objective/total_score`；并行卷同一题分值须一致，冲突时明确报错 | `docs/exam-paper-edit.sql`、`exam_paper_edit` |
+| 改卷锁 | 已有 `exam_sessions` 或 `exam_submissions` 的考试锁定：前端仅可查看并提示，数据库 RPC 拒绝改卷，避免学生答卷与卷面/判分不一致 | `exam_paper_edit` 校验 + 编辑弹层打开时检查 |
+
+**验证**：`npm run verify` 全过（`check` / `check:tasks` / `typecheck` / `test` 162 项 / `build`）；新增 `tests/unit/exam-edit.test.ts`（默认分值、题目元信息、卷面汇总）。数据库侧用临时自测函数走通「多平行卷 add→替换→移除」「单卷 add→替换题型校验→移除」「开考锁定」，测试数据与临时函数已清理。
+
+**边界不变**：学生端仍只拿卷面快照，不含答案/解析；`exam_bank` 仍不可被学生直接读取；不改判分口径。
+
+---
+
+## 10. 答题界面全屏改版与登录信息调整（2026-12-22 已验证并上线）
+
+按教师反馈对答题界面与全站登录条做 7 项调整：
+
+| # | 需求 | 落地内容 | 交付物 |
+|---|---|---|---|
+| 1 | 不再显示 uid 横幅；登录信息后显示姓名学号 | 登录后隐藏 `#auth-uid-box`（保留隐藏节点承载 uid，供「复制 uid」按钮复制给教师登记权限；剪贴板被拒时改用对话框）；登录条只显示「已登录 · 姓名 · 学号」，未绑定档案时只显示「已登录」，不再露出 `wu:…` 前缀；绑定/解绑档案后立即刷新 | `src/components/auth-client.ts`、`src/layouts/Site.astro` |
+| 2 | 考试界面显示姓名、学号 | 答题顶部信息栏显示「姓名 / 学号」；规则确认页新增「考生」一行；`refresh()` 读取 `student_profiles` 的 `real_name / student_no / class_id` | `src/components/exam-client.ts`、`src/pages/exam.astro` |
+| 3 | 自适应屏幕、用满全屏 | 答题态给 `body` 加 `exam-running`，`#exam-runner` 改为 `position: fixed; inset: 0; height: 100dvh` 的弹性布局，答题区随视口伸缩 | `src/styles/global.css` |
+| 4 | 考试之外的说明和栏目一律不显示 | 答题态隐藏站点页眉 / 导航 / 页脚 / 登录条 / 身份横幅 / 页面标题与说明文字，只保留答题器；答题提示文案精简为必要状态（恢复作答 / 报错 / 时间到） | `exam-client.ts`（`setExamFocus`）、`global.css` |
+| 5 | 题号导航不占空间 | 左侧 5 列网格导航改为顶部**单行横向滚动题号条**（当前题描边、已作答绿底 + 圆点、右侧显示已答进度），自动把当前题号滚入视野 | `exam.astro`、`exam-client.ts`（`showQuestion`）、`global.css` |
+| 6 | 答题区域太小，尤其编程 | 题面与作答区均撑满剩余高度；简答题作答框随区域拉高；编程题改用 **CodeMirror 6**（行号、Python 语法高亮、括号匹配、自动缩进、撤销栈、中文输入法、Tab 缩进、Ctrl+Enter 运行判分），编辑器填满右侧并允许在编辑器内拖选文本（复制/剪切仍被全局拦截） | 新增 `src/components/exam-code-editor.ts`、`exam-client.ts`（`getCodeValue/setCodeValue/destroyCodeEditors`）、`package.json`（`codemirror` 等） |
+| 7 | 答题界面只要 4 栏 | ① 顶栏：考试名称 / 题量满分 / 倒计时 / 姓名 / 学号 / 交卷（与「下一题」物理分离）；② 题号导航条；③ 左侧题目信息（题号、题型、分值、题干）；④ 右侧答题区 + 底部「上一题 / 下一题」 | `exam.astro`、`exam-client.ts`、`global.css` |
+
+**兼容性**：卷面收集、心跳备份、续答恢复、判分与提交口径不变；旧结构 textarea 仍作兜底；考试 ID 选择器（`#exam-form`、`#exam-timer`、`#exam-submit` 等）保持不变。`npm run verify` 全过（162 项单测），已重建 `crawler-course-publish` 并发布。
+
+---
+
+## 11. 逐题回看修复 + 交卷后看解析（2026-12-22 已验证并上线）
+
+**问题**：① 学生交卷后（或刷新/从列表进入）点「查看回看」只看到分数、题目列表空白——旧 `showFeedback` 依赖答题时的 `displayPaper`（刷新后为空），且用 `exams.paper`（仅 A 卷）去对 B/C 卷考生；② 回看只返回对错，不返回正确答案与解析；③ 综合测验没有「交卷后可看解析」选项。
+
+| 改动 | 内容 | 交付物 |
+|---|---|---|
+| 回看 RPC v3 | `exam_feedback` 按 `exam_submissions.variant` 定位考生实际平行卷，返回脱敏题面 `paper`、作答原文 `answers`、仅本人卷面的逐题 `items`；`reveal_mode` 新增 `after_explain`（交卷后公布对错+正确答案+解析）；`scheduled` 到点后同样公布答案解析；`never` 仍只给总分。允许时 item 附带 `answer / mode / explanation`；未允许时不返回任何逐题信息 | `docs/exam-review-v3.sql`（线上已执行） |
+| 回看页面重写 | 不再依赖 `displayPaper`；从 RPC 取卷面/作答/对错渲染；逐题显示题号/题型/对错/得分、题干、你的作答（编程题回显提交代码）、「显示答案解析」勾选（默认开，可关）、「只看未全对题」筛选；允许解析时列出选项并标出正确项/你的选择、正确答案、解析（服务端 `explanation` 优先，空则用公开题库解析 `questionExplanation` 兜底） | `src/components/exam-client.ts`、`src/lib/exam-data.ts`、`src/styles/global.css` |
+| 解析公布选项 | 创建考试表单「交卷后解析公布」新增默认项 **交卷后公布对错与解析**；`after_submit` 明确为「只公布对错(不含解析)」；`scheduled` 到点公布答案解析；`never` 只给分 | `src/pages/exam.astro`、`src/lib/exam-formality.ts`（`RevealMode` / `canRevealExplanation` / `revealText`）、`tests/unit/exam-formality.test.ts` |
+| 已有考试可改设置 | 教师端试卷列表新增「解析公布」列与「解析设置」按钮，弹层可把任一场改为 4 种模式之一（定时公布需填时间）；保存后即时生效并通知学生端刷新。已把 3 场已发布综合测验（53/57/58）从 `after_submit` 调整为 `after_explain`；59 保持教师原定的定时公布 | `src/components/exam-admin-client.ts`、`src/pages/exam.astro` |
+
+**验证**：数据库用临时自测函数以学生 uid 调 `exam_feedback`：exam 58（C 卷）返回 49 题卷面、49 条逐题、`showAnswer=true` 且含 `answer`；临时改 `after_explain` 验证通过后已还原/清理。`npm run verify` 全过（163 项单测），重建 `crawler-course-publish` 零差异并发布上线。

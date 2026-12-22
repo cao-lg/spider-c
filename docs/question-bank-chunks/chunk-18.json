@@ -1,0 +1,513 @@
+[
+  {
+    "id": "exm-z3-u1-s02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "short",
+    "objective_id": "02-http-basics-2",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-s02",
+      "type": "short",
+      "prompt": "一句话说明 HTTP 状态码 401 与 403 的区别(写出关键词即可)",
+      "keywords": [
+        "认证",
+        "登录",
+        "身份",
+        "未登录",
+        "权限",
+        "禁止",
+        "无权"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "认证",
+        "登录",
+        "身份",
+        "未登录",
+        "权限",
+        "禁止",
+        "无权"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-s03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "short",
+    "objective_id": "03-requests-basics-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-s03",
+      "type": "short",
+      "prompt": "一句话说明 resp.content 与 resp.text 各适合什么场景(写出关键词即可)",
+      "keywords": [
+        "字节",
+        "二进制",
+        "图片",
+        "文件",
+        "文本",
+        "编码",
+        "乱码"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "字节",
+        "二进制",
+        "图片",
+        "文件",
+        "文本",
+        "编码",
+        "乱码"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-k01",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "code",
+    "objective_id": "02-http-basics-4",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-k01",
+      "type": "code",
+      "prompt": "给定响应头字符串 header = 'Content-Type: text/html; charset=gbk',请提取 charset= 后面的编码名(如 gbk)存入字符串变量 charset 并打印。",
+      "starter": "header = 'Content-Type: text/html; charset=gbk'\n\n# TODO: 提取 charset= 后面的编码名存入变量 charset\ncharset = ''\nprint(charset)",
+      "check": "assert 'charset' in globals() and isinstance(charset, str), \"请把编码名存入字符串变量 charset\"\nassert charset.strip().lower() == 'gbk', f\"charset 应为 gbk,实际 {charset!r}\"",
+      "codeChecks": [
+        "assert 'charset' in globals() and isinstance(charset, str), \"请把编码名存入字符串变量 charset\"",
+        "assert charset.strip().lower() == 'gbk', f\"charset 应为 gbk,实际 {charset!r}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u1-k02",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "code",
+    "objective_id": "03-requests-basics-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-k02",
+      "type": "code",
+      "prompt": "给定查询参数字典 params,用 urllib.parse.urlencode 把它拼到 base 后面,形成完整 URL 存入变量 url 并打印(不要使用 requests)。",
+      "starter": "from urllib.parse import urlencode\n\nbase = 'https://example.com/search'\nparams = {'q': '爬虫', 'page': 2}\n\n# TODO: 拼成 https://example.com/search?q=...&page=2 存入变量 url\nurl = ''\nprint(url)",
+      "check": "assert 'url' in globals() and isinstance(url, str), \"请把完整 URL 存入字符串变量 url\"\nassert url.startswith('https://example.com/search?'), \"url 应以 base 加问号开头\"\nassert 'page=2' in url and 'q=' in url and ' ' not in url, \"查询参数应被 urlencode 正确编码\"",
+      "codeChecks": [
+        "assert 'url' in globals() and isinstance(url, str), \"请把完整 URL 存入字符串变量 url\"",
+        "assert url.startswith('https://example.com/search?'), \"url 应以 base 加问号开头\"",
+        "assert 'page=2' in url and 'q=' in url and ' ' not in url, \"查询参数应被 urlencode 正确编码\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "3"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-c01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-c01",
+      "type": "choice",
+      "prompt": "在 HTML 树中,<div><span>价格</span></div> 里 span 与 div 的关系是?",
+      "options": [
+        "span 是 div 的子节点,div 是 span 的父节点",
+        "span 是 div 的兄弟节点",
+        "div 是 span 的子节点",
+        "两者没有层级关系"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-c02",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-c02",
+      "type": "choice",
+      "prompt": "HTML 文档里 <head> 与 <body> 通常是什么关系?",
+      "options": [
+        "互为兄弟节点,同属 html 的子节点",
+        "父子节点,head 是 body 的父节点",
+        "它们是同一个节点",
+        "兄弟节点,但 body 是 head 的子节点"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-c03",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-c03",
+      "type": "choice",
+      "prompt": "用 BeautifulSoup 按 CSS 类名查找时写成 soup.find('div', class_='item'),这里用 class_ 的原因是?",
+      "options": [
+        "class 是 Python 关键字,不能直接作为关键字参数名",
+        "BeautifulSoup 只认 class_ 这个写法",
+        "class_ 是用来匹配 id 的",
+        "两者没有区别,只是个人习惯"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-c04",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-c04",
+      "type": "choice",
+      "prompt": "CSS 选择器中 #main 表示选中什么?",
+      "options": [
+        "id 为 main 的元素",
+        "class 为 main 的元素",
+        "所有 main 标签",
+        "main 的直接子元素"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-c05",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-c05",
+      "type": "choice",
+      "prompt": "节点可能没有 href 属性,取属性时不想因缺失而抛异常,较稳妥的写法是?",
+      "options": [
+        "tag.get('href')",
+        "tag['href']",
+        "tag.attrs()",
+        "tag.text"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-c06",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "choice",
+    "objective_id": "05-xpath-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-c06",
+      "type": "choice",
+      "prompt": "XPath 表达式 //div[@class='item'] 中方括号 [@class='item'] 的作用是?",
+      "options": [
+        "谓词:只保留 class 属性等于 item 的 div",
+        "取出 div 的 class 属性值",
+        "给表达式添加注释",
+        "把 div 替换成 item"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-c07",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "choice",
+    "objective_id": "05-xpath-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-c07",
+      "type": "choice",
+      "prompt": "lxml 中 html.xpath('//li') 返回空列表 [],最可能的原因是?",
+      "options": [
+        "文档里没有匹配 //li 的节点",
+        "XPath 语法一定写错了",
+        "lxml 不能解析 HTML",
+        "Python 没有安装成功"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-c08",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "choice",
+    "objective_id": "06-single-page-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-c08",
+      "type": "choice",
+      "prompt": "用 csv.writer 写一条字段里本身带逗号的数据,结果会是?",
+      "options": [
+        "该字段被双引号包裹,保证读取时仍是一列",
+        "该字段被直接截断",
+        "程序必然报错",
+        "逗号被自动删除"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-t01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-t01",
+      "type": "truefalse",
+      "prompt": "BeautifulSoup 把 HTML 解析成一棵节点树,可以按父子、兄弟关系逐层查找元素。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-t02",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-t02",
+      "type": "truefalse",
+      "prompt": "soup.select('div.item span') 与 soup.select('div.item > span') 选出的元素完全相同。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-t03",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-t03",
+      "type": "truefalse",
+      "prompt": "soup.find_all('li') 在页面没有任何 li 时返回 None。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-t04",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-t04",
+      "type": "truefalse",
+      "prompt": "BeautifulSoup 中 class 属于多值属性,tag.get('class') 一般返回由各个类名组成的列表。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-t05",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "truefalse",
+    "objective_id": "05-xpath-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-t05",
+      "type": "truefalse",
+      "prompt": "XPath 的 /html/body/div 从根节点开始逐级匹配,路径中的每一步都必须直接对应。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-t06",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "truefalse",
+    "objective_id": "05-xpath-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-t06",
+      "type": "truefalse",
+      "prompt": "XPath 谓词 [1] 表示第一个元素,下标从 0 开始计数。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-t07",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "truefalse",
+    "objective_id": "06-single-page-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-t07",
+      "type": "truefalse",
+      "prompt": "采集结果一条都没有时,优先打印页面 HTML 与状态码并检查选择器命中数,比直接加长 sleep 更有效。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  },
+  {
+    "id": "exm-z3-u2-t08",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "truefalse",
+    "objective_id": "06-single-page-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-t08",
+      "type": "truefalse",
+      "prompt": "用 csv 模块写 CSV 比手工用逗号拼接字符串更能正确处理含逗号、引号和换行的字段。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    }
+  }
+]

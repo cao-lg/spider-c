@@ -18,12 +18,31 @@ import { estimateDifficulty, type DifficultyMix } from './difficulty.ts';
 import { examQuestions } from '../data/exam-questions.ts';
 import { examQuestionsExtra } from '../data/exam-questions-extra.ts';
 import { examQuestionsExtra2 } from '../data/exam-questions-extra2.ts';
-import { units } from '../data/course.ts';
+import { examQuestionsExtra3 } from '../data/exam-questions-extra3.ts';
+import { examQuestionsExtra4 } from '../data/exam-questions-extra4.ts';
+import { units, lessons, skillDomains } from '../data/course.ts';
+import { designList } from '../data/design.ts';
 import { splitCheckPoints } from './check-points.ts';
 
 export { splitCheckPoints };
 
-const ALL_QUESTIONS = [...conceptQuestions, ...examQuestions, ...examQuestionsExtra, ...examQuestionsExtra2];
+export const ALL_QUESTIONS = [
+  ...conceptQuestions,
+  ...examQuestions,
+  ...examQuestionsExtra,
+  ...examQuestionsExtra2,
+  ...examQuestionsExtra3,
+  ...examQuestionsExtra4,
+];
+
+/** 公开题库的文字解析索引(逐题回看允许看解析时使用;服务端返回的 explanation 优先) */
+const EXPLANATION_BY_ID = new Map<string, string>(
+  ALL_QUESTIONS.map((q) => [q.id, ((q as { explanation?: string }).explanation ?? '').trim()]),
+);
+
+export function questionExplanation(id: string): string {
+  return EXPLANATION_BY_ID.get(id) ?? '';
+}
 
 export type ExamQuestionType = 'choice' | 'truefalse' | 'multi' | 'fill' | 'short' | 'code';
 
@@ -76,6 +95,148 @@ export function unitOptions(): { id: string; label: string }[] {
   ];
 }
 
+/** 抽题范围筛选(教师端多选):单元、知识点、技能点都能选,既能"只考所选"也能"排除所选"。 */
+export interface ExamPoolFilter {
+  /** 多选单元 id;空/未提供 = 全部单元 */
+  units?: string[];
+  /** 只考这些知识点(objectiveId);空 = 不限 */
+  objectives?: string[];
+  /** 排除这些知识点(objectiveId) */
+  excludeObjectives?: string[];
+  /** 只考这些技能点(命中任一) */
+  skills?: string[];
+  /** 排除这些技能点(题目涉及任一即排除) */
+  excludeSkills?: string[];
+  /** 排除关键词:命中题干/选项/代码/解析/知识点描述的题直接剔除(ASCII 词按整词匹配,如 re 不会误杀 requests) */
+  excludeKeywords?: string[];
+}
+
+const skillSet = new Set<string>(skillDomains as readonly string[]);
+const lessonSkillMap = new Map(lessons.map((l) => [l.id, l.skills]));
+const objectiveLessonMap = new Map<string, string>();
+for (const d of designList) {
+  for (const o of d.objectives) {
+    objectiveLessonMap.set(o.id, d.lessonId);
+  }
+}
+const lessonOrderMap = new Map(lessons.map((l, i) => [l.id, i]));
+
+/**
+ * 题目的技能点 = 题目自身 skills ∪ 所属课程涉及的技能维度。
+ * 题目上的 skills 多数为空,课程元数据里才登记了"这一课练哪些技能";
+ * 两者取并集既能覆盖标注完整的题,也不让未标注的题在技能筛选时凭空消失。
+ */
+export function questionSkills(q: { lessonId?: string; skills?: string[] }): string[] {
+  const out = new Set<string>();
+  for (const s of q.skills ?? []) if (typeof s === 'string' && s.trim()) out.add(s.trim());
+  for (const s of lessonSkillMap.get(q.lessonId ?? '') ?? []) out.add(s);
+  return [...out];
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** ASCII 词(如 re / XPath / re.findall)按整词边界匹配,避免 re 误伤 requests、return;中文按子串。 */
+export function textMatchesKeyword(text: string, keyword: string): boolean {
+  const k = keyword.trim();
+  if (!k) return false;
+  if (/^[A-Za-z0-9_+#.]+$/.test(k)) {
+    const re = new RegExp(`\\b${escapeRegExp(k)}\\b`, 'i');
+    return re.test(text);
+  }
+  return text.toLowerCase().includes(k.toLowerCase());
+}
+
+/**
+ * 关键词筛选看的文本:学生可见的题干 + 选项 + 可接受答案/关键词 + 代码/判分脚本。
+ * 刻意不看解析与教师批注 —— 解析里出现"正则"只是讲解对比,不代表这道题考了正则。
+ * 与数据库 exam_bank_matches 的 v_text 口径保持一致。
+ */
+export function questionSearchText(q: {
+  prompt?: string;
+  options?: string[];
+  accept?: string[];
+  keywords?: string[];
+  starter?: string;
+  check?: string;
+}): string {
+  return [
+    q.prompt,
+    ...(q.options ?? []),
+    ...(q.accept ?? []),
+    ...(q.keywords ?? []),
+    q.starter,
+    q.check,
+  ]
+    .filter((v): v is string => typeof v === 'string' && v.length > 0)
+    .join('\n');
+}
+
+type FilterableQuestion = (typeof ALL_QUESTIONS)[number];
+
+/** 单题是否通过筛选(各条件取交集:单元 ∩ 知识点 ∩ 技能点 ∩ 非排除项) */
+export function matchesPoolFilter(q: FilterableQuestion, filter?: ExamPoolFilter): boolean {
+  if (!filter) return true;
+  const unitsFilter = (filter.units ?? []).filter(Boolean);
+  if (unitsFilter.length > 0 && !unitsFilter.includes(q.unitId)) return false;
+  const objectiveId = q.objectiveId ?? '';
+  const includeObj = (filter.objectives ?? []).filter(Boolean);
+  if (includeObj.length > 0 && !includeObj.includes(objectiveId)) return false;
+  if ((filter.excludeObjectives ?? []).includes(objectiveId)) return false;
+  const skills = questionSkills(q);
+  const includeSkill = (filter.skills ?? []).filter(Boolean);
+  if (includeSkill.length > 0 && !skills.some((s) => includeSkill.includes(s))) return false;
+  const excludeSkill = (filter.excludeSkills ?? []).filter(Boolean);
+  if (excludeSkill.length > 0 && skills.some((s) => excludeSkill.includes(s))) return false;
+  const kws = (filter.excludeKeywords ?? []).map((k) => k.trim()).filter(Boolean);
+  if (kws.length > 0) {
+    const text = questionSearchText(q as Parameters<typeof questionSearchText>[0]);
+    for (const kw of kws) if (textMatchesKeyword(text, kw)) return false;
+  }
+  return true;
+}
+
+/** 当前筛选条件下可抽的全部题目 */
+export function filterExamPool(filter?: ExamPoolFilter, unitId = ''): typeof ALL_QUESTIONS {
+  const unitsFilter = filter?.units?.filter(Boolean) ?? [];
+  const effectiveUnits = unitsFilter.length > 0 ? unitsFilter : unitId ? [unitId] : [];
+  return ALL_QUESTIONS.filter(
+    (q) => (effectiveUnits.length === 0 || effectiveUnits.includes(q.unitId)) && matchesPoolFilter(q, filter),
+  );
+}
+
+/** 知识点选项(按单元/课程顺序),供教师端多选 */
+export function objectiveOptions(): { id: string; statement: string; lessonId: string; unitId: string }[] {
+  const unitIndex = new Map(units.map((u, i) => [u.id, i]));
+  const lessonUnit = new Map(lessons.map((l) => [l.id, l.unitId]));
+  const list = designList.flatMap((d) =>
+    d.objectives.map((o) => ({
+      id: o.id,
+      statement: o.statement,
+      lessonId: d.lessonId,
+      unitId: lessonUnit.get(d.lessonId) ?? '',
+    })),
+  );
+  return list.sort(
+    (a, b) =>
+      (unitIndex.get(a.unitId) ?? 99) - (unitIndex.get(b.unitId) ?? 99) ||
+      (lessonOrderMap.get(a.lessonId) ?? 99) - (lessonOrderMap.get(b.lessonId) ?? 99),
+  );
+}
+
+/** 技能点选项(课程元数据里登记的五个技能维度) */
+export function skillOptions(): string[] {
+  return [...skillDomains];
+}
+
+/** 供测试/界面展示:知识点 id -> 所属课程 */
+export function lessonOfObjective(objectiveId: string): string {
+  return objectiveLessonMap.get(objectiveId) ?? '';
+}
+
+export { skillSet as knownSkills };
+
 /** 题型配比:每个题型的抽题数量,0 表示该题型不抽。 */
 export type ExamTypePlan = Partial<Record<ExamQuestionType, number>>;
 
@@ -92,10 +253,9 @@ export const DEFAULT_POINTS_BY_TYPE: Required<ExamPointsPlan> = {
 };
 
 /** 各题型题库可用题数(按抽题范围过滤),供教师端表单显示上限。 */
-export function countQuestionsByType(unitId: string): Record<ExamQuestionType, number> {
+export function countQuestionsByType(unitId: string, filter?: ExamPoolFilter): Record<ExamQuestionType, number> {
   const out: Record<ExamQuestionType, number> = { choice: 0, truefalse: 0, multi: 0, fill: 0, short: 0, code: 0 };
-  for (const q of ALL_QUESTIONS) {
-    if (unitId && q.unitId !== unitId) continue;
+  for (const q of filterExamPool(filter, unitId)) {
     out[q.type as ExamQuestionType] += 1;
   }
   return out;
@@ -105,7 +265,7 @@ export function countQuestionsByType(unitId: string): Record<ExamQuestionType, n
  * 按「题型 × 难度」统计可用题数,供教师端在组卷前预估难度构成。
  * 只用于提示:真正抽题在数据库里,题库被人工改判后这里的估算会略有偏差。
  */
-export function countQuestionsByDifficulty(unitId: string): Record<ExamQuestionType, DifficultyMix> {
+export function countQuestionsByDifficulty(unitId: string, filter?: ExamPoolFilter): Record<ExamQuestionType, DifficultyMix> {
   const out: Record<ExamQuestionType, DifficultyMix> = {
     choice: { 1: 0, 2: 0, 3: 0 },
     truefalse: { 1: 0, 2: 0, 3: 0 },
@@ -114,8 +274,7 @@ export function countQuestionsByDifficulty(unitId: string): Record<ExamQuestionT
     short: { 1: 0, 2: 0, 3: 0 },
     code: { 1: 0, 2: 0, 3: 0 },
   };
-  for (const q of ALL_QUESTIONS) {
-    if (unitId && q.unitId !== unitId) continue;
+  for (const q of filterExamPool(filter, unitId)) {
     const bucket = out[q.type as ExamQuestionType];
     if (!bucket) continue;
     bucket[estimateDifficulty({ type: q.type, level: q.level }).difficulty] += 1;
@@ -173,8 +332,9 @@ export function buildPaper(
   pointsPerQuestion: number,
   plan?: ExamTypePlan,
   pointsByType?: ExamPointsPlan,
+  filter?: ExamPoolFilter,
 ): BuiltPaper {
-  const pool = ALL_QUESTIONS.filter((q) => (!unitId || q.unitId === unitId));
+  const pool = filterExamPool(filter, unitId);
   const hasPlan = plan && Object.values(plan).some((n) => (n ?? 0) > 0);
   const picked = hasPlan
     ? pickByPlan(pool, Math.max(1, Math.min(count, pool.length)), plan!)
@@ -318,6 +478,7 @@ export function buildVariants(
   plan: ExamTypePlan | undefined,
   variantCount: number,
   pointsByType?: ExamPointsPlan,
+  filter?: ExamPoolFilter,
 ): { variants: PaperVariant[]; objective: Record<string, ObjectiveRule>; total: number } {
   const n = Math.max(1, Math.min(5, variantCount));
   const variants: PaperVariant[] = [];
@@ -326,7 +487,7 @@ export function buildVariants(
   let maxTotal = 0;
 
   for (let v = 0; v < n; v += 1) {
-    const built = buildPaperAvoiding(unitId, count, pointsPerQuestion, plan, globalUsed, pointsByType);
+    const built = buildPaperAvoiding(unitId, count, pointsPerQuestion, plan, globalUsed, pointsByType, filter);
     variants.push({
       label: variantLabel(v),
       paper: built.paper,
@@ -350,8 +511,9 @@ function buildPaperAvoiding(
   plan: ExamTypePlan | undefined,
   globalUsed: Set<string>,
   pointsByType?: ExamPointsPlan,
+  filter?: ExamPoolFilter,
 ): BuiltPaper {
-  const fullPool = ALL_QUESTIONS.filter((q) => (!unitId || q.unitId === unitId));
+  const fullPool = filterExamPool(filter, unitId);
   const want = Math.max(1, Math.min(count, fullPool.length));
   const pickFrom = (pool: typeof ALL_QUESTIONS): typeof ALL_QUESTIONS => {
     const hasPlan = plan && Object.values(plan).some((n) => (n ?? 0) > 0);

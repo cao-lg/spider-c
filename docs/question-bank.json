@@ -319,7 +319,7 @@
     "paper_base": {
       "id": "q-03-2",
       "type": "choice",
-      "prompt": "先用 <code>requests.post(login_url, ...)</code> 登录成功,紧接着 <code>requests.get(profile_url)</code> 却返回未登录。原因是?",
+      "prompt": "先用 <code>requests.post(login_url, data=payload)</code> 登录成功,紧接着用 <code>requests.get(profile_url)</code> 访问个人页却返回未登录。原因是?",
       "options": [
         "服务器把你的 IP 封了",
         "两次调用是两个独立会话,第二次没有携带登录拿到的 Cookie",
@@ -345,7 +345,7 @@
         "请求"
       ],
       "anchor": "五、Session",
-      "prompt": "先用 <code>requests.post(login_url, ...)</code> 登录成功,紧接着 <code>requests.get(profile_url)</code> 却返回未登录。原因是?",
+      "prompt": "先用 <code>requests.post(login_url, data=payload)</code> 登录成功,紧接着用 <code>requests.get(profile_url)</code> 访问个人页却返回未登录。原因是?",
       "options": [
         "服务器把你的 IP 封了",
         "两次调用是两个独立会话,第二次没有携带登录拿到的 Cookie",
@@ -5349,7 +5349,7 @@
     "paper_base": {
       "id": "q-09-8",
       "type": "truefalse",
-      "prompt": "要让 SQLite 的 <code>INSERT ... ON CONFLICT(item_id) DO UPDATE</code>(UPSERT)真正生效,表结构上必须让 item_id 具备主键或唯一索引约束。"
+      "prompt": "在 SQLite 中,用 <code>ON CONFLICT(item_id) DO UPDATE</code> 子句实现“冲突即更新”(UPSERT)时,表结构上必须让 item_id 具备主键或唯一索引约束。"
     },
     "objective_base": {
       "mode": "set",
@@ -5369,7 +5369,7 @@
         "存储"
       ],
       "anchor": "UPSERT 前提",
-      "prompt": "要让 SQLite 的 <code>INSERT ... ON CONFLICT(item_id) DO UPDATE</code>(UPSERT)真正生效,表结构上必须让 item_id 具备主键或唯一索引约束。",
+      "prompt": "在 SQLite 中,用 <code>ON CONFLICT(item_id) DO UPDATE</code> 子句实现“冲突即更新”(UPSERT)时,表结构上必须让 item_id 具备主键或唯一索引约束。",
       "answer": [
         "T"
       ],
@@ -8644,7 +8644,7 @@
     "paper_base": {
       "id": "exm-03-f1",
       "type": "fill",
-      "prompt": "requests 中,通过 <code>requests.get(url, ______=..., timeout=10)</code> 传入键值对形式的请求参数。",
+      "prompt": "requests 中,要把字典形式的查询参数附加到 URL 上,应使用 <code>requests.get(url, ______=query, timeout=10)</code> 中的哪个关键字参数?(填英文参数名)",
       "accept": [
         "params"
       ]
@@ -8664,7 +8664,7 @@
       "level": "understand",
       "points": 5,
       "anchor": "四、设置请求头",
-      "prompt": "requests 中,通过 <code>requests.get(url, ______=..., timeout=10)</code> 传入键值对形式的请求参数。",
+      "prompt": "requests 中,要把字典形式的查询参数附加到 URL 上,应使用 <code>requests.get(url, ______=query, timeout=10)</code> 中的哪个关键字参数?(填英文参数名)",
       "accept": [
         "params"
       ],
@@ -9038,7 +9038,7 @@
     "paper_base": {
       "id": "exm-06-c1",
       "type": "code",
-      "prompt": "给定一个表格 HTML,用 BeautifulSoup 把它每一行的书名与价格提取并配对,存入列表 <code>rows</code>(每个元素是 <code>{\"title\": ..., \"price\": ...}</code>)。",
+      "prompt": "给定一个表格 HTML,用 BeautifulSoup 把它每一行的书名与价格提取并配对,存入列表 <code>rows</code>(每个元素是形如 <code>{\"title\": 书名, \"price\": 价格}</code> 的字典)。",
       "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<table><tr><td>Java</td><td>59</td></tr><tr><td>Python</td><td>69</td></tr></table>\"\nsoup = BeautifulSoup(html, \"html.parser\")\n\n# TODO: 遍历表格行,把书名/价格配对存入 rows\n# rows = []\nprint(\"rows:\", rows)",
       "check": "_expect = [{\"title\": \"Java\", \"price\": \"59\"}, {\"title\": \"Python\", \"price\": \"69\"}]\nassert 'rows' in globals() and isinstance(rows, list), \"请把每行数据存入 rows\"\nassert rows == _expect, f\"应为 {_expect},实际 {rows}\"",
       "codeChecks": [
@@ -9061,7 +9061,7 @@
       "level": "apply",
       "points": 10,
       "anchor": "三、提取字段",
-      "prompt": "给定一个表格 HTML,用 BeautifulSoup 把它每一行的书名与价格提取并配对,存入列表 <code>rows</code>(每个元素是 <code>{\"title\": ..., \"price\": ...}</code>)。",
+      "prompt": "给定一个表格 HTML,用 BeautifulSoup 把它每一行的书名与价格提取并配对,存入列表 <code>rows</code>(每个元素是形如 <code>{\"title\": 书名, \"price\": 价格}</code> 的字典)。",
       "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<table><tr><td>Java</td><td>59</td></tr><tr><td>Python</td><td>69</td></tr></table>\"\nsoup = BeautifulSoup(html, \"html.parser\")\n\n# TODO: 遍历表格行,把书名/价格配对存入 rows\n# rows = []\nprint(\"rows:\", rows)",
       "check": "_expect = [{\"title\": \"Java\", \"price\": \"59\"}, {\"title\": \"Python\", \"price\": \"69\"}]\nassert 'rows' in globals() and isinstance(rows, list), \"请把每行数据存入 rows\"\nassert rows == _expect, f\"应为 {_expect},实际 {rows}\"",
       "explanation": "遍历 <code>soup.find_all(\"tr\")</code>,用 <code>td</code> 依次取书名与价格。",
@@ -15773,7 +15773,7 @@
     "paper_base": {
       "id": "exm-y2-c13",
       "type": "code",
-      "prompt": "给定 HTML 字符串 <code>html</code>,用 <code>re.sub</code> 去掉所有类似 <code>&lt;...&gt;</code> 的标签,得到纯文本存入 <code>plain</code> 并打印。",
+      "prompt": "给定 HTML 字符串 <code>html</code>,用 <code>re.sub</code> 去掉其中所有尖括号 HTML 标签(如 <code>&lt;div&gt;</code>、<code>&lt;/p&gt;</code>),得到纯文本存入 <code>plain</code> 并打印。",
       "starter": "import re\nhtml = \"<div><p>标题</p><p>正文</p></div>\"\n\n# TODO: 用 re.sub 把 < 开头、> 结尾的标签替换为空串,纯文本存入 plain\n# plain = ...\nprint(plain)",
       "check": "assert 'plain' in globals() and isinstance(plain, str), \"请把纯文本存入字符串 plain\"\nassert plain == '标题正文', f\"plain 应为 '标题正文',实际 {plain!r}\"",
       "codeChecks": [
@@ -15796,7 +15796,7 @@
       "points": 10,
       "objectiveId": "10-dynamic-pages-1",
       "anchor": "一、动态页面判断",
-      "prompt": "给定 HTML 字符串 <code>html</code>,用 <code>re.sub</code> 去掉所有类似 <code>&lt;...&gt;</code> 的标签,得到纯文本存入 <code>plain</code> 并打印。",
+      "prompt": "给定 HTML 字符串 <code>html</code>,用 <code>re.sub</code> 去掉其中所有尖括号 HTML 标签(如 <code>&lt;div&gt;</code>、<code>&lt;/p&gt;</code>),得到纯文本存入 <code>plain</code> 并打印。",
       "starter": "import re\nhtml = \"<div><p>标题</p><p>正文</p></div>\"\n\n# TODO: 用 re.sub 把 < 开头、> 结尾的标签替换为空串,纯文本存入 plain\n# plain = ...\nprint(plain)",
       "check": "assert 'plain' in globals() and isinstance(plain, str), \"请把纯文本存入字符串 plain\"\nassert plain == '标题正文', f\"plain 应为 '标题正文',实际 {plain!r}\"",
       "explanation": "用匹配尖括号标签的正则把整段替换为空串即可去掉所有标签。",
@@ -16095,6 +16095,7040 @@
       "check": "assert 'todo' in globals() and isinstance(todo, list), \"请把结果存入列表 todo\"\nassert todo == ['/p/3', '/p/4'], f\"todo 不符: {todo}\"",
       "explanation": "用 <code>[u for u in candidates if u not in crawled]</code> 过滤出未抓取项。",
       "skills": []
+    }
+  },
+  {
+    "id": "exm-z3-u1-c01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "choice",
+    "objective_id": "01-environment-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-c01",
+      "type": "choice",
+      "prompt": "在项目目录下创建名为 .venv 的虚拟环境,应执行的命令是?",
+      "options": [
+        "python -m venv .venv",
+        "pip install venv",
+        "python create-venv .venv",
+        "conda install .venv"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-c01",
+      "lessonId": "01-environment",
+      "unitId": "unit-1",
+      "objectiveId": "01-environment-1",
+      "type": "choice",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、虚拟环境",
+      "prompt": "在项目目录下创建名为 .venv 的虚拟环境,应执行的命令是?",
+      "options": [
+        "python -m venv .venv",
+        "pip install venv",
+        "python create-venv .venv",
+        "conda install .venv"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "python -m venv .venv 用标准库 venv 在项目内创建隔离环境;pip install venv 并不是创建环境的命令。",
+      "skills": [],
+      "misconception": "venv-command"
+    }
+  },
+  {
+    "id": "exm-z3-u1-c02",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "choice",
+    "objective_id": "01-environment-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-c02",
+      "type": "choice",
+      "prompt": "创建了虚拟环境但还没有激活时,直接执行 pip install requests 通常会怎样?",
+      "options": [
+        "装进全局 Python 环境,项目虚拟环境里并没有这个包",
+        "自动激活 .venv 并装进项目环境",
+        "命令会报错而无法执行",
+        "只生成 requirements.txt,不安装"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-c02",
+      "lessonId": "01-environment",
+      "unitId": "unit-1",
+      "objectiveId": "01-environment-1",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、虚拟环境",
+      "prompt": "创建了虚拟环境但还没有激活时,直接执行 pip install requests 通常会怎样?",
+      "options": [
+        "装进全局 Python 环境,项目虚拟环境里并没有这个包",
+        "自动激活 .venv 并装进项目环境",
+        "命令会报错而无法执行",
+        "只生成 requirements.txt,不安装"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "未激活时终端里的 pip 指向全局环境,包会装到全局 site-packages,项目环境里仍然找不到。",
+      "skills": [],
+      "misconception": "env-not-activated"
+    }
+  },
+  {
+    "id": "exm-z3-u1-c03",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "choice",
+    "objective_id": "02-http-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-c03",
+      "type": "choice",
+      "prompt": "HTTP 请求报文的第一行(请求行)通常包含哪三部分?",
+      "options": [
+        "方法、请求 URL、HTTP 版本",
+        "状态码、原因短语、HTTP 版本",
+        "响应头、空行、响应体",
+        "User-Agent、Cookie、Referer"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-c03",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-1",
+      "type": "choice",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、请求与响应",
+      "prompt": "HTTP 请求报文的第一行(请求行)通常包含哪三部分?",
+      "options": [
+        "方法、请求 URL、HTTP 版本",
+        "状态码、原因短语、HTTP 版本",
+        "响应头、空行、响应体",
+        "User-Agent、Cookie、Referer"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "请求行形如 GET /index.html HTTP/1.1;状态行与响应头属于响应报文。",
+      "skills": [],
+      "misconception": "http-structure"
+    }
+  },
+  {
+    "id": "exm-z3-u1-c04",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "choice",
+    "objective_id": "02-http-basics-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-c04",
+      "type": "choice",
+      "prompt": "服务器返回 401 Unauthorized,最可能说明什么?",
+      "options": [
+        "请求缺少有效身份凭证,或尚未登录",
+        "请求的资源不存在",
+        "服务端内部程序出错",
+        "资源已永久搬家"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-c04",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-2",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、状态码",
+      "prompt": "服务器返回 401 Unauthorized,最可能说明什么?",
+      "options": [
+        "请求缺少有效身份凭证,或尚未登录",
+        "请求的资源不存在",
+        "服务端内部程序出错",
+        "资源已永久搬家"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "401 表示未认证(需要登录或有效凭证);403 才是已识别身份但无权限访问。",
+      "skills": [],
+      "misconception": "status-401-vs-403"
+    }
+  },
+  {
+    "id": "exm-z3-u1-c05",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "choice",
+    "objective_id": "02-http-basics-4",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-c05",
+      "type": "choice",
+      "prompt": "响应头 Content-Type: text/html; charset=gbk 中的 charset 告诉客户端什么?",
+      "options": [
+        "响应体文本使用的字符编码",
+        "网页的标题",
+        "服务器的操作系统",
+        "请求使用的 HTTP 方法"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-c05",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-4",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "四、编码与乱码",
+      "prompt": "响应头 Content-Type: text/html; charset=gbk 中的 charset 告诉客户端什么?",
+      "options": [
+        "响应体文本使用的字符编码",
+        "网页的标题",
+        "服务器的操作系统",
+        "请求使用的 HTTP 方法"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "charset 声明响应体字节流对应的字符编码,解码时要用它才不会乱码。",
+      "skills": [],
+      "misconception": "charset-declare"
+    }
+  },
+  {
+    "id": "exm-z3-u1-c06",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-c06",
+      "type": "choice",
+      "prompt": "用 requests 发请求时,要携带 User-Agent 等自定义请求头,应把字典传给哪个参数?",
+      "options": [
+        "headers",
+        "params",
+        "timeout",
+        "stream"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-c06",
+      "lessonId": "03-requests-basics",
+      "unitId": "unit-1",
+      "objectiveId": "03-requests-basics-1",
+      "type": "choice",
+      "level": "remember",
+      "points": 5,
+      "anchor": "三、请求头",
+      "prompt": "用 requests 发请求时,要携带 User-Agent 等自定义请求头,应把字典传给哪个参数?",
+      "options": [
+        "headers",
+        "params",
+        "timeout",
+        "stream"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "headers 接收请求头字典;params 拼在 URL 查询串里,timeout 控制等待上限。",
+      "skills": [],
+      "misconception": "headers-param"
+    }
+  },
+  {
+    "id": "exm-z3-u1-c07",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-c07",
+      "type": "choice",
+      "prompt": "向接口提交 JSON 格式的请求体,requests 中最直接的写法是?",
+      "options": [
+        "requests.post(url, json=payload)",
+        "requests.get(url, json=payload)",
+        "requests.post(url, timeout=payload)",
+        "requests.post(url, headers=payload)"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-c07",
+      "lessonId": "03-requests-basics",
+      "unitId": "unit-1",
+      "objectiveId": "03-requests-basics-1",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "四、POST 与请求体",
+      "prompt": "向接口提交 JSON 格式的请求体,requests 中最直接的写法是?",
+      "options": [
+        "requests.post(url, json=payload)",
+        "requests.get(url, json=payload)",
+        "requests.post(url, timeout=payload)",
+        "requests.post(url, headers=payload)"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "post(url, json=payload) 会自动把字典序列化为 JSON 并设置 Content-Type: application/json。",
+      "skills": [],
+      "misconception": "post-json-param"
+    }
+  },
+  {
+    "id": "exm-z3-u1-c08",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "choice",
+    "objective_id": "03-requests-basics-4",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-c08",
+      "type": "choice",
+      "prompt": "希望单独捕获请求超时的异常,应捕获下面哪个异常类最准确?",
+      "options": [
+        "requests.exceptions.Timeout",
+        "KeyError",
+        "FileNotFoundError",
+        "json.JSONDecodeError"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-c08",
+      "lessonId": "03-requests-basics",
+      "unitId": "unit-1",
+      "objectiveId": "03-requests-basics-4",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "六、超时与异常",
+      "prompt": "希望单独捕获请求超时的异常,应捕获下面哪个异常类最准确?",
+      "options": [
+        "requests.exceptions.Timeout",
+        "KeyError",
+        "FileNotFoundError",
+        "json.JSONDecodeError"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "请求超时抛出 requests.exceptions.Timeout(ReadTimeout / ConnectTimeout 都继承自它)。",
+      "skills": [],
+      "misconception": "timeout-exception"
+    }
+  },
+  {
+    "id": "exm-z3-u1-t01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "truefalse",
+    "objective_id": "01-environment-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-t01",
+      "type": "truefalse",
+      "prompt": "激活虚拟环境后,命令行提示符通常会出现环境名(如 (.venv)),可用它初步确认环境是否已激活。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-t01",
+      "lessonId": "01-environment",
+      "unitId": "unit-1",
+      "objectiveId": "01-environment-1",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "二、激活环境",
+      "prompt": "激活虚拟环境后,命令行提示符通常会出现环境名(如 (.venv)),可用它初步确认环境是否已激活。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "激活脚本会修改提示符并调整 PATH,让 python 与 pip 指向当前环境。",
+      "skills": [],
+      "misconception": "env-prompt"
+    }
+  },
+  {
+    "id": "exm-z3-u1-t02",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "truefalse",
+    "objective_id": "01-environment-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-t02",
+      "type": "truefalse",
+      "prompt": "requirements.txt 里只写包名 requests 不写版本号,同样能保证每次安装到完全相同的版本。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-t02",
+      "lessonId": "01-environment",
+      "unitId": "unit-1",
+      "objectiveId": "01-environment-3",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "四、依赖清单",
+      "prompt": "requirements.txt 里只写包名 requests 不写版本号,同样能保证每次安装到完全相同的版本。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "不写版本会安装最新版,不同时间装到的版本可能不同;要锁版本需写 requests==版本号。",
+      "skills": [],
+      "misconception": "version-pin"
+    }
+  },
+  {
+    "id": "exm-z3-u1-t03",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "truefalse",
+    "objective_id": "01-environment-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-t03",
+      "type": "truefalse",
+      "prompt": "用 python -m pip install 安装包,能确保使用与当前 python 解释器对应的 pip,避免解释器与 pip 不属于同一环境。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-t03",
+      "lessonId": "01-environment",
+      "unitId": "unit-1",
+      "objectiveId": "01-environment-2",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、安装与验证",
+      "prompt": "用 python -m pip install 安装包,能确保使用与当前 python 解释器对应的 pip,避免解释器与 pip 不属于同一环境。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "python -m pip 以当前解释器运行 pip 模块,天然与解释器绑定,是避免装错环境的可靠写法。",
+      "skills": [],
+      "misconception": "interpreter-pip-mismatch"
+    }
+  },
+  {
+    "id": "exm-z3-u1-t04",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-t04",
+      "type": "truefalse",
+      "prompt": "HTTP 响应的状态行包含协议版本、状态码与原因短语,例如 HTTP/1.1 200 OK。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-t04",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-1",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、请求与响应",
+      "prompt": "HTTP 响应的状态行包含协议版本、状态码与原因短语,例如 HTTP/1.1 200 OK。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "状态行是响应报文的第一行,依次为协议版本、状态码、原因短语。",
+      "skills": [],
+      "misconception": "status-line"
+    }
+  },
+  {
+    "id": "exm-z3-u1-t05",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-t05",
+      "type": "truefalse",
+      "prompt": "请求头只出现在 POST 请求中,GET 请求没有任何请求头。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-t05",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-1",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "二、请求头",
+      "prompt": "请求头只出现在 POST 请求中,GET 请求没有任何请求头。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "任何方法的请求都可以带请求头,GET 同样会发送 User-Agent、Accept 等头。",
+      "skills": [],
+      "misconception": "http-structure"
+    }
+  },
+  {
+    "id": "exm-z3-u1-t06",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-t06",
+      "type": "truefalse",
+      "prompt": "状态码 4xx 表示服务端内部程序出错,客户端一般不需要检查自己的请求。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-t06",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-2",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "三、状态码",
+      "prompt": "状态码 4xx 表示服务端内部程序出错,客户端一般不需要检查自己的请求。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "4xx 表示客户端请求有问题(404、401、403、429 等);5xx 才是服务端内部错误。",
+      "skills": [],
+      "misconception": "status-4xx-5xx"
+    }
+  },
+  {
+    "id": "exm-z3-u1-t07",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "truefalse",
+    "objective_id": "02-http-basics-4",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-t07",
+      "type": "truefalse",
+      "prompt": "响应头没有声明 charset 时,resp.text 可能按不合适的编码解码而出现乱码,此时可手动设置 resp.encoding 后再取 text。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-t07",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-4",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "四、编码与乱码",
+      "prompt": "响应头没有声明 charset 时,resp.text 可能按不合适的编码解码而出现乱码,此时可手动设置 resp.encoding 后再取 text。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "requests 在缺少 charset 时会按默认编码猜测;先设置 resp.encoding 再访问 resp.text 可修正乱码。",
+      "skills": [],
+      "misconception": "charset-guess"
+    }
+  },
+  {
+    "id": "exm-z3-u1-t08",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "truefalse",
+    "objective_id": "03-requests-basics-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-t08",
+      "type": "truefalse",
+      "prompt": "用 with requests.Session() as s: 可以在代码块结束时自动关闭会话、释放连接资源。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-t08",
+      "lessonId": "03-requests-basics",
+      "unitId": "unit-1",
+      "objectiveId": "03-requests-basics-3",
+      "type": "truefalse",
+      "level": "apply",
+      "points": 5,
+      "anchor": "五、Session",
+      "prompt": "用 with requests.Session() as s: 可以在代码块结束时自动关闭会话、释放连接资源。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "Session 支持上下文管理器,退出 with 时自动 close(),避免连接资源泄漏。",
+      "skills": [],
+      "misconception": "session-context"
+    }
+  },
+  {
+    "id": "exm-z3-u1-m01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "multi",
+    "objective_id": "01-environment-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-m01",
+      "type": "multi",
+      "prompt": "激活 .venv 之后执行 pip install requests,下列说法正确的有哪些?(多选)",
+      "options": [
+        "包会安装到 .venv 的 site-packages 中",
+        "同一终端里 python 命令指向 .venv 的解释器",
+        "项目内的依赖与全局环境相互隔离",
+        "全局 Python 也会同步安装同一个包"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-m01",
+      "lessonId": "01-environment",
+      "unitId": "unit-1",
+      "objectiveId": "01-environment-1",
+      "type": "multi",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、虚拟环境",
+      "prompt": "激活 .venv 之后执行 pip install requests,下列说法正确的有哪些?(多选)",
+      "options": [
+        "包会安装到 .venv 的 site-packages 中",
+        "同一终端里 python 命令指向 .venv 的解释器",
+        "项目内的依赖与全局环境相互隔离",
+        "全局 Python 也会同步安装同一个包"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "激活后 pip/python 都指向 .venv,包只装进该环境;全局环境不会同步安装。",
+      "skills": [],
+      "misconception": "env-isolation"
+    }
+  },
+  {
+    "id": "exm-z3-u1-m02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "multi",
+    "objective_id": "02-http-basics-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-m02",
+      "type": "multi",
+      "prompt": "以下哪些字段通常出现在 HTTP 响应头中?(多选)",
+      "options": [
+        "Content-Type",
+        "Set-Cookie",
+        "Location",
+        "User-Agent"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-m02",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-1",
+      "type": "multi",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、请求与响应",
+      "prompt": "以下哪些字段通常出现在 HTTP 响应头中?(多选)",
+      "options": [
+        "Content-Type",
+        "Set-Cookie",
+        "Location",
+        "User-Agent"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "Content-Type、Set-Cookie、Location 都是响应头;User-Agent 是客户端放在请求头里的。",
+      "skills": [],
+      "misconception": "response-headers"
+    }
+  },
+  {
+    "id": "exm-z3-u1-m03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "multi",
+    "objective_id": "03-requests-basics-4",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-m03",
+      "type": "multi",
+      "prompt": "使用 requests 发出的请求要更健壮,下列做法正确的有哪些?(多选)",
+      "options": [
+        "用 params=字典 传查询参数,交给 requests 负责编码",
+        "用 headers=字典 传自定义请求头",
+        "用 timeout=(连接秒数, 读取秒数) 限制等待时间",
+        "为了省事把 timeout 设为 None 并关闭异常捕获"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-m03",
+      "lessonId": "03-requests-basics",
+      "unitId": "unit-1",
+      "objectiveId": "03-requests-basics-4",
+      "type": "multi",
+      "level": "apply",
+      "points": 5,
+      "anchor": "六、超时与异常",
+      "prompt": "使用 requests 发出的请求要更健壮,下列做法正确的有哪些?(多选)",
+      "options": [
+        "用 params=字典 传查询参数,交给 requests 负责编码",
+        "用 headers=字典 传自定义请求头",
+        "用 timeout=(连接秒数, 读取秒数) 限制等待时间",
+        "为了省事把 timeout 设为 None 并关闭异常捕获"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "params/headers/timeout 都是健壮请求的基础;不设超时且不捕获异常会让脚本卡死。",
+      "skills": [],
+      "misconception": "robust-request"
+    }
+  },
+  {
+    "id": "exm-z3-u1-m04",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "multi",
+    "objective_id": "02-http-basics-2",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
+    "paper_base": {
+      "id": "exm-z3-u1-m04",
+      "type": "multi",
+      "prompt": "根据状态码判断问题归属,下列说法正确的有哪些?(多选)",
+      "options": [
+        "401 通常需要登录或刷新身份凭证",
+        "404 表示请求的路径或资源不存在",
+        "500 表示服务端内部出错",
+        "403 表示服务器内部程序崩溃"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-m04",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-2",
+      "type": "multi",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "三、状态码",
+      "prompt": "根据状态码判断问题归属,下列说法正确的有哪些?(多选)",
+      "options": [
+        "401 通常需要登录或刷新身份凭证",
+        "404 表示请求的路径或资源不存在",
+        "500 表示服务端内部出错",
+        "403 表示服务器内部程序崩溃"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "401 未认证、404 未找到、500 服务端错误;403 是服务器理解请求但拒绝授权,不是程序崩溃。",
+      "skills": [],
+      "misconception": "status-classify"
+    }
+  },
+  {
+    "id": "exm-z3-u1-f01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "fill",
+    "objective_id": "01-environment-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-f01",
+      "type": "fill",
+      "prompt": "在终端执行 pip install -r ______ 可以按清单一次装好项目全部依赖。(填文件名)",
+      "accept": [
+        "requirements.txt",
+        "requirements"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "requirements.txt",
+        "requirements"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-f01",
+      "lessonId": "01-environment",
+      "unitId": "unit-1",
+      "objectiveId": "01-environment-3",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "四、依赖清单",
+      "prompt": "在终端执行 pip install -r ______ 可以按清单一次装好项目全部依赖。(填文件名)",
+      "accept": [
+        "requirements.txt",
+        "requirements"
+      ],
+      "explanation": "-r 指定依赖清单文件,通常命名为 requirements.txt。",
+      "skills": [],
+      "misconception": "requirements-file"
+    }
+  },
+  {
+    "id": "exm-z3-u1-f02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "fill",
+    "objective_id": "02-http-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-f02",
+      "type": "fill",
+      "prompt": "HTTP 响应报文由状态行、响应头和 ______ 三部分组成。(填三个字)",
+      "accept": [
+        "响应体",
+        "正文",
+        "body"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "响应体",
+        "正文",
+        "body"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-f02",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-1",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、请求与响应",
+      "prompt": "HTTP 响应报文由状态行、响应头和 ______ 三部分组成。(填三个字)",
+      "accept": [
+        "响应体",
+        "正文",
+        "body"
+      ],
+      "explanation": "响应报文 = 状态行 + 响应头 + 空行 + 响应体;响应体里才是网页正文或数据。",
+      "skills": [],
+      "misconception": "response-body"
+    }
+  },
+  {
+    "id": "exm-z3-u1-f03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "fill",
+    "objective_id": "03-requests-basics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u1-f03",
+      "type": "fill",
+      "prompt": "用 requests 携带 User-Agent 等自定义请求头时,应把字典传给关键字参数 ______ 。(填英文参数名)",
+      "accept": [
+        "headers"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "headers"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-f03",
+      "lessonId": "03-requests-basics",
+      "unitId": "unit-1",
+      "objectiveId": "03-requests-basics-1",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "三、请求头",
+      "prompt": "用 requests 携带 User-Agent 等自定义请求头时,应把字典传给关键字参数 ______ 。(填英文参数名)",
+      "accept": [
+        "headers"
+      ],
+      "explanation": "requests.get(url, headers={...}) 通过 headers 参数传入请求头字典。",
+      "skills": [],
+      "misconception": "headers-param"
+    }
+  },
+  {
+    "id": "exm-z3-u1-f04",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "fill",
+    "objective_id": "03-requests-basics-4",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-f04",
+      "type": "fill",
+      "prompt": "想捕获 requests 请求超时,应捕获 requests.exceptions.______ 。(填英文类名)",
+      "accept": [
+        "timeout",
+        "requesttimeout",
+        "readtimeout",
+        "connecttimeout"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "timeout",
+        "requesttimeout",
+        "readtimeout",
+        "connecttimeout"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-f04",
+      "lessonId": "03-requests-basics",
+      "unitId": "unit-1",
+      "objectiveId": "03-requests-basics-4",
+      "type": "fill",
+      "level": "understand",
+      "points": 5,
+      "anchor": "六、超时与异常",
+      "prompt": "想捕获 requests 请求超时,应捕获 requests.exceptions.______ 。(填英文类名)",
+      "accept": [
+        "timeout",
+        "requesttimeout",
+        "readtimeout",
+        "connecttimeout"
+      ],
+      "explanation": "超时相关异常都继承自 requests.exceptions.Timeout,捕获它即可覆盖连接超时与读取超时。",
+      "skills": [],
+      "misconception": "timeout-exception"
+    }
+  },
+  {
+    "id": "exm-z3-u1-s01",
+    "unit_id": "unit-1",
+    "lesson_id": "01-environment",
+    "type": "short",
+    "objective_id": "01-environment-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-s01",
+      "type": "short",
+      "prompt": "一句话说明:为什么激活虚拟环境后仍然建议用 python -m pip 而不是直接 pip?(写出关键词即可)",
+      "keywords": [
+        "同一",
+        "解释器",
+        "对应",
+        "环境",
+        "路径",
+        "不一致",
+        "绑定"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "同一",
+        "解释器",
+        "对应",
+        "环境",
+        "路径",
+        "不一致",
+        "绑定"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-s01",
+      "lessonId": "01-environment",
+      "unitId": "unit-1",
+      "objectiveId": "01-environment-2",
+      "type": "short",
+      "level": "apply",
+      "points": 10,
+      "anchor": "三、安装与验证",
+      "prompt": "一句话说明:为什么激活虚拟环境后仍然建议用 python -m pip 而不是直接 pip?(写出关键词即可)",
+      "keywords": [
+        "同一",
+        "解释器",
+        "对应",
+        "环境",
+        "路径",
+        "不一致",
+        "绑定"
+      ],
+      "explanation": "python -m pip 用当前解释器运行 pip,保证包装进当前解释器对应的环境,避免 pip 指向别处造成“装了却导不进来”。",
+      "skills": [],
+      "misconception": "interpreter-pip-mismatch"
+    }
+  },
+  {
+    "id": "exm-z3-u1-s02",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "short",
+    "objective_id": "02-http-basics-2",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-s02",
+      "type": "short",
+      "prompt": "一句话说明 HTTP 状态码 401 与 403 的区别(写出关键词即可)",
+      "keywords": [
+        "认证",
+        "登录",
+        "身份",
+        "未登录",
+        "权限",
+        "禁止",
+        "无权"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "认证",
+        "登录",
+        "身份",
+        "未登录",
+        "权限",
+        "禁止",
+        "无权"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-s02",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-2",
+      "type": "short",
+      "level": "understand",
+      "points": 10,
+      "anchor": "三、状态码",
+      "prompt": "一句话说明 HTTP 状态码 401 与 403 的区别(写出关键词即可)",
+      "keywords": [
+        "认证",
+        "登录",
+        "身份",
+        "未登录",
+        "权限",
+        "禁止",
+        "无权"
+      ],
+      "explanation": "401 是未认证(需要登录或有效凭证);403 是身份已识别但无权访问该资源。",
+      "skills": [],
+      "misconception": "status-401-vs-403"
+    }
+  },
+  {
+    "id": "exm-z3-u1-s03",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "short",
+    "objective_id": "03-requests-basics-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u1-s03",
+      "type": "short",
+      "prompt": "一句话说明 resp.content 与 resp.text 各适合什么场景(写出关键词即可)",
+      "keywords": [
+        "字节",
+        "二进制",
+        "图片",
+        "文件",
+        "文本",
+        "编码",
+        "乱码"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "字节",
+        "二进制",
+        "图片",
+        "文件",
+        "文本",
+        "编码",
+        "乱码"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-s03",
+      "lessonId": "03-requests-basics",
+      "unitId": "unit-1",
+      "objectiveId": "03-requests-basics-1",
+      "type": "short",
+      "level": "understand",
+      "points": 10,
+      "anchor": "二、响应对象",
+      "prompt": "一句话说明 resp.content 与 resp.text 各适合什么场景(写出关键词即可)",
+      "keywords": [
+        "字节",
+        "二进制",
+        "图片",
+        "文件",
+        "文本",
+        "编码",
+        "乱码"
+      ],
+      "explanation": "content 返回原始字节,适合图片/压缩包等二进制;text 按编码解码成字符串,适合 HTML/JSON 文本。",
+      "skills": [],
+      "misconception": "content-vs-text"
+    }
+  },
+  {
+    "id": "exm-z3-u1-k01",
+    "unit_id": "unit-1",
+    "lesson_id": "02-http-basics",
+    "type": "code",
+    "objective_id": "02-http-basics-4",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-k01",
+      "type": "code",
+      "prompt": "给定响应头字符串 header = 'Content-Type: text/html; charset=gbk',请提取 charset= 后面的编码名(如 gbk)存入字符串变量 charset 并打印。",
+      "starter": "header = 'Content-Type: text/html; charset=gbk'\n\n# TODO: 提取 charset= 后面的编码名存入变量 charset\ncharset = ''\nprint(charset)",
+      "check": "assert 'charset' in globals() and isinstance(charset, str), \"请把编码名存入字符串变量 charset\"\nassert charset.strip().lower() == 'gbk', f\"charset 应为 gbk,实际 {charset!r}\"",
+      "codeChecks": [
+        "assert 'charset' in globals() and isinstance(charset, str), \"请把编码名存入字符串变量 charset\"",
+        "assert charset.strip().lower() == 'gbk', f\"charset 应为 gbk,实际 {charset!r}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-k01",
+      "lessonId": "02-http-basics",
+      "unitId": "unit-1",
+      "objectiveId": "02-http-basics-4",
+      "type": "code",
+      "level": "apply",
+      "points": 10,
+      "anchor": "四、编码与乱码",
+      "prompt": "给定响应头字符串 header = 'Content-Type: text/html; charset=gbk',请提取 charset= 后面的编码名(如 gbk)存入字符串变量 charset 并打印。",
+      "starter": "header = 'Content-Type: text/html; charset=gbk'\n\n# TODO: 提取 charset= 后面的编码名存入变量 charset\ncharset = ''\nprint(charset)",
+      "check": "assert 'charset' in globals() and isinstance(charset, str), \"请把编码名存入字符串变量 charset\"\nassert charset.strip().lower() == 'gbk', f\"charset 应为 gbk,实际 {charset!r}\"",
+      "explanation": "可在 'charset=' 后切片并 strip:header.split('charset=')[1].strip()。",
+      "skills": [],
+      "misconception": "parse-charset"
+    }
+  },
+  {
+    "id": "exm-z3-u1-k02",
+    "unit_id": "unit-1",
+    "lesson_id": "03-requests-basics",
+    "type": "code",
+    "objective_id": "03-requests-basics-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u1-k02",
+      "type": "code",
+      "prompt": "给定查询参数字典 params,用 urllib.parse.urlencode 把它拼到 base 后面,形成完整 URL 存入变量 url 并打印(不要使用 requests)。",
+      "starter": "from urllib.parse import urlencode\n\nbase = 'https://example.com/search'\nparams = {'q': '爬虫', 'page': 2}\n\n# TODO: 拼成 https://example.com/search?q=...&page=2 存入变量 url\nurl = ''\nprint(url)",
+      "check": "assert 'url' in globals() and isinstance(url, str), \"请把完整 URL 存入字符串变量 url\"\nassert url.startswith('https://example.com/search?'), \"url 应以 base 加问号开头\"\nassert 'page=2' in url and 'q=' in url and ' ' not in url, \"查询参数应被 urlencode 正确编码\"",
+      "codeChecks": [
+        "assert 'url' in globals() and isinstance(url, str), \"请把完整 URL 存入字符串变量 url\"",
+        "assert url.startswith('https://example.com/search?'), \"url 应以 base 加问号开头\"",
+        "assert 'page=2' in url and 'q=' in url and ' ' not in url, \"查询参数应被 urlencode 正确编码\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "3"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u1-k02",
+      "lessonId": "03-requests-basics",
+      "unitId": "unit-1",
+      "objectiveId": "03-requests-basics-2",
+      "type": "code",
+      "level": "apply",
+      "points": 10,
+      "anchor": "二、查询参数",
+      "prompt": "给定查询参数字典 params,用 urllib.parse.urlencode 把它拼到 base 后面,形成完整 URL 存入变量 url 并打印(不要使用 requests)。",
+      "starter": "from urllib.parse import urlencode\n\nbase = 'https://example.com/search'\nparams = {'q': '爬虫', 'page': 2}\n\n# TODO: 拼成 https://example.com/search?q=...&page=2 存入变量 url\nurl = ''\nprint(url)",
+      "check": "assert 'url' in globals() and isinstance(url, str), \"请把完整 URL 存入字符串变量 url\"\nassert url.startswith('https://example.com/search?'), \"url 应以 base 加问号开头\"\nassert 'page=2' in url and 'q=' in url and ' ' not in url, \"查询参数应被 urlencode 正确编码\"",
+      "explanation": "url = base + '?' + urlencode(params),urlencode 会自动处理中文与特殊字符的编码。",
+      "skills": [],
+      "misconception": "urlencode-query"
+    }
+  },
+  {
+    "id": "exm-z3-u2-c01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-c01",
+      "type": "choice",
+      "prompt": "在 HTML 树中,<div><span>价格</span></div> 里 span 与 div 的关系是?",
+      "options": [
+        "span 是 div 的子节点,div 是 span 的父节点",
+        "span 是 div 的兄弟节点",
+        "div 是 span 的子节点",
+        "两者没有层级关系"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-c01",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-1",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、HTML 树",
+      "prompt": "在 HTML 树中,<div><span>价格</span></div> 里 span 与 div 的关系是?",
+      "options": [
+        "span 是 div 的子节点,div 是 span 的父节点",
+        "span 是 div 的兄弟节点",
+        "div 是 span 的子节点",
+        "两者没有层级关系"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "外层节点是父节点,被直接包含的内层节点是子节点;兄弟节点是同一父节点下的平级元素。",
+      "skills": [],
+      "misconception": "dom-tree"
+    }
+  },
+  {
+    "id": "exm-z3-u2-c02",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-c02",
+      "type": "choice",
+      "prompt": "HTML 文档里 <head> 与 <body> 通常是什么关系?",
+      "options": [
+        "互为兄弟节点,同属 html 的子节点",
+        "父子节点,head 是 body 的父节点",
+        "它们是同一个节点",
+        "兄弟节点,但 body 是 head 的子节点"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-c02",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-1",
+      "type": "choice",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、HTML 树",
+      "prompt": "HTML 文档里 <head> 与 <body> 通常是什么关系?",
+      "options": [
+        "互为兄弟节点,同属 html 的子节点",
+        "父子节点,head 是 body 的父节点",
+        "它们是同一个节点",
+        "兄弟节点,但 body 是 head 的子节点"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "html 的直接子节点是 head 与 body,二者同级,互为兄弟。",
+      "skills": [],
+      "misconception": "sibling-nodes"
+    }
+  },
+  {
+    "id": "exm-z3-u2-c03",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-c03",
+      "type": "choice",
+      "prompt": "用 BeautifulSoup 按 CSS 类名查找时写成 soup.find('div', class_='item'),这里用 class_ 的原因是?",
+      "options": [
+        "class 是 Python 关键字,不能直接作为关键字参数名",
+        "BeautifulSoup 只认 class_ 这个写法",
+        "class_ 是用来匹配 id 的",
+        "两者没有区别,只是个人习惯"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-c03",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-3",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、属性与关键字冲突",
+      "prompt": "用 BeautifulSoup 按 CSS 类名查找时写成 soup.find('div', class_='item'),这里用 class_ 的原因是?",
+      "options": [
+        "class 是 Python 关键字,不能直接作为关键字参数名",
+        "BeautifulSoup 只认 class_ 这个写法",
+        "class_ 是用来匹配 id 的",
+        "两者没有区别,只是个人习惯"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "class 是 Python 保留字,不能作参数名;BeautifulSoup 约定用 class_ 表示 HTML 的 class 属性。",
+      "skills": [],
+      "misconception": "class-underscore"
+    }
+  },
+  {
+    "id": "exm-z3-u2-c04",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-c04",
+      "type": "choice",
+      "prompt": "CSS 选择器中 #main 表示选中什么?",
+      "options": [
+        "id 为 main 的元素",
+        "class 为 main 的元素",
+        "所有 main 标签",
+        "main 的直接子元素"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-c04",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-2",
+      "type": "choice",
+      "level": "remember",
+      "points": 5,
+      "anchor": "二、CSS 选择器",
+      "prompt": "CSS 选择器中 #main 表示选中什么?",
+      "options": [
+        "id 为 main 的元素",
+        "class 为 main 的元素",
+        "所有 main 标签",
+        "main 的直接子元素"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "# 选 id,. 选 class;标签名不加符号。",
+      "skills": [],
+      "misconception": "css-id-selector"
+    }
+  },
+  {
+    "id": "exm-z3-u2-c05",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "choice",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-c05",
+      "type": "choice",
+      "prompt": "节点可能没有 href 属性,取属性时不想因缺失而抛异常,较稳妥的写法是?",
+      "options": [
+        "tag.get('href')",
+        "tag['href']",
+        "tag.attrs()",
+        "tag.text"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-c05",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-3",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "三、提取属性",
+      "prompt": "节点可能没有 href 属性,取属性时不想因缺失而抛异常,较稳妥的写法是?",
+      "options": [
+        "tag.get('href')",
+        "tag['href']",
+        "tag.attrs()",
+        "tag.text"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "tag.get('href') 在属性不存在时返回 None;tag['href'] 会抛 KeyError。",
+      "skills": [],
+      "misconception": "attr-get"
+    }
+  },
+  {
+    "id": "exm-z3-u2-c06",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "choice",
+    "objective_id": "05-xpath-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-c06",
+      "type": "choice",
+      "prompt": "XPath 表达式 //div[@class='item'] 中方括号 [@class='item'] 的作用是?",
+      "options": [
+        "谓词:只保留 class 属性等于 item 的 div",
+        "取出 div 的 class 属性值",
+        "给表达式添加注释",
+        "把 div 替换成 item"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-c06",
+      "lessonId": "05-xpath",
+      "unitId": "unit-2",
+      "objectiveId": "05-xpath-1",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、谓词",
+      "prompt": "XPath 表达式 //div[@class='item'] 中方括号 [@class='item'] 的作用是?",
+      "options": [
+        "谓词:只保留 class 属性等于 item 的 div",
+        "取出 div 的 class 属性值",
+        "给表达式添加注释",
+        "把 div 替换成 item"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "方括号是谓词,用来对前面的节点做条件过滤。",
+      "skills": [],
+      "misconception": "xpath-predicate"
+    }
+  },
+  {
+    "id": "exm-z3-u2-c07",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "choice",
+    "objective_id": "05-xpath-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-c07",
+      "type": "choice",
+      "prompt": "lxml 中 html.xpath('//li') 返回空列表 [],最可能的原因是?",
+      "options": [
+        "文档里没有匹配 //li 的节点",
+        "XPath 语法一定写错了",
+        "lxml 不能解析 HTML",
+        "Python 没有安装成功"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-c07",
+      "lessonId": "05-xpath",
+      "unitId": "unit-2",
+      "objectiveId": "05-xpath-2",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "三、返回值处理",
+      "prompt": "lxml 中 html.xpath('//li') 返回空列表 [],最可能的原因是?",
+      "options": [
+        "文档里没有匹配 //li 的节点",
+        "XPath 语法一定写错了",
+        "lxml 不能解析 HTML",
+        "Python 没有安装成功"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "xpath() 没匹配到节点时返回空列表,并不抛异常;应先检查页面结构与选择器。",
+      "skills": [],
+      "misconception": "xpath-empty-result"
+    }
+  },
+  {
+    "id": "exm-z3-u2-c08",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "choice",
+    "objective_id": "06-single-page-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-c08",
+      "type": "choice",
+      "prompt": "用 csv.writer 写一条字段里本身带逗号的数据,结果会是?",
+      "options": [
+        "该字段被双引号包裹,保证读取时仍是一列",
+        "该字段被直接截断",
+        "程序必然报错",
+        "逗号被自动删除"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-c08",
+      "lessonId": "06-single-page",
+      "unitId": "unit-2",
+      "objectiveId": "06-single-page-2",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "三、CSV 导出",
+      "prompt": "用 csv.writer 写一条字段里本身带逗号的数据,结果会是?",
+      "options": [
+        "该字段被双引号包裹,保证读取时仍是一列",
+        "该字段被直接截断",
+        "程序必然报错",
+        "逗号被自动删除"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "csv 模块会按规范给含逗号/引号/换行的字段加引号并转义,避免列错位。",
+      "skills": [],
+      "misconception": "csv-quoting"
+    }
+  },
+  {
+    "id": "exm-z3-u2-t01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-t01",
+      "type": "truefalse",
+      "prompt": "BeautifulSoup 把 HTML 解析成一棵节点树,可以按父子、兄弟关系逐层查找元素。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-t01",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-1",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、HTML 树",
+      "prompt": "BeautifulSoup 把 HTML 解析成一棵节点树,可以按父子、兄弟关系逐层查找元素。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "BeautifulSoup 把文档解析为树形结构,支持按标签、层级与选择器定位节点。",
+      "skills": [],
+      "misconception": "dom-tree"
+    }
+  },
+  {
+    "id": "exm-z3-u2-t02",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-t02",
+      "type": "truefalse",
+      "prompt": "soup.select('div.item span') 与 soup.select('div.item > span') 选出的元素完全相同。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-t02",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-2",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、CSS 选择器",
+      "prompt": "soup.select('div.item span') 与 soup.select('div.item > span') 选出的元素完全相同。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "空格是后代选择器(任意层级),> 是直接子选择器;嵌套在更深层的 span 只会被前者选中。",
+      "skills": [],
+      "misconception": "css-descendant-vs-child"
+    }
+  },
+  {
+    "id": "exm-z3-u2-t03",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-t03",
+      "type": "truefalse",
+      "prompt": "soup.find_all('li') 在页面没有任何 li 时返回 None。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-t03",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-2",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "二、find_all",
+      "prompt": "soup.find_all('li') 在页面没有任何 li 时返回 None。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "find_all 找不到时返回空列表 [],find 找不到才返回 None。",
+      "skills": [],
+      "misconception": "find-vs-findall"
+    }
+  },
+  {
+    "id": "exm-z3-u2-t04",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "truefalse",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-t04",
+      "type": "truefalse",
+      "prompt": "BeautifulSoup 中 class 属于多值属性,tag.get('class') 一般返回由各个类名组成的列表。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-t04",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-3",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、提取属性",
+      "prompt": "BeautifulSoup 中 class 属于多值属性,tag.get('class') 一般返回由各个类名组成的列表。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "一个元素可有多个 class,BeautifulSoup 把 class 解析为列表;需要字符串时可 \" \".join(tag.get(\"class\", []))。",
+      "skills": [],
+      "misconception": "class-multivalue"
+    }
+  },
+  {
+    "id": "exm-z3-u2-t05",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "truefalse",
+    "objective_id": "05-xpath-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-t05",
+      "type": "truefalse",
+      "prompt": "XPath 的 /html/body/div 从根节点开始逐级匹配,路径中的每一步都必须直接对应。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-t05",
+      "lessonId": "05-xpath",
+      "unitId": "unit-2",
+      "objectiveId": "05-xpath-1",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、路径语法",
+      "prompt": "XPath 的 /html/body/div 从根节点开始逐级匹配,路径中的每一步都必须直接对应。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "单斜线 / 表示从根节点沿直接子节点逐级向下;双斜线 // 才表示任意层级。",
+      "skills": [],
+      "misconception": "xpath-single-slash"
+    }
+  },
+  {
+    "id": "exm-z3-u2-t06",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "truefalse",
+    "objective_id": "05-xpath-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-t06",
+      "type": "truefalse",
+      "prompt": "XPath 谓词 [1] 表示第一个元素,下标从 0 开始计数。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-t06",
+      "lessonId": "05-xpath",
+      "unitId": "unit-2",
+      "objectiveId": "05-xpath-1",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "二、谓词",
+      "prompt": "XPath 谓词 [1] 表示第一个元素,下标从 0 开始计数。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "XPath 的谓词下标从 1 开始,[1] 是第一个元素;而 Python 取返回列表时下标才从 0 开始。",
+      "skills": [],
+      "misconception": "xpath-index-from-1"
+    }
+  },
+  {
+    "id": "exm-z3-u2-t07",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "truefalse",
+    "objective_id": "06-single-page-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-t07",
+      "type": "truefalse",
+      "prompt": "采集结果一条都没有时,优先打印页面 HTML 与状态码并检查选择器命中数,比直接加长 sleep 更有效。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-t07",
+      "lessonId": "06-single-page",
+      "unitId": "unit-2",
+      "objectiveId": "06-single-page-3",
+      "type": "truefalse",
+      "level": "apply",
+      "points": 5,
+      "anchor": "四、核对条数",
+      "prompt": "采集结果一条都没有时,优先打印页面 HTML 与状态码并检查选择器命中数,比直接加长 sleep 更有效。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "零结果常见原因是状态码异常或选择器过窄/页面结构变化,先定位证据再调等待。",
+      "skills": [],
+      "misconception": "zero-result-debug"
+    }
+  },
+  {
+    "id": "exm-z3-u2-t08",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "truefalse",
+    "objective_id": "06-single-page-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-t08",
+      "type": "truefalse",
+      "prompt": "用 csv 模块写 CSV 比手工用逗号拼接字符串更能正确处理含逗号、引号和换行的字段。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-t08",
+      "lessonId": "06-single-page",
+      "unitId": "unit-2",
+      "objectiveId": "06-single-page-2",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、CSV 导出",
+      "prompt": "用 csv 模块写 CSV 比手工用逗号拼接字符串更能正确处理含逗号、引号和换行的字段。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "csv.writer 会按 CSV 规范转义字段并加引号,手工 join 遇到这些字符容易造成列错位。",
+      "skills": [],
+      "misconception": "csv-quoting"
+    }
+  },
+  {
+    "id": "exm-z3-u2-m01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "multi",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-m01",
+      "type": "multi",
+      "prompt": "关于从 BeautifulSoup 节点提取内容,下列说法正确的有哪些?(多选)",
+      "options": [
+        "get_text() 会合并节点及其子节点的文本",
+        "str(tag) 会包含标签名与属性等 HTML 原文",
+        "get_text(strip=True) 会去掉各文本片段首尾空白",
+        "tag.text 只返回第一个子节点的文本"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-m01",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-3",
+      "type": "multi",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、提取文本",
+      "prompt": "关于从 BeautifulSoup 节点提取内容,下列说法正确的有哪些?(多选)",
+      "options": [
+        "get_text() 会合并节点及其子节点的文本",
+        "str(tag) 会包含标签名与属性等 HTML 原文",
+        "get_text(strip=True) 会去掉各文本片段首尾空白",
+        "tag.text 只返回第一个子节点的文本"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "get_text()/text 都提取全部后代文本;str(tag) 保留标签与属性;strip=True 清理首尾空白。",
+      "skills": [],
+      "misconception": "extract-text"
+    }
+  },
+  {
+    "id": "exm-z3-u2-m02",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "multi",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-m02",
+      "type": "multi",
+      "prompt": "关于 CSS 选择器写法,下列说法正确的有哪些?(多选)",
+      "options": [
+        ".price 选中 class 含 price 的元素",
+        "#list li 选中 id=list 元素内部所有后代 li",
+        "ul > li 只选中 ul 的直接子 li",
+        "div span 只选中 div 的直接子 span"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-m02",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-2",
+      "type": "multi",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、CSS 选择器",
+      "prompt": "关于 CSS 选择器写法,下列说法正确的有哪些?(多选)",
+      "options": [
+        ".price 选中 class 含 price 的元素",
+        "#list li 选中 id=list 元素内部所有后代 li",
+        "ul > li 只选中 ul 的直接子 li",
+        "div span 只选中 div 的直接子 span"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "空格是后代选择器,可取任意层级;> 才限定直接子元素。",
+      "skills": [],
+      "misconception": "css-selector-scope"
+    }
+  },
+  {
+    "id": "exm-z3-u2-m03",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "multi",
+    "objective_id": "05-xpath-2",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-m03",
+      "type": "multi",
+      "prompt": "使用 lxml 的 xpath() 时,下列说法正确的有哪些?(多选)",
+      "options": [
+        "//li/text() 返回字符串列表",
+        "//li 返回元素列表",
+        "取第一个匹配通常用结果[0],并先判断列表非空",
+        "html.xpath() 总是返回单个字符串"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-m03",
+      "lessonId": "05-xpath",
+      "unitId": "unit-2",
+      "objectiveId": "05-xpath-2",
+      "type": "multi",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、返回值处理",
+      "prompt": "使用 lxml 的 xpath() 时,下列说法正确的有哪些?(多选)",
+      "options": [
+        "//li/text() 返回字符串列表",
+        "//li 返回元素列表",
+        "取第一个匹配通常用结果[0],并先判断列表非空",
+        "html.xpath() 总是返回单个字符串"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "xpath() 总是返回列表,元素与文本按表达式不同而类型不同;取单值前要判断非空避免 IndexError。",
+      "skills": [],
+      "misconception": "lxml-return-list"
+    }
+  },
+  {
+    "id": "exm-z3-u2-m04",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "multi",
+    "objective_id": "06-single-page-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-m04",
+      "type": "multi",
+      "prompt": "按“取—解—存”三段式写单页爬虫,下列做法合理的有哪些?(多选)",
+      "options": [
+        "请求后先检查状态码,再解析正文",
+        "把解析和保存拆成独立函数,便于单独重跑",
+        "抓完后与页面标示的总条数核对是否漏抓",
+        "解析出错时只 print 一句就丢弃该条,不做任何记录"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-m04",
+      "lessonId": "06-single-page",
+      "unitId": "unit-2",
+      "objectiveId": "06-single-page-1",
+      "type": "multi",
+      "level": "apply",
+      "points": 5,
+      "anchor": "二、三段式流程",
+      "prompt": "按“取—解—存”三段式写单页爬虫,下列做法合理的有哪些?(多选)",
+      "options": [
+        "请求后先检查状态码,再解析正文",
+        "把解析和保存拆成独立函数,便于单独重跑",
+        "抓完后与页面标示的总条数核对是否漏抓",
+        "解析出错时只 print 一句就丢弃该条,不做任何记录"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "检查状态码、拆分函数、核对条数都是稳定三段式的关键;失败应记录到失败清单而不是静默丢弃。",
+      "skills": [],
+      "misconception": "three-stage"
+    }
+  },
+  {
+    "id": "exm-z3-u2-f01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "fill",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-f01",
+      "type": "fill",
+      "prompt": "CSS 选择器中,用符号 ______ 加类名可以选择 class 为该值的元素(如 .price)。(填符号)",
+      "accept": [
+        ".",
+        "点",
+        "点号"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        ".",
+        "点",
+        "点号"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-f01",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-2",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "二、CSS 选择器",
+      "prompt": "CSS 选择器中,用符号 ______ 加类名可以选择 class 为该值的元素(如 .price)。(填符号)",
+      "accept": [
+        ".",
+        "点",
+        "点号"
+      ],
+      "explanation": ". 表示 class,# 表示 id。",
+      "skills": [],
+      "misconception": "css-class-selector"
+    }
+  },
+  {
+    "id": "exm-z3-u2-f02",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "fill",
+    "objective_id": "04-beautifulsoup-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-f02",
+      "type": "fill",
+      "prompt": "BeautifulSoup 中读取节点属性且属性不存在时返回 None 的方法是 tag.______('href')。(填方法名)",
+      "accept": [
+        "get",
+        "get()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "get",
+        "get()"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-f02",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-3",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "三、提取属性",
+      "prompt": "BeautifulSoup 中读取节点属性且属性不存在时返回 None 的方法是 tag.______('href')。(填方法名)",
+      "accept": [
+        "get",
+        "get()"
+      ],
+      "explanation": "tag.get('href') 安全取属性,缺失返回 None;tag['href'] 缺失会抛 KeyError。",
+      "skills": [],
+      "misconception": "attr-get"
+    }
+  },
+  {
+    "id": "exm-z3-u2-f03",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "fill",
+    "objective_id": "05-xpath-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u2-f03",
+      "type": "fill",
+      "prompt": "XPath 中,.. 表示选取当前节点的 ______ 节点。(填两个字)",
+      "accept": [
+        "父",
+        "父亲",
+        "父级",
+        "父节点"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "父",
+        "父亲",
+        "父级",
+        "父节点"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-f03",
+      "lessonId": "05-xpath",
+      "unitId": "unit-2",
+      "objectiveId": "05-xpath-1",
+      "type": "fill",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、路径语法",
+      "prompt": "XPath 中,.. 表示选取当前节点的 ______ 节点。(填两个字)",
+      "accept": [
+        "父",
+        "父亲",
+        "父级",
+        "父节点"
+      ],
+      "explanation": ". 表示当前节点,.. 表示父节点,这是 XPath 的简写。",
+      "skills": [],
+      "misconception": "xpath-parent"
+    }
+  },
+  {
+    "id": "exm-z3-u2-f04",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "fill",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u2-f04",
+      "type": "fill",
+      "prompt": "BeautifulSoup 中 soup.find('a') 找不到匹配元素时返回 ______ 。(填英文)",
+      "accept": [
+        "none",
+        "null"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "none",
+        "null"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-f04",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-2",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "二、find",
+      "prompt": "BeautifulSoup 中 soup.find('a') 找不到匹配元素时返回 ______ 。(填英文)",
+      "accept": [
+        "none",
+        "null"
+      ],
+      "explanation": "find 返回单个元素或 None;find_all 找不到返回空列表 []。",
+      "skills": [],
+      "misconception": "find-vs-findall"
+    }
+  },
+  {
+    "id": "exm-z3-u2-s01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "short",
+    "objective_id": "04-beautifulsoup-4",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 分析",
+    "paper_base": {
+      "id": "exm-z3-u2-s01",
+      "type": "short",
+      "prompt": "一句话说明:解析结果“多了”时,为什么先怀疑选择器过宽?(写出关键词即可)",
+      "keywords": [
+        "过宽",
+        "太宽",
+        "范围",
+        "误匹配",
+        "导航",
+        "噪音",
+        "缩小",
+        "更具体",
+        "精确"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "过宽",
+        "太宽",
+        "范围",
+        "误匹配",
+        "导航",
+        "噪音",
+        "缩小",
+        "更具体",
+        "精确"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-s01",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-4",
+      "type": "short",
+      "level": "analyze",
+      "points": 10,
+      "anchor": "四、结果多了少了",
+      "prompt": "一句话说明:解析结果“多了”时,为什么先怀疑选择器过宽?(写出关键词即可)",
+      "keywords": [
+        "过宽",
+        "太宽",
+        "范围",
+        "误匹配",
+        "导航",
+        "噪音",
+        "缩小",
+        "更具体",
+        "精确"
+      ],
+      "explanation": "选择器范围过宽会把导航栏、广告等同类标签一并匹配进来,应先缩窄到目标容器或加属性条件。",
+      "skills": [],
+      "misconception": "selector-too-wide"
+    }
+  },
+  {
+    "id": "exm-z3-u2-s02",
+    "unit_id": "unit-2",
+    "lesson_id": "05-xpath",
+    "type": "short",
+    "objective_id": "05-xpath-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-s02",
+      "type": "short",
+      "prompt": "一句话说明:lxml 的 xpath() 返回列表后,取单个值前为什么要先判断是否为空?(写出关键词即可)",
+      "keywords": [
+        "空",
+        "越界",
+        "indexerror",
+        "判断",
+        "长度",
+        "为空",
+        "不存在"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "空",
+        "越界",
+        "indexerror",
+        "判断",
+        "长度",
+        "为空",
+        "不存在"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-s02",
+      "lessonId": "05-xpath",
+      "unitId": "unit-2",
+      "objectiveId": "05-xpath-2",
+      "type": "short",
+      "level": "apply",
+      "points": 10,
+      "anchor": "三、返回值处理",
+      "prompt": "一句话说明:lxml 的 xpath() 返回列表后,取单个值前为什么要先判断是否为空?(写出关键词即可)",
+      "keywords": [
+        "空",
+        "越界",
+        "indexerror",
+        "判断",
+        "长度",
+        "为空",
+        "不存在"
+      ],
+      "explanation": "没匹配到时返回空列表,直接取 [0] 会抛 IndexError;应先判空再取首项或给默认值。",
+      "skills": [],
+      "misconception": "lxml-return-list"
+    }
+  },
+  {
+    "id": "exm-z3-u2-k01",
+    "unit_id": "unit-2",
+    "lesson_id": "04-beautifulsoup",
+    "type": "code",
+    "objective_id": "04-beautifulsoup-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-k01",
+      "type": "code",
+      "prompt": "给定 HTML 字符串,用 BeautifulSoup 提取所有 class 为 price 的文本,转成整数存入列表 prices,再求和存入整数 total 并打印。",
+      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<div><span class='price'>12</span><span class='price'>30</span></div>\"\nsoup = BeautifulSoup(html, 'html.parser')\n\n# TODO: 提取 class='price' 的文本,转 int 存入列表 prices,再求和存入 total\nprices = []\ntotal = 0\nprint(prices, total)",
+      "check": "assert 'prices' in globals() and isinstance(prices, list), \"请把价格列表存入变量 prices\"\nassert prices == [12, 30], f\"prices 应为 [12, 30],实际 {prices}\"\nassert 'total' in globals() and total == 42, f\"total 应为 42,实际 {globals().get('total')}\"",
+      "codeChecks": [
+        "assert 'prices' in globals() and isinstance(prices, list), \"请把价格列表存入变量 prices\"",
+        "assert prices == [12, 30], f\"prices 应为 [12, 30],实际 {prices}\"",
+        "assert 'total' in globals() and total == 42, f\"total 应为 42,实际 {globals().get('total')}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "3"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-k01",
+      "lessonId": "04-beautifulsoup",
+      "unitId": "unit-2",
+      "objectiveId": "04-beautifulsoup-2",
+      "type": "code",
+      "level": "apply",
+      "points": 10,
+      "anchor": "二、定位元素",
+      "prompt": "给定 HTML 字符串,用 BeautifulSoup 提取所有 class 为 price 的文本,转成整数存入列表 prices,再求和存入整数 total 并打印。",
+      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<div><span class='price'>12</span><span class='price'>30</span></div>\"\nsoup = BeautifulSoup(html, 'html.parser')\n\n# TODO: 提取 class='price' 的文本,转 int 存入列表 prices,再求和存入 total\nprices = []\ntotal = 0\nprint(prices, total)",
+      "check": "assert 'prices' in globals() and isinstance(prices, list), \"请把价格列表存入变量 prices\"\nassert prices == [12, 30], f\"prices 应为 [12, 30],实际 {prices}\"\nassert 'total' in globals() and total == 42, f\"total 应为 42,实际 {globals().get('total')}\"",
+      "explanation": "prices = [int(x.get_text()) for x in soup.select('.price')];total = sum(prices)。",
+      "skills": [],
+      "misconception": "bs-price-extract"
+    }
+  },
+  {
+    "id": "exm-z3-u2-k02",
+    "unit_id": "unit-2",
+    "lesson_id": "06-single-page",
+    "type": "code",
+    "objective_id": "06-single-page-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u2-k02",
+      "type": "code",
+      "prompt": "给定嵌套 HTML,用 BeautifulSoup 的 CSS 选择器 soup.select('div > p') 只取 div 的直接子 p 文本,去掉首尾空白后存入列表 items 并打印。",
+      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<div><p>价格</p><section><p>嵌套</p></section></div>\"\nsoup = BeautifulSoup(html, 'html.parser')\n\n# TODO: 用 soup.select('div > p') 取直接子 p 的文本,strip 后存入列表 items\nitems = []\nprint(items)",
+      "check": "assert 'items' in globals() and isinstance(items, list), \"请把结果存入列表变量 items\"\nassert items == ['价格'], f\"items 应只包含直接子元素文本 ['价格'],实际 {items}\"",
+      "codeChecks": [
+        "assert 'items' in globals() and isinstance(items, list), \"请把结果存入列表变量 items\"",
+        "assert items == ['价格'], f\"items 应只包含直接子元素文本 ['价格'],实际 {items}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u2-k02",
+      "lessonId": "06-single-page",
+      "unitId": "unit-2",
+      "objectiveId": "06-single-page-1",
+      "type": "code",
+      "level": "apply",
+      "points": 10,
+      "anchor": "二、三段式流程",
+      "prompt": "给定嵌套 HTML,用 BeautifulSoup 的 CSS 选择器 soup.select('div > p') 只取 div 的直接子 p 文本,去掉首尾空白后存入列表 items 并打印。",
+      "starter": "from bs4 import BeautifulSoup\n\nhtml = \"<div><p>价格</p><section><p>嵌套</p></section></div>\"\nsoup = BeautifulSoup(html, 'html.parser')\n\n# TODO: 用 soup.select('div > p') 取直接子 p 的文本,strip 后存入列表 items\nitems = []\nprint(items)",
+      "check": "assert 'items' in globals() and isinstance(items, list), \"请把结果存入列表变量 items\"\nassert items == ['价格'], f\"items 应只包含直接子元素文本 ['价格'],实际 {items}\"",
+      "explanation": "items = [p.get_text(strip=True) for p in soup.select('div > p')];> 只匹配直接子元素,嵌套在 section 里的 p 不会被选中。",
+      "skills": [],
+      "misconception": "css-direct-child"
+    }
+  },
+  {
+    "id": "exm-z3-u3-c01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-c01",
+      "type": "choice",
+      "prompt": "某站点的分页链接形如 ?page=1、?page=2、?page=3,但不知道总页数,最稳妥的翻页结束条件是?",
+      "options": [
+        "某页返回空列表,或页面不再出现“下一页”链接",
+        "固定只循环 1 次",
+        "直到 HTTP 状态码变成 404 才停",
+        "按电脑内存大小决定"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-c01",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-1",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "二、翻页边界",
+      "prompt": "某站点的分页链接形如 ?page=1、?page=2、?page=3,但不知道总页数,最稳妥的翻页结束条件是?",
+      "options": [
+        "某页返回空列表,或页面不再出现“下一页”链接",
+        "固定只循环 1 次",
+        "直到 HTTP 状态码变成 404 才停",
+        "按电脑内存大小决定"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "不知道总页数时,应依据返回数据是否为空或“下一页”链接是否消失来终止,而不是猜固定次数。",
+      "skills": [],
+      "misconception": "pagination-stop"
+    }
+  },
+  {
+    "id": "exm-z3-u3-c02",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-c02",
+      "type": "choice",
+      "prompt": "每页 20 条、用 offset 分页,第 4 页的 offset 应为?",
+      "options": [
+        "60",
+        "80",
+        "40",
+        "20"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-c02",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-1",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "三、offset 分页",
+      "prompt": "每页 20 条、用 offset 分页,第 4 页的 offset 应为?",
+      "options": [
+        "60",
+        "80",
+        "40",
+        "20"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "offset = (页码 - 1) × 每页条数 = (4 - 1) × 20 = 60。",
+      "skills": [],
+      "misconception": "offset-formula"
+    }
+  },
+  {
+    "id": "exm-z3-u3-c03",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-c03",
+      "type": "choice",
+      "prompt": "翻页循环里给每一页的请求都包一层 try/except,主要目的是?",
+      "options": [
+        "记录失败页并继续抓取后续页,不让单页异常中断整体",
+        "让请求速度更快",
+        "绕过登录验证",
+        "自动提高并发数"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-c03",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-2",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "四、容错",
+      "prompt": "翻页循环里给每一页的请求都包一层 try/except,主要目的是?",
+      "options": [
+        "记录失败页并继续抓取后续页,不让单页异常中断整体",
+        "让请求速度更快",
+        "绕过登录验证",
+        "自动提高并发数"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "单页超时不应让整个任务崩溃;捕获异常、记录失败页、继续其余页,最后再统一补抓。",
+      "skills": [],
+      "misconception": "page-fault-tolerance"
+    }
+  },
+  {
+    "id": "exm-z3-u3-c04",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "choice",
+    "objective_id": "07-pagination-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-c04",
+      "type": "choice",
+      "prompt": "翻页抓取时设置请求间隔,下列哪种做法更合理?",
+      "options": [
+        "每页之间 sleep 1~3 秒并适当随机,遇 429 按 Retry-After 等待",
+        "间隔设为 0 尽量快",
+        "只在第一页 sleep",
+        "完全忽略响应状态码"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-c04",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-3",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "五、频率控制",
+      "prompt": "翻页抓取时设置请求间隔,下列哪种做法更合理?",
+      "options": [
+        "每页之间 sleep 1~3 秒并适当随机,遇 429 按 Retry-After 等待",
+        "间隔设为 0 尽量快",
+        "只在第一页 sleep",
+        "完全忽略响应状态码"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "合理间隔加随机抖动可以降低对目标站压力、避免触发限流;429 时应尊重 Retry-After。",
+      "skills": [],
+      "misconception": "rate-limit-respect"
+    }
+  },
+  {
+    "id": "exm-z3-u3-c05",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "choice",
+    "objective_id": "08-multi-level-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-c05",
+      "type": "choice",
+      "prompt": "先抓列表页拿到链接、再抓详情页,最主要的原因是?",
+      "options": [
+        "列表页往往只有摘要字段,完整字段在详情页",
+        "详情页一定比列表页小",
+        "列表页无法用 requests 请求",
+        "这样一定能绕过反爬"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-c05",
+      "lessonId": "08-multi-level",
+      "unitId": "unit-3",
+      "objectiveId": "08-multi-level-1",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、为什么分两级",
+      "prompt": "先抓列表页拿到链接、再抓详情页,最主要的原因是?",
+      "options": [
+        "列表页往往只有摘要字段,完整字段在详情页",
+        "详情页一定比列表页小",
+        "列表页无法用 requests 请求",
+        "这样一定能绕过反爬"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "列表页展示摘要与链接,详情页才有完整字段,所以需要两级抓取。",
+      "skills": [],
+      "misconception": "two-level-reason"
+    }
+  },
+  {
+    "id": "exm-z3-u3-c06",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "choice",
+    "objective_id": "08-multi-level-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-c06",
+      "type": "choice",
+      "prompt": "在两级抓取中,去重最合适的时机是?",
+      "options": [
+        "发详情页请求之前,判断该链接是否已抓过",
+        "全部抓完后再删除重复数据库行",
+        "入库后才发现重复再重抓",
+        "不需要去重"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-c06",
+      "lessonId": "08-multi-level",
+      "unitId": "unit-3",
+      "objectiveId": "08-multi-level-2",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "二、链接去重",
+      "prompt": "在两级抓取中,去重最合适的时机是?",
+      "options": [
+        "发详情页请求之前,判断该链接是否已抓过",
+        "全部抓完后再删除重复数据库行",
+        "入库后才发现重复再重抓",
+        "不需要去重"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "在发请求前用集合判重,能直接节省请求与解析成本,也避免重复入库。",
+      "skills": [],
+      "misconception": "dedup-before-request"
+    }
+  },
+  {
+    "id": "exm-z3-u3-c07",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "choice",
+    "objective_id": "09-json-and-storage-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-c07",
+      "type": "choice",
+      "prompt": "JSON 接口返回 {\"data\":{\"items\":[{\"id\":1}]}} 这样的嵌套结构,解析后访问 data['items'] 更稳妥的写法是?",
+      "options": [
+        "逐层判断或用 .get 提供默认值,字段缺失时不中断",
+        "直接多层 [] 连着取,不做任何判断",
+        "用 eval 执行字符串",
+        "把整个 JSON 当字符串切片"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-c07",
+      "lessonId": "09-json-and-storage",
+      "unitId": "unit-3",
+      "objectiveId": "09-json-and-storage-2",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "四、嵌套 JSON",
+      "prompt": "JSON 接口返回 {\"data\":{\"items\":[{\"id\":1}]}} 这样的嵌套结构,解析后访问 data['items'] 更稳妥的写法是?",
+      "options": [
+        "逐层判断或用 .get 提供默认值,字段缺失时不中断",
+        "直接多层 [] 连着取,不做任何判断",
+        "用 eval 执行字符串",
+        "把整个 JSON 当字符串切片"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "嵌套字段可能缺失,逐层判空或 .get 默认值可以避免 KeyError 让整批中断。",
+      "skills": [],
+      "misconception": "nested-json-safe"
+    }
+  },
+  {
+    "id": "exm-z3-u3-c08",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "choice",
+    "objective_id": "09-json-and-storage-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-c08",
+      "type": "choice",
+      "prompt": "用 sqlite3 执行带参数的 INSERT,下列写法正确且安全的是?",
+      "options": [
+        "cur.execute('INSERT INTO t(name) VALUES (?)', (name,))",
+        "cur.execute('INSERT INTO t(name) VALUES (?)' % name)",
+        "cur.execute('INSERT INTO t(name) VALUES (' + name + ')')",
+        "cur.execute('INSERT INTO t(name) VALUES (?)', name)"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-c08",
+      "lessonId": "09-json-and-storage",
+      "unitId": "unit-3",
+      "objectiveId": "09-json-and-storage-3",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "五、SQLite 入库",
+      "prompt": "用 sqlite3 执行带参数的 INSERT,下列写法正确且安全的是?",
+      "options": [
+        "cur.execute('INSERT INTO t(name) VALUES (?)', (name,))",
+        "cur.execute('INSERT INTO t(name) VALUES (?)' % name)",
+        "cur.execute('INSERT INTO t(name) VALUES (' + name + ')')",
+        "cur.execute('INSERT INTO t(name) VALUES (?)', name)"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "占位符 ? 配合参数元组 (name,) 传参可避免 SQL 注入;字符串拼接有注入风险,直接传字符串不是合法参数序列。",
+      "skills": [],
+      "misconception": "sql-params"
+    }
+  },
+  {
+    "id": "exm-z3-u3-t01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "truefalse",
+    "objective_id": "07-pagination-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-t01",
+      "type": "truefalse",
+      "prompt": "若第一页、第二页 URL 仅 page 参数不同,可把 page 当作循环变量用 f-string 生成各页 URL。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-t01",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-1",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、URL 规律",
+      "prompt": "若第一页、第二页 URL 仅 page 参数不同,可把 page 当作循环变量用 f-string 生成各页 URL。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "分页 URL 规律通常体现在 page/offset 等参数上,用循环变量批量生成即可。",
+      "skills": [],
+      "misconception": "pagination-url-pattern"
+    }
+  },
+  {
+    "id": "exm-z3-u3-t02",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "truefalse",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-t02",
+      "type": "truefalse",
+      "prompt": "整个翻页循环共享一个已抓链接集合,可以避免同一详情链接跨页重复入库。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-t02",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-2",
+      "type": "truefalse",
+      "level": "apply",
+      "points": 5,
+      "anchor": "四、去重与容错",
+      "prompt": "整个翻页循环共享一个已抓链接集合,可以避免同一详情链接跨页重复入库。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "翻页时同一条数据可能出现在相邻两页,共享 seen 集合可以在请求或入库前判重。",
+      "skills": [],
+      "misconception": "shared-seen-set"
+    }
+  },
+  {
+    "id": "exm-z3-u3-t03",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "truefalse",
+    "objective_id": "07-pagination-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u3-t03",
+      "type": "truefalse",
+      "prompt": "连续高速、无间隔地请求目标站所有页面,对服务器没有任何影响。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-t03",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-3",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "五、频率控制",
+      "prompt": "连续高速、无间隔地请求目标站所有页面,对服务器没有任何影响。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "高频请求会增加目标服务器负担,可能触发限流甚至封禁,应设置合理间隔。",
+      "skills": [],
+      "misconception": "rate-limit-purpose"
+    }
+  },
+  {
+    "id": "exm-z3-u3-t04",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "truefalse",
+    "objective_id": "08-multi-level-1",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-t04",
+      "type": "truefalse",
+      "prompt": "多级抓取时,每个详情页都要重新请求一次列表页才能拿到字段,这是推荐做法。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-t04",
+      "lessonId": "08-multi-level",
+      "unitId": "unit-3",
+      "objectiveId": "08-multi-level-1",
+      "type": "truefalse",
+      "level": "apply",
+      "points": 5,
+      "anchor": "一、两级流程",
+      "prompt": "多级抓取时,每个详情页都要重新请求一次列表页才能拿到字段,这是推荐做法。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "列表页只需抓一次并保存链接;每个详情页重复请求列表页会浪费大量请求。",
+      "skills": [],
+      "misconception": "two-level-flow"
+    }
+  },
+  {
+    "id": "exm-z3-u3-t05",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "truefalse",
+    "objective_id": "08-multi-level-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-t05",
+      "type": "truefalse",
+      "prompt": "在请求详情页之前用 set 记录已抓 URL,可以避免同一个详情页被重复抓取。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-t05",
+      "lessonId": "08-multi-level",
+      "unitId": "unit-3",
+      "objectiveId": "08-multi-level-2",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、链接去重",
+      "prompt": "在请求详情页之前用 set 记录已抓 URL,可以避免同一个详情页被重复抓取。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "set 的成员判断是 O(1),发请求前判重成本低、收益大。",
+      "skills": [],
+      "misconception": "dedup-before-request"
+    }
+  },
+  {
+    "id": "exm-z3-u3-t06",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "truefalse",
+    "objective_id": "08-multi-level-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-t06",
+      "type": "truefalse",
+      "prompt": "某条详情页请求失败时,捕获异常并记录后继续处理其余条目,比让整个程序崩溃更合理。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-t06",
+      "lessonId": "08-multi-level",
+      "unitId": "unit-3",
+      "objectiveId": "08-multi-level-3",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、单条失败隔离",
+      "prompt": "某条详情页请求失败时,捕获异常并记录后继续处理其余条目,比让整个程序崩溃更合理。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "单条失败隔离能保证整体进度,并把失败项留给后续补抓。",
+      "skills": [],
+      "misconception": "isolate-single-failure"
+    }
+  },
+  {
+    "id": "exm-z3-u3-t07",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "truefalse",
+    "objective_id": "09-json-and-storage-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-t07",
+      "type": "truefalse",
+      "prompt": "resp.json() 在响应内容不是合法 JSON 时会抛出异常,需要时可以用 try/except 捕获。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-t07",
+      "lessonId": "09-json-and-storage",
+      "unitId": "unit-3",
+      "objectiveId": "09-json-and-storage-1",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、解析响应",
+      "prompt": "resp.json() 在响应内容不是合法 JSON 时会抛出异常,需要时可以用 try/except 捕获。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "接口可能返回错误页或空内容,resp.json() 解析失败会抛异常,应捕获并记录。",
+      "skills": [],
+      "misconception": "json-decode-error"
+    }
+  },
+  {
+    "id": "exm-z3-u3-t08",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "truefalse",
+    "objective_id": "09-json-and-storage-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-t08",
+      "type": "truefalse",
+      "prompt": "在 SQLite 中,给主键加上 <code>ON CONFLICT DO UPDATE</code> 子句(UPSERT),可以让反复运行同一插入脚本不产生重复行。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-t08",
+      "lessonId": "09-json-and-storage",
+      "unitId": "unit-3",
+      "objectiveId": "09-json-and-storage-3",
+      "type": "truefalse",
+      "level": "apply",
+      "points": 5,
+      "anchor": "五、幂等入库",
+      "prompt": "在 SQLite 中,给主键加上 <code>ON CONFLICT DO UPDATE</code> 子句(UPSERT),可以让反复运行同一插入脚本不产生重复行。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "主键或唯一索引冲突时改为更新,实现幂等入库,重复运行结果一致。",
+      "skills": [],
+      "misconception": "upsert-idempotent"
+    }
+  },
+  {
+    "id": "exm-z3-u3-m01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "multi",
+    "objective_id": "07-pagination-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-m01",
+      "type": "multi",
+      "prompt": "判断翻页是否已经到最后一页,哪些信号比较可靠?(多选)",
+      "options": [
+        "请求返回的列表为空",
+        "页面中不再有“下一页”链接",
+        "返回条数少于每页固定条数",
+        "HTTP 状态码 200 就说明还有下一页"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-m01",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-1",
+      "type": "multi",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、翻页边界",
+      "prompt": "判断翻页是否已经到最后一页,哪些信号比较可靠?(多选)",
+      "options": [
+        "请求返回的列表为空",
+        "页面中不再有“下一页”链接",
+        "返回条数少于每页固定条数",
+        "HTTP 状态码 200 就说明还有下一页"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "空列表、无下一页链接、不足一页都提示结束;200 只代表请求成功,不代表还有数据。",
+      "skills": [],
+      "misconception": "pagination-end-signals"
+    }
+  },
+  {
+    "id": "exm-z3-u3-m02",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "multi",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-m02",
+      "type": "multi",
+      "prompt": "翻页抓取需要容错时,哪些做法正确?(多选)",
+      "options": [
+        "对每页请求 try/except 并记录失败页码",
+        "用集合对 URL 或主键去重",
+        "对失败页做有限次数重试",
+        "一页失败就清空前面已抓好的数据"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-m02",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-2",
+      "type": "multi",
+      "level": "apply",
+      "points": 5,
+      "anchor": "四、容错",
+      "prompt": "翻页抓取需要容错时,哪些做法正确?(多选)",
+      "options": [
+        "对每页请求 try/except 并记录失败页码",
+        "用集合对 URL 或主键去重",
+        "对失败页做有限次数重试",
+        "一页失败就清空前面已抓好的数据"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "捕获记录、去重、有限重试都是合理容错;清空已有数据只会让失败代价更大。",
+      "skills": [],
+      "misconception": "pagination-fault-tolerance"
+    }
+  },
+  {
+    "id": "exm-z3-u3-m03",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "multi",
+    "objective_id": "08-multi-level-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-m03",
+      "type": "multi",
+      "prompt": "列表页→详情页两级抓取的合理流程包括哪些?(多选)",
+      "options": [
+        "先解析列表页拿到详情链接",
+        "用 urljoin 把相对链接补全为绝对链接",
+        "对链接去重后逐条请求详情页",
+        "每抓一个详情页前都重新请求一次列表页"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-m03",
+      "lessonId": "08-multi-level",
+      "unitId": "unit-3",
+      "objectiveId": "08-multi-level-1",
+      "type": "multi",
+      "level": "apply",
+      "points": 5,
+      "anchor": "一、两级流程",
+      "prompt": "列表页→详情页两级抓取的合理流程包括哪些?(多选)",
+      "options": [
+        "先解析列表页拿到详情链接",
+        "用 urljoin 把相对链接补全为绝对链接",
+        "对链接去重后逐条请求详情页",
+        "每抓一个详情页前都重新请求一次列表页"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "列表页抓一次、链接补全去重、再逐条请求详情;重复请求列表页是浪费。",
+      "skills": [],
+      "misconception": "two-level-flow"
+    }
+  },
+  {
+    "id": "exm-z3-u3-m04",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "multi",
+    "objective_id": "09-json-and-storage-3",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-m04",
+      "type": "multi",
+      "prompt": "把接口数据写入 SQLite 时,哪些做法正确?(多选)",
+      "options": [
+        "用 resp.json() 或 json.loads() 解析 JSON",
+        "字段缺失时用 .get 或判空避免 KeyError",
+        "用主键配合 UPSERT 做到重复运行不重复入库",
+        "把整段 JSON 直接字符串拼进 SQL"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-m04",
+      "lessonId": "09-json-and-storage",
+      "unitId": "unit-3",
+      "objectiveId": "09-json-and-storage-3",
+      "type": "multi",
+      "level": "understand",
+      "points": 5,
+      "anchor": "五、SQLite 入库",
+      "prompt": "把接口数据写入 SQLite 时,哪些做法正确?(多选)",
+      "options": [
+        "用 resp.json() 或 json.loads() 解析 JSON",
+        "字段缺失时用 .get 或判空避免 KeyError",
+        "用主键配合 UPSERT 做到重复运行不重复入库",
+        "把整段 JSON 直接字符串拼进 SQL"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "先解析为 Python 对象、防御式取字段、UPSERT 幂等入库;把 JSON 拼进 SQL 既易出错也有注入风险。",
+      "skills": [],
+      "misconception": "json-to-sqlite"
+    }
+  },
+  {
+    "id": "exm-z3-u3-f01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "fill",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-f01",
+      "type": "fill",
+      "prompt": "第 1 页 offset=0、每页 20 条时,第 5 页的 offset 是 ______ 。(填数字)",
+      "accept": [
+        "80"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "80"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-f01",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-1",
+      "type": "fill",
+      "level": "apply",
+      "points": 5,
+      "anchor": "三、offset 分页",
+      "prompt": "第 1 页 offset=0、每页 20 条时,第 5 页的 offset 是 ______ 。(填数字)",
+      "accept": [
+        "80"
+      ],
+      "explanation": "offset = (5 - 1) × 20 = 80。",
+      "skills": [],
+      "misconception": "offset-formula"
+    }
+  },
+  {
+    "id": "exm-z3-u3-f02",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "fill",
+    "objective_id": "07-pagination-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u3-f02",
+      "type": "fill",
+      "prompt": "翻页时为了控制请求频率,常在两次请求间调用 time.______(秒数) 暂停。(填函数名)",
+      "accept": [
+        "sleep",
+        "sleep()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "sleep",
+        "sleep()"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-f02",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-3",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "五、频率控制",
+      "prompt": "翻页时为了控制请求频率,常在两次请求间调用 time.______(秒数) 暂停。(填函数名)",
+      "accept": [
+        "sleep",
+        "sleep()"
+      ],
+      "explanation": "time.sleep(1) 让程序暂停一秒,降低请求频率。",
+      "skills": [],
+      "misconception": "sleep-interval"
+    }
+  },
+  {
+    "id": "exm-z3-u3-f03",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "fill",
+    "objective_id": "09-json-and-storage-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z3-u3-f03",
+      "type": "fill",
+      "prompt": "SQLite 中把主键冲突的插入改成更新,常用 <code>ON CONFLICT(item_id) DO ______</code> 子句。(填英文关键字,小写)",
+      "accept": [
+        "update"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "update"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-f03",
+      "lessonId": "09-json-and-storage",
+      "unitId": "unit-3",
+      "objectiveId": "09-json-and-storage-3",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "五、幂等入库",
+      "prompt": "SQLite 中把主键冲突的插入改成更新,常用 <code>ON CONFLICT(item_id) DO ______</code> 子句。(填英文关键字,小写)",
+      "accept": [
+        "update"
+      ],
+      "explanation": "ON CONFLICT ... DO UPDATE 即 UPSERT:冲突时执行更新而不是报错。",
+      "skills": [],
+      "misconception": "upsert-syntax"
+    }
+  },
+  {
+    "id": "exm-z3-u3-f04",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "fill",
+    "objective_id": "09-json-and-storage-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-f04",
+      "type": "fill",
+      "prompt": "从文件对象 f 读取 JSON 内容并解析为 Python 对象,应使用 json.______(f)。(填函数名)",
+      "accept": [
+        "load",
+        "load()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "load",
+        "load()"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-f04",
+      "lessonId": "09-json-and-storage",
+      "unitId": "unit-3",
+      "objectiveId": "09-json-and-storage-1",
+      "type": "fill",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、解析响应",
+      "prompt": "从文件对象 f 读取 JSON 内容并解析为 Python 对象,应使用 json.______(f)。(填函数名)",
+      "accept": [
+        "load",
+        "load()"
+      ],
+      "explanation": "json.load(f) 从文件读并解析;json.loads(s) 从字符串解析。",
+      "skills": [],
+      "misconception": "json-load-vs-loads"
+    }
+  },
+  {
+    "id": "exm-z3-u3-s01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "short",
+    "objective_id": "07-pagination-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-s01",
+      "type": "short",
+      "prompt": "一句话说明:翻页抓取时记录“已抓过的 URL”有什么作用?(写出关键词即可)",
+      "keywords": [
+        "重复",
+        "去重",
+        "集合",
+        "seen",
+        "浪费",
+        "唯一",
+        "跳过"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "重复",
+        "去重",
+        "集合",
+        "seen",
+        "浪费",
+        "唯一",
+        "跳过"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-s01",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-2",
+      "type": "short",
+      "level": "apply",
+      "points": 10,
+      "anchor": "四、去重与容错",
+      "prompt": "一句话说明:翻页抓取时记录“已抓过的 URL”有什么作用?(写出关键词即可)",
+      "keywords": [
+        "重复",
+        "去重",
+        "集合",
+        "seen",
+        "浪费",
+        "唯一",
+        "跳过"
+      ],
+      "explanation": "用集合记录已抓 URL,重复链接直接跳过,避免重复请求与重复入库。",
+      "skills": [],
+      "misconception": "dedup-purpose"
+    }
+  },
+  {
+    "id": "exm-z3-u3-s02",
+    "unit_id": "unit-3",
+    "lesson_id": "08-multi-level",
+    "type": "short",
+    "objective_id": "08-multi-level-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
+    "paper_base": {
+      "id": "exm-z3-u3-s02",
+      "type": "short",
+      "prompt": "一句话说明:为什么要先抓列表页再抓详情页,而不是只抓列表页?(写出关键词即可)",
+      "keywords": [
+        "详情",
+        "完整",
+        "字段",
+        "摘要",
+        "不足",
+        "链接",
+        "不全"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "详情",
+        "完整",
+        "字段",
+        "摘要",
+        "不足",
+        "链接",
+        "不全"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-s02",
+      "lessonId": "08-multi-level",
+      "unitId": "unit-3",
+      "objectiveId": "08-multi-level-1",
+      "type": "short",
+      "level": "understand",
+      "points": 10,
+      "anchor": "一、为什么分两级",
+      "prompt": "一句话说明:为什么要先抓列表页再抓详情页,而不是只抓列表页?(写出关键词即可)",
+      "keywords": [
+        "详情",
+        "完整",
+        "字段",
+        "摘要",
+        "不足",
+        "链接",
+        "不全"
+      ],
+      "explanation": "列表页通常只有摘要和链接,完整字段在详情页,只抓列表页会缺失数据。",
+      "skills": [],
+      "misconception": "two-level-reason"
+    }
+  },
+  {
+    "id": "exm-z3-u3-s03",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "short",
+    "objective_id": "09-json-and-storage-3",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-s03",
+      "type": "short",
+      "prompt": "一句话说明:SQL 执行用占位符 ? 传参而不是把值拼进 SQL 字符串有什么好处?(写出关键词即可)",
+      "keywords": [
+        "注入",
+        "安全",
+        "参数化",
+        "转义",
+        "引号",
+        "攻击"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "注入",
+        "安全",
+        "参数化",
+        "转义",
+        "引号",
+        "攻击"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-s03",
+      "lessonId": "09-json-and-storage",
+      "unitId": "unit-3",
+      "objectiveId": "09-json-and-storage-3",
+      "type": "short",
+      "level": "apply",
+      "points": 10,
+      "anchor": "五、SQLite 入库",
+      "prompt": "一句话说明:SQL 执行用占位符 ? 传参而不是把值拼进 SQL 字符串有什么好处?(写出关键词即可)",
+      "keywords": [
+        "注入",
+        "安全",
+        "参数化",
+        "转义",
+        "引号",
+        "攻击"
+      ],
+      "explanation": "参数化查询由驱动负责转义与类型处理,能防止 SQL 注入,也避免引号导致的语法错误。",
+      "skills": [],
+      "misconception": "sql-params"
+    }
+  },
+  {
+    "id": "exm-z3-u3-k01",
+    "unit_id": "unit-3",
+    "lesson_id": "07-pagination",
+    "type": "code",
+    "objective_id": "07-pagination-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-k01",
+      "type": "code",
+      "prompt": "已知每页 20 条、当前页码 page=3(从 1 开始),请计算该页的起始偏移量 offset 并打印。",
+      "starter": "page_size = 20\npage = 3\n\n# TODO: 计算第 page 页的偏移量(从 0 开始)存入变量 offset\noffset = 0\nprint(offset)",
+      "check": "assert 'offset' in globals() and isinstance(offset, int), \"请把偏移量存入整数变量 offset\"\nassert offset == 40, f\"第 3 页的 offset 应为 40,实际 {offset}\"",
+      "codeChecks": [
+        "assert 'offset' in globals() and isinstance(offset, int), \"请把偏移量存入整数变量 offset\"",
+        "assert offset == 40, f\"第 3 页的 offset 应为 40,实际 {offset}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-k01",
+      "lessonId": "07-pagination",
+      "unitId": "unit-3",
+      "objectiveId": "07-pagination-1",
+      "type": "code",
+      "level": "apply",
+      "points": 10,
+      "anchor": "三、offset 分页",
+      "prompt": "已知每页 20 条、当前页码 page=3(从 1 开始),请计算该页的起始偏移量 offset 并打印。",
+      "starter": "page_size = 20\npage = 3\n\n# TODO: 计算第 page 页的偏移量(从 0 开始)存入变量 offset\noffset = 0\nprint(offset)",
+      "check": "assert 'offset' in globals() and isinstance(offset, int), \"请把偏移量存入整数变量 offset\"\nassert offset == 40, f\"第 3 页的 offset 应为 40,实际 {offset}\"",
+      "explanation": "offset = (page - 1) * page_size = (3 - 1) * 20 = 40。",
+      "skills": [],
+      "misconception": "offset-formula"
+    }
+  },
+  {
+    "id": "exm-z3-u3-k02",
+    "unit_id": "unit-3",
+    "lesson_id": "09-json-and-storage",
+    "type": "code",
+    "objective_id": "09-json-and-storage-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z3-u3-k02",
+      "type": "code",
+      "prompt": "给定 JSON 字符串 raw,其中 data.items 是列表,有些元素没有 name 字段。请把每个元素的 name 取出(缺失时用字符串 '未知' 代替),依次存入列表 names 并打印。",
+      "starter": "import json\n\nraw = '{\"data\": {\"items\": [{\"name\": \"A\"}, {\"price\": 2}, {\"name\": \"C\"}]}}'\ndata = json.loads(raw)\n\n# TODO: 逐个取 name,缺失用 '未知' 代替,存入列表 names\nnames = []\nprint(names)",
+      "check": "assert 'names' in globals() and isinstance(names, list), \"请把结果存入列表 names\"\nassert names == ['A', '未知', 'C'], f\"names 应为 ['A', '未知', 'C'],实际 {names}\"",
+      "codeChecks": [
+        "assert 'names' in globals() and isinstance(names, list), \"请把结果存入列表 names\"",
+        "assert names == ['A', '未知', 'C'], f\"names 应为 ['A', '未知', 'C'],实际 {names}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z3-u3-k02",
+      "lessonId": "09-json-and-storage",
+      "unitId": "unit-3",
+      "objectiveId": "09-json-and-storage-2",
+      "type": "code",
+      "level": "apply",
+      "points": 10,
+      "anchor": "四、嵌套 JSON",
+      "prompt": "给定 JSON 字符串 raw,其中 data.items 是列表,有些元素没有 name 字段。请把每个元素的 name 取出(缺失时用字符串 '未知' 代替),依次存入列表 names 并打印。",
+      "starter": "import json\n\nraw = '{\"data\": {\"items\": [{\"name\": \"A\"}, {\"price\": 2}, {\"name\": \"C\"}]}}'\ndata = json.loads(raw)\n\n# TODO: 逐个取 name,缺失用 '未知' 代替,存入列表 names\nnames = []\nprint(names)",
+      "check": "assert 'names' in globals() and isinstance(names, list), \"请把结果存入列表 names\"\nassert names == ['A', '未知', 'C'], f\"names 应为 ['A', '未知', 'C'],实际 {names}\"",
+      "explanation": "items = data.get('data', {}).get('items', []);names = [item.get('name', '未知') for item in items]。",
+      "skills": [],
+      "misconception": "nested-json-safe"
+    }
+  },
+  {
+    "id": "exm-z4-u4-c01",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-c01",
+      "type": "choice",
+      "prompt": "右键“查看网页源代码”搜不到商品价格,但在浏览器 Elements 面板里能看到价格,最可能的原因是?",
+      "options": [
+        "价格由 JavaScript 在浏览器中动态渲染",
+        "网络断了",
+        "网站没有价格",
+        "浏览器显示错误"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-c01",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-1",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、判断页面类型",
+      "prompt": "右键“查看网页源代码”搜不到商品价格,但在浏览器 Elements 面板里能看到价格,最可能的原因是?",
+      "options": [
+        "价格由 JavaScript 在浏览器中动态渲染",
+        "网络断了",
+        "网站没有价格",
+        "浏览器显示错误"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "源代码是服务器返回的原始 HTML,Elements 是执行 JS 后的最终 DOM;两者不一致通常说明数据由 JS 动态加载。",
+      "skills": [],
+      "misconception": "js-rendered"
+    }
+  },
+  {
+    "id": "exm-z4-u4-c02",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-c02",
+      "type": "choice",
+      "prompt": "在 Network 面板发现一个 XHR 请求返回了页面上的完整列表数据,最优下一步是?",
+      "options": [
+        "直接分析并请求这个数据接口",
+        "坚持解析 HTML 源码",
+        "立刻用截图识别",
+        "放弃采集"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-c02",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-2",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "二、寻找数据接口",
+      "prompt": "在 Network 面板发现一个 XHR 请求返回了页面上的完整列表数据,最优下一步是?",
+      "options": [
+        "直接分析并请求这个数据接口",
+        "坚持解析 HTML 源码",
+        "立刻用截图识别",
+        "放弃采集"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "接口返回结构化数据,直接请求接口比解析渲染后的 HTML 更快更稳定。",
+      "skills": [],
+      "misconception": "prefer-api"
+    }
+  },
+  {
+    "id": "exm-z4-u4-c03",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-c03",
+      "type": "choice",
+      "prompt": "Playwright 打开页面后,最稳妥的提取方式是?",
+      "options": [
+        "用 wait_for_selector 等目标元素出现后再提取",
+        "不等任何东西立即取",
+        "固定 sleep 10 秒后取一次",
+        "只能读取 page.title()"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-c03",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-3",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "三、Playwright 等待",
+      "prompt": "Playwright 打开页面后,最稳妥的提取方式是?",
+      "options": [
+        "用 wait_for_selector 等目标元素出现后再提取",
+        "不等任何东西立即取",
+        "固定 sleep 10 秒后取一次",
+        "只能读取 page.title()"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "动态页面渲染时间不固定,条件等待目标元素出现后再提取最可靠。",
+      "skills": [],
+      "misconception": "wait-for-selector"
+    }
+  },
+  {
+    "id": "exm-z4-u4-c04",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "choice",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-c04",
+      "type": "choice",
+      "prompt": "用 page.wait_for_timeout(5000) 固定等 5 秒代替条件等待,主要问题是?",
+      "options": [
+        "加载快时浪费时间,加载慢时仍可能取不到元素",
+        "它不会等待",
+        "只能用于静态页面",
+        "会直接关闭浏览器"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-c04",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-3",
+      "type": "choice",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "三、Playwright 等待",
+      "prompt": "用 page.wait_for_timeout(5000) 固定等 5 秒代替条件等待,主要问题是?",
+      "options": [
+        "加载快时浪费时间,加载慢时仍可能取不到元素",
+        "它不会等待",
+        "只能用于静态页面",
+        "会直接关闭浏览器"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "固定 sleep 无法感知页面实际加载状态,既慢又不稳;应使用 wait_for_selector 等条件等待。",
+      "skills": [],
+      "misconception": "fixed-sleep"
+    }
+  },
+  {
+    "id": "exm-z4-u4-c05",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-c05",
+      "type": "choice",
+      "prompt": "网站通过检查请求是否带有浏览器 User-Agent 来拦截脚本,属于哪类反爬?",
+      "options": [
+        "请求头校验",
+        "数据库主键冲突",
+        "HTML 语法错误",
+        "字体渲染"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-c05",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-1",
+      "type": "choice",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、常见反爬手段",
+      "prompt": "网站通过检查请求是否带有浏览器 User-Agent 来拦截脚本,属于哪类反爬?",
+      "options": [
+        "请求头校验",
+        "数据库主键冲突",
+        "HTML 语法错误",
+        "字体渲染"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "校验 User-Agent、Referer 等请求头属于请求头维度的反爬检测。",
+      "skills": [],
+      "misconception": "header-check"
+    }
+  },
+  {
+    "id": "exm-z4-u4-c06",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-2",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-c06",
+      "type": "choice",
+      "prompt": "请求返回 403,已经改了 User-Agent 仍然被拒绝,下一步较合理的排查是?",
+      "options": [
+        "检查是否还需要 Referer、Cookie 等请求头,以及是否缺少访问权限",
+        "把请求速度提高 10 倍",
+        "把 timeout 改为 0",
+        "忽略状态码继续解析"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-c06",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-2",
+      "type": "choice",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "二、403 排查",
+      "prompt": "请求返回 403,已经改了 User-Agent 仍然被拒绝,下一步较合理的排查是?",
+      "options": [
+        "检查是否还需要 Referer、Cookie 等请求头,以及是否缺少访问权限",
+        "把请求速度提高 10 倍",
+        "把 timeout 改为 0",
+        "忽略状态码继续解析"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "只改 UA 往往不够;403 可能来自头不完整、Cookie/登录态缺失或权限不足,应逐项核对而不是加速硬闯。",
+      "skills": [],
+      "misconception": "403-investigate"
+    }
+  },
+  {
+    "id": "exm-z4-u4-c07",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-c07",
+      "type": "choice",
+      "prompt": "HTTP 响应头 Retry-After 的作用是?",
+      "options": [
+        "告诉客户端在限流后建议等待多久再重试",
+        "指定网页编码",
+        "设置 Cookie 过期时间",
+        "声明响应体长度"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-c07",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-2",
+      "type": "choice",
+      "level": "remember",
+      "points": 5,
+      "anchor": "四、429 与退避",
+      "prompt": "HTTP 响应头 Retry-After 的作用是?",
+      "options": [
+        "告诉客户端在限流后建议等待多久再重试",
+        "指定网页编码",
+        "设置 Cookie 过期时间",
+        "声明响应体长度"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "Retry-After 出现在 429/503 等响应中,给出建议等待的秒数或时间点。",
+      "skills": [],
+      "misconception": "retry-after"
+    }
+  },
+  {
+    "id": "exm-z4-u4-c08",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-c08",
+      "type": "choice",
+      "prompt": "为了可持续地抓取目标站点,较合理的做法是?",
+      "options": [
+        "设置合理请求间隔并遵守 robots 中的频率约定",
+        "无限并发加快速度",
+        "每秒请求上百次",
+        "忽略 429 继续猛抓"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-c08",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-3",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "三、请求头与频率",
+      "prompt": "为了可持续地抓取目标站点,较合理的做法是?",
+      "options": [
+        "设置合理请求间隔并遵守 robots 中的频率约定",
+        "无限并发加快速度",
+        "每秒请求上百次",
+        "忽略 429 继续猛抓"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "合理间隔、尊重 Crawl-delay/robots、遇限流退避,才能降低封禁风险也避免影响目标站。",
+      "skills": [],
+      "misconception": "sustainable-crawl"
+    }
+  },
+  {
+    "id": "exm-z4-u4-c09",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-c09",
+      "type": "choice",
+      "prompt": "代理 IP 池主要用来应对哪类反爬限制?",
+      "options": [
+        "基于 IP 的访问频率限制或封禁",
+        "页面 HTML 标签嵌套",
+        "JSON 字段缺失",
+        "CSV 编码乱码"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-c09",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-1",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、常见反爬手段",
+      "prompt": "代理 IP 池主要用来应对哪类反爬限制?",
+      "options": [
+        "基于 IP 的访问频率限制或封禁",
+        "页面 HTML 标签嵌套",
+        "JSON 字段缺失",
+        "CSV 编码乱码"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "代理 IP 池通过分散出口 IP 缓解单 IP 频率限制/封禁,但仍需控制总频率并遵守合规边界。",
+      "skills": [],
+      "misconception": "proxy-pool"
+    }
+  },
+  {
+    "id": "exm-z4-u4-c10",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "choice",
+    "objective_id": "11-anti-crawling-4",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-c10",
+      "type": "choice",
+      "prompt": "以下哪种做法即使技术可行,也越过了课程要求的合规边界?",
+      "options": [
+        "伪造他人登录态或绕过验证码获取受保护的私密数据",
+        "抓取 robots 允许的公开列表",
+        "控制请求频率后再抓取",
+        "对公开字段做统计分析"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-c10",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-4",
+      "type": "choice",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "五、合规边界",
+      "prompt": "以下哪种做法即使技术可行,也越过了课程要求的合规边界?",
+      "options": [
+        "伪造他人登录态或绕过验证码获取受保护的私密数据",
+        "抓取 robots 允许的公开列表",
+        "控制请求频率后再抓取",
+        "对公开字段做统计分析"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "绕过登录/验证码/权限获取非公开数据属于越界行为;公开、守规矩、控频才是课程认可的做法。",
+      "skills": [],
+      "misconception": "compliance-redline"
+    }
+  },
+  {
+    "id": "exm-z4-u4-t01",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-t01",
+      "type": "truefalse",
+      "prompt": "查看网页源代码看不到目标数据,说明数据很可能是在页面加载后由 JavaScript 动态获取或渲染的。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-t01",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-1",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、判断页面类型",
+      "prompt": "查看网页源代码看不到目标数据,说明数据很可能是在页面加载后由 JavaScript 动态获取或渲染的。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "源代码只有服务器返回的初始 HTML,动态数据通过 XHR/fetch 在浏览器端再请求。",
+      "skills": [],
+      "misconception": "js-rendered"
+    }
+  },
+  {
+    "id": "exm-z4-u4-t02",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-t02",
+      "type": "truefalse",
+      "prompt": "浏览器 Elements 面板看到的是浏览器执行 JavaScript 之后生成的最终 DOM 结构。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-t02",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-1",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、判断页面类型",
+      "prompt": "浏览器 Elements 面板看到的是浏览器执行 JavaScript 之后生成的最终 DOM 结构。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "Elements 显示的是实时 DOM,所以它能看到 JS 渲染出的元素,而查看源代码看不到。",
+      "skills": [],
+      "misconception": "elements-vs-source"
+    }
+  },
+  {
+    "id": "exm-z4-u4-t03",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-t03",
+      "type": "truefalse",
+      "prompt": "只要使用了 Playwright 的 page.goto(),返回后页面数据一定已经全部渲染完成,不需要任何等待。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-t03",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-3",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "三、Playwright 等待",
+      "prompt": "只要使用了 Playwright 的 page.goto(),返回后页面数据一定已经全部渲染完成,不需要任何等待。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "page.goto 默认等页面加载事件,但异步接口数据可能还没回来,需对目标元素做条件等待。",
+      "skills": [],
+      "misconception": "playwright-goto-wait"
+    }
+  },
+  {
+    "id": "exm-z4-u4-t04",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-t04",
+      "type": "truefalse",
+      "prompt": "wait_for_selector 是条件等待:目标元素一出现就继续,不必固定等满若干秒。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-t04",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-3",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、Playwright 等待",
+      "prompt": "wait_for_selector 是条件等待:目标元素一出现就继续,不必固定等满若干秒。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "条件等待基于元素状态,比固定 sleep 更稳定也更快。",
+      "skills": [],
+      "misconception": "wait-for-selector"
+    }
+  },
+  {
+    "id": "exm-z4-u4-t05",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "truefalse",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-t05",
+      "type": "truefalse",
+      "prompt": "若能找到页面背后的数据接口,直接请求接口通常比启动无头浏览器更快、更省资源。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-t05",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-2",
+      "type": "truefalse",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "二、寻找数据接口",
+      "prompt": "若能找到页面背后的数据接口,直接请求接口通常比启动无头浏览器更快、更省资源。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "接口返回 JSON 等结构化数据,不需要启动浏览器渲染,速度快、资源占用低、也更稳定。",
+      "skills": [],
+      "misconception": "prefer-api"
+    }
+  },
+  {
+    "id": "exm-z4-u4-t06",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-t06",
+      "type": "truefalse",
+      "prompt": "反爬手段只有图形验证码一种,别的方法都不算。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-t06",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-1",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、常见反爬手段",
+      "prompt": "反爬手段只有图形验证码一种,别的方法都不算。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "常见手段包括请求头校验、频率限制、IP 封禁、验证码、动态渲染等,并不只有验证码。",
+      "skills": [],
+      "misconception": "anti-crawl-types"
+    }
+  },
+  {
+    "id": "exm-z4-u4-t07",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-t07",
+      "type": "truefalse",
+      "prompt": "服务器返回 401 通常表示服务端内部程序崩溃了。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-t07",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-2",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "二、状态码策略",
+      "prompt": "服务器返回 401 通常表示服务端内部程序崩溃了。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "401 是未认证(需要登录或有效凭证);5xx 才表示服务端内部错误。",
+      "skills": [],
+      "misconception": "status-401"
+    }
+  },
+  {
+    "id": "exm-z4-u4-t08",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-t08",
+      "type": "truefalse",
+      "prompt": "收到 429 限流后继续加大并发、立刻发送更多请求是合理的处理方式。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-t08",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-2",
+      "type": "truefalse",
+      "level": "apply",
+      "points": 5,
+      "anchor": "四、429 与退避",
+      "prompt": "收到 429 限流后继续加大并发、立刻发送更多请求是合理的处理方式。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "429 说明请求过多,应降低频率/等待退避,继续加压会触发更严格限制甚至封禁。",
+      "skills": [],
+      "misconception": "429-handling"
+    }
+  },
+  {
+    "id": "exm-z4-u4-t09",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-t09",
+      "type": "truefalse",
+      "prompt": "合理设置请求头、控制请求频率并尊重 robots 约定,是合规且可持续的抓取方式。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-t09",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-3",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、请求头与频率",
+      "prompt": "合理设置请求头、控制请求频率并尊重 robots 约定,是合规且可持续的抓取方式。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "补齐常见请求头降低误伤、控制频率尊重目标站、遵守 robots 是可持续抓取的基础。",
+      "skills": [],
+      "misconception": "sustainable-crawl"
+    }
+  },
+  {
+    "id": "exm-z4-u4-t10",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "truefalse",
+    "objective_id": "11-anti-crawling-4",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-t10",
+      "type": "truefalse",
+      "prompt": "绕过目标网站登录验证或付费墙去获取受保护数据,即使技术上可行也不符合课程合规要求。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-t10",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-4",
+      "type": "truefalse",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "五、合规边界",
+      "prompt": "绕过目标网站登录验证或付费墙去获取受保护数据,即使技术上可行也不符合课程合规要求。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "技术可行不等于合规;绕过访问控制获取非公开数据属于红线行为。",
+      "skills": [],
+      "misconception": "compliance-redline"
+    }
+  },
+  {
+    "id": "exm-z4-u4-m01",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "multi",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-m01",
+      "type": "multi",
+      "prompt": "哪些现象可以作为“页面由前端 JavaScript 渲染”的证据?(多选)",
+      "options": [
+        "查看源代码没有目标数据,但 Elements 面板有",
+        "Network 面板里有 XHR/fetch 响应返回列表数据",
+        "页面打开后数据稍晚才出现",
+        "HTTP 状态码 200 就能证明是静态页面"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-m01",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-1",
+      "type": "multi",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "一、判断页面类型",
+      "prompt": "哪些现象可以作为“页面由前端 JavaScript 渲染”的证据?(多选)",
+      "options": [
+        "查看源代码没有目标数据,但 Elements 面板有",
+        "Network 面板里有 XHR/fetch 响应返回列表数据",
+        "页面打开后数据稍晚才出现",
+        "HTTP 状态码 200 就能证明是静态页面"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "源码与 DOM 不一致、存在 XHR/fetch 数据请求、数据延迟出现都是前端渲染的证据;200 只代表响应成功。",
+      "skills": [],
+      "misconception": "js-rendered-evidence"
+    }
+  },
+  {
+    "id": "exm-z4-u4-m02",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "multi",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-m02",
+      "type": "multi",
+      "prompt": "使用 Playwright 抓取动态页面时,哪些做法合理?(多选)",
+      "options": [
+        "打开页面后用 wait_for_selector 等目标元素",
+        "优先考虑直接请求底层数据接口,接口可用时不必上浏览器",
+        "需要时等待列表和详情对应的元素再提取",
+        "所有页面一律固定 sleep 10 秒代替条件等待"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-m02",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-3",
+      "type": "multi",
+      "level": "apply",
+      "points": 5,
+      "anchor": "三、Playwright 等待",
+      "prompt": "使用 Playwright 抓取动态页面时,哪些做法合理?(多选)",
+      "options": [
+        "打开页面后用 wait_for_selector 等目标元素",
+        "优先考虑直接请求底层数据接口,接口可用时不必上浏览器",
+        "需要时等待列表和详情对应的元素再提取",
+        "所有页面一律固定 sleep 10 秒代替条件等待"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "条件等待、接口优先、按需等待元素都是推荐做法;固定 sleep 既慢又不稳。",
+      "skills": [],
+      "misconception": "playwright-best-practice"
+    }
+  },
+  {
+    "id": "exm-z4-u4-m03",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "multi",
+    "objective_id": "11-anti-crawling-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-m03",
+      "type": "multi",
+      "prompt": "以下哪些属于常见的技术型反爬手段?(多选)",
+      "options": [
+        "校验 User-Agent 等请求头",
+        "按 IP 限制单位时间请求次数",
+        "返回 429 或要求稍后重试",
+        "校验数据库主键是否重复"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-m03",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-1",
+      "type": "multi",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、常见反爬手段",
+      "prompt": "以下哪些属于常见的技术型反爬手段?(多选)",
+      "options": [
+        "校验 User-Agent 等请求头",
+        "按 IP 限制单位时间请求次数",
+        "返回 429 或要求稍后重试",
+        "校验数据库主键是否重复"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "请求头校验、频率限制、限流响应都是常见反爬;数据库主键约束是业务存储设计,不是反爬。",
+      "skills": [],
+      "misconception": "anti-crawl-types"
+    }
+  },
+  {
+    "id": "exm-z4-u4-m04",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "multi",
+    "objective_id": "11-anti-crawling-4",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-m04",
+      "type": "multi",
+      "prompt": "判断一个抓取方案是否越过合规红线,应考虑哪些方面?(多选)",
+      "options": [
+        "是否绕过登录验证、验证码或付费墙",
+        "是否抓取与任务无关的个人敏感信息",
+        "是否高频请求影响目标站正常服务",
+        "只要网页能打开就可以无视 robots 与网站条款"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-m04",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-4",
+      "type": "multi",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "五、合规边界",
+      "prompt": "判断一个抓取方案是否越过合规红线,应考虑哪些方面?(多选)",
+      "options": [
+        "是否绕过登录验证、验证码或付费墙",
+        "是否抓取与任务无关的个人敏感信息",
+        "是否高频请求影响目标站正常服务",
+        "只要网页能打开就可以无视 robots 与网站条款"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "绕过访问控制、过度收集敏感信息、影响系统正常服务都是红线;无视 robots/条款本身就不是合规态度。",
+      "skills": [],
+      "misconception": "compliance-redline"
+    }
+  },
+  {
+    "id": "exm-z4-u4-f01",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "fill",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-f01",
+      "type": "fill",
+      "prompt": "在浏览器开发者工具中查看 JavaScript 执行后的最终 DOM 结构,应打开 ______ 面板。(填英文面板名)",
+      "accept": [
+        "elements",
+        "element",
+        "元素"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "elements",
+        "element",
+        "元素"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-f01",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-1",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、判断页面类型",
+      "prompt": "在浏览器开发者工具中查看 JavaScript 执行后的最终 DOM 结构,应打开 ______ 面板。(填英文面板名)",
+      "accept": [
+        "elements",
+        "element",
+        "元素"
+      ],
+      "explanation": "Elements(元素)面板显示实时 DOM;查看源代码看到的是服务器原始 HTML。",
+      "skills": [],
+      "misconception": "elements-vs-source"
+    }
+  },
+  {
+    "id": "exm-z4-u4-f02",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "fill",
+    "objective_id": "10-dynamic-pages-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u4-f02",
+      "type": "fill",
+      "prompt": "Playwright 中让页面导航到指定网址应调用 page.______(url)。(填方法名)",
+      "accept": [
+        "goto",
+        "goto()"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "goto",
+        "goto()"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-f02",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-3",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "三、Playwright 等待",
+      "prompt": "Playwright 中让页面导航到指定网址应调用 page.______(url)。(填方法名)",
+      "accept": [
+        "goto",
+        "goto()"
+      ],
+      "explanation": "page.goto(url) 打开目标页面,之后常配合 wait_for_selector 等待元素。",
+      "skills": [],
+      "misconception": "playwright-goto"
+    }
+  },
+  {
+    "id": "exm-z4-u4-f03",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "fill",
+    "objective_id": "11-anti-crawling-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-f03",
+      "type": "fill",
+      "prompt": "网站限制同一 IP 单位时间内的请求次数来拦截爬虫,这类措施称为 ______ 限制。(填两个字)",
+      "accept": [
+        "频率",
+        "访问频率",
+        "速率",
+        "限频"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "频率",
+        "访问频率",
+        "速率",
+        "限频"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-f03",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-1",
+      "type": "fill",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、常见反爬手段",
+      "prompt": "网站限制同一 IP 单位时间内的请求次数来拦截爬虫,这类措施称为 ______ 限制。(填两个字)",
+      "accept": [
+        "频率",
+        "访问频率",
+        "速率",
+        "限频"
+      ],
+      "explanation": "频率限制是最常见的反爬之一,超限通常返回 429。",
+      "skills": [],
+      "misconception": "rate-limit"
+    }
+  },
+  {
+    "id": "exm-z4-u4-f04",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "fill",
+    "objective_id": "11-anti-crawling-2",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u4-f04",
+      "type": "fill",
+      "prompt": "robots.txt 中 Crawl-delay 的值表示抓取间隔,常用单位是 ______ 。(填“秒”或“s”)",
+      "accept": [
+        "秒",
+        "s",
+        "second",
+        "seconds"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "秒",
+        "s",
+        "second",
+        "seconds"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-f04",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-2",
+      "type": "fill",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、请求头与频率",
+      "prompt": "robots.txt 中 Crawl-delay 的值表示抓取间隔,常用单位是 ______ 。(填“秒”或“s”)",
+      "accept": [
+        "秒",
+        "s",
+        "second",
+        "seconds"
+      ],
+      "explanation": "Crawl-delay 一般以秒为单位,提示爬虫两次请求之间的最小间隔。",
+      "skills": [],
+      "misconception": "crawl-delay"
+    }
+  },
+  {
+    "id": "exm-z4-u4-s01",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "short",
+    "objective_id": "10-dynamic-pages-2",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u4-s01",
+      "type": "short",
+      "prompt": "一句话说明:为什么找到底层数据接口后,优先直接请求接口而不是启动无头浏览器?(写出关键词即可)",
+      "keywords": [
+        "快",
+        "轻",
+        "接口",
+        "json",
+        "稳定",
+        "资源",
+        "浏览器",
+        "简单"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "快",
+        "轻",
+        "接口",
+        "json",
+        "稳定",
+        "资源",
+        "浏览器",
+        "简单"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-s01",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-2",
+      "type": "short",
+      "level": "analyze",
+      "points": 10,
+      "anchor": "二、寻找数据接口",
+      "prompt": "一句话说明:为什么找到底层数据接口后,优先直接请求接口而不是启动无头浏览器?(写出关键词即可)",
+      "keywords": [
+        "快",
+        "轻",
+        "接口",
+        "json",
+        "稳定",
+        "资源",
+        "浏览器",
+        "简单"
+      ],
+      "explanation": "接口直接返回结构化数据,无需渲染,速度快、资源省、结构稳定;浏览器渲染耗资源且易受页面变化影响。",
+      "skills": [],
+      "misconception": "prefer-api"
+    }
+  },
+  {
+    "id": "exm-z4-u4-s02",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "short",
+    "objective_id": "11-anti-crawling-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-s02",
+      "type": "short",
+      "prompt": "一句话说明:收到 429 限流响应时应该怎么处理?(写出关键词即可)",
+      "keywords": [
+        "等待",
+        "降低",
+        "频率",
+        "retry-after",
+        "退避",
+        "重试",
+        "减速"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "等待",
+        "降低",
+        "频率",
+        "retry-after",
+        "退避",
+        "重试",
+        "减速"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-s02",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-2",
+      "type": "short",
+      "level": "apply",
+      "points": 10,
+      "anchor": "四、429 与退避",
+      "prompt": "一句话说明:收到 429 限流响应时应该怎么处理?(写出关键词即可)",
+      "keywords": [
+        "等待",
+        "降低",
+        "频率",
+        "retry-after",
+        "退避",
+        "重试",
+        "减速"
+      ],
+      "explanation": "先停下并降低请求频率,按 Retry-After 或指数退避等待后再重试,而不是继续加压。",
+      "skills": [],
+      "misconception": "429-handling"
+    }
+  },
+  {
+    "id": "exm-z4-u4-k01",
+    "unit_id": "unit-4",
+    "lesson_id": "11-anti-crawling",
+    "type": "code",
+    "objective_id": "11-anti-crawling-3",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-k01",
+      "type": "code",
+      "prompt": "给定多行响应头文本 headers_text(每行形如 'Key: Value'),解析成字典 headers 并打印。",
+      "starter": "headers_text = \"Content-Type: text/html\\nSet-Cookie: sid=abc\\nCache-Control: no-cache\"\n\n# TODO: 按第一个冒号切分每一行,去掉键和值首尾空白,存入字典 headers\nheaders = {}\nprint(headers)",
+      "check": "assert 'headers' in globals() and isinstance(headers, dict), \"请把结果存入字典变量 headers\"\nassert headers.get('Content-Type') == 'text/html', f\"Content-Type 解析不正确:{headers}\"\nassert headers.get('Set-Cookie') == 'sid=abc' and len(headers) == 3, f\"应解析出 3 个头,实际 {headers}\"",
+      "codeChecks": [
+        "assert 'headers' in globals() and isinstance(headers, dict), \"请把结果存入字典变量 headers\"",
+        "assert headers.get('Content-Type') == 'text/html', f\"Content-Type 解析不正确:{headers}\"",
+        "assert headers.get('Set-Cookie') == 'sid=abc' and len(headers) == 3, f\"应解析出 3 个头,实际 {headers}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "3"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-k01",
+      "lessonId": "11-anti-crawling",
+      "unitId": "unit-4",
+      "objectiveId": "11-anti-crawling-3",
+      "type": "code",
+      "level": "apply",
+      "points": 10,
+      "anchor": "三、请求头",
+      "prompt": "给定多行响应头文本 headers_text(每行形如 'Key: Value'),解析成字典 headers 并打印。",
+      "starter": "headers_text = \"Content-Type: text/html\\nSet-Cookie: sid=abc\\nCache-Control: no-cache\"\n\n# TODO: 按第一个冒号切分每一行,去掉键和值首尾空白,存入字典 headers\nheaders = {}\nprint(headers)",
+      "check": "assert 'headers' in globals() and isinstance(headers, dict), \"请把结果存入字典变量 headers\"\nassert headers.get('Content-Type') == 'text/html', f\"Content-Type 解析不正确:{headers}\"\nassert headers.get('Set-Cookie') == 'sid=abc' and len(headers) == 3, f\"应解析出 3 个头,实际 {headers}\"",
+      "explanation": "对 headers_text.splitlines() 每行用 split(\":\", 1) 切一次,key.strip() 与 value.strip() 入字典。",
+      "skills": [],
+      "misconception": "parse-headers"
+    }
+  },
+  {
+    "id": "exm-z4-u4-k02",
+    "unit_id": "unit-4",
+    "lesson_id": "10-dynamic-pages",
+    "type": "code",
+    "objective_id": "10-dynamic-pages-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u4-k02",
+      "type": "code",
+      "prompt": "给定 URL 字符串 url,提取查询参数 page 的值并转为整数存入变量 page_num 并打印。",
+      "starter": "from urllib.parse import urlparse, parse_qs\n\nurl = 'https://example.com/list?page=7&size=20'\n\n# TODO: 取出 page 参数并转为 int 存入变量 page_num\npage_num = 0\nprint(page_num)",
+      "check": "assert 'page_num' in globals() and isinstance(page_num, int), \"请把页码存入整数变量 page_num\"\nassert page_num == 7, f\"page_num 应为 7,实际 {page_num}\"",
+      "codeChecks": [
+        "assert 'page_num' in globals() and isinstance(page_num, int), \"请把页码存入整数变量 page_num\"",
+        "assert page_num == 7, f\"page_num 应为 7,实际 {page_num}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u4-k02",
+      "lessonId": "10-dynamic-pages",
+      "unitId": "unit-4",
+      "objectiveId": "10-dynamic-pages-1",
+      "type": "code",
+      "level": "apply",
+      "points": 10,
+      "anchor": "一、判断页面类型",
+      "prompt": "给定 URL 字符串 url,提取查询参数 page 的值并转为整数存入变量 page_num 并打印。",
+      "starter": "from urllib.parse import urlparse, parse_qs\n\nurl = 'https://example.com/list?page=7&size=20'\n\n# TODO: 取出 page 参数并转为 int 存入变量 page_num\npage_num = 0\nprint(page_num)",
+      "check": "assert 'page_num' in globals() and isinstance(page_num, int), \"请把页码存入整数变量 page_num\"\nassert page_num == 7, f\"page_num 应为 7,实际 {page_num}\"",
+      "explanation": "parse_qs(urlparse(url).query).get('page', ['0'])[0] 取到字符串再 int() 转换。",
+      "skills": [],
+      "misconception": "parse-url-query"
+    }
+  },
+  {
+    "id": "exm-z4-u5-c01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u5-c01",
+      "type": "choice",
+      "prompt": "robots.txt 文件通常应放在网站的什么位置?",
+      "options": [
+        "站点根目录,如 https://example.com/robots.txt",
+        "任意子目录都可以",
+        "只能放在服务器本地磁盘",
+        "页面的 head 标签里"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-c01",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-1",
+      "type": "choice",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、robots 协议",
+      "prompt": "robots.txt 文件通常应放在网站的什么位置?",
+      "options": [
+        "站点根目录,如 https://example.com/robots.txt",
+        "任意子目录都可以",
+        "只能放在服务器本地磁盘",
+        "页面的 head 标签里"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "爬虫默认只到站点根目录读取 /robots.txt,所以文件必须放在根目录。",
+      "skills": [],
+      "misconception": "robots-location"
+    }
+  },
+  {
+    "id": "exm-z4-u5-c02",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-c02",
+      "type": "choice",
+      "prompt": "robots.txt 中的 User-agent: * 表示?",
+      "options": [
+        "规则适用于所有爬虫",
+        "只适用于名为 * 的爬虫",
+        "表示禁止所有访问",
+        "表示只允许搜索引擎"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-c02",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-1",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、robots 协议",
+      "prompt": "robots.txt 中的 User-agent: * 表示?",
+      "options": [
+        "规则适用于所有爬虫",
+        "只适用于名为 * 的爬虫",
+        "表示禁止所有访问",
+        "表示只允许搜索引擎"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "User-agent: * 是通配写法,表示下面规则对所有未单独声明的爬虫生效。",
+      "skills": [],
+      "misconception": "robots-user-agent"
+    }
+  },
+  {
+    "id": "exm-z4-u5-c03",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-1",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-c03",
+      "type": "choice",
+      "prompt": "关于 robots.txt 的效力,下列说法正确的是?",
+      "options": [
+        "它是行业约定与规范,不是法律授权也不是技术强制",
+        "它是国家法律,违反必然判刑",
+        "遵守它就可以随意使用页面内容",
+        "有它就可以绕过登录"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-c03",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-1",
+      "type": "choice",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "一、robots 协议",
+      "prompt": "关于 robots.txt 的效力,下列说法正确的是?",
+      "options": [
+        "它是行业约定与规范,不是法律授权也不是技术强制",
+        "它是国家法律,违反必然判刑",
+        "遵守它就可以随意使用页面内容",
+        "有它就可以绕过登录"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "robots 是约定与规范,不具有法律授权效力,也不构成技术强制;它也不授予内容使用权。",
+      "skills": [],
+      "misconception": "robots-effect"
+    }
+  },
+  {
+    "id": "exm-z4-u5-c04",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-c04",
+      "type": "choice",
+      "prompt": "收集用户评论做学习分析时,符合个人信息保护要求的做法是?",
+      "options": [
+        "只采集任务必需的字段,并对敏感信息脱敏",
+        "多收集手机号和住址备用",
+        "把原始个人数据公开分享",
+        "长期保存所有能拿到的信息"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-c04",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-2",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、合规四维度",
+      "prompt": "收集用户评论做学习分析时,符合个人信息保护要求的做法是?",
+      "options": [
+        "只采集任务必需的字段,并对敏感信息脱敏",
+        "多收集手机号和住址备用",
+        "把原始个人数据公开分享",
+        "长期保存所有能拿到的信息"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "最小必要 + 脱敏 + 限定用途是个人信息保护的基本要求。",
+      "skills": [],
+      "misconception": "privacy-minimal"
+    }
+  },
+  {
+    "id": "exm-z4-u5-c05",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-2",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u5-c05",
+      "type": "choice",
+      "prompt": "把他人网站的整篇原创文章批量采集后原样发布,最直接涉及的是哪类合规问题?",
+      "options": [
+        "著作权",
+        "网络延迟",
+        "HTML 标签",
+        "字符编码"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-c05",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-2",
+      "type": "choice",
+      "level": "remember",
+      "points": 5,
+      "anchor": "二、合规四维度",
+      "prompt": "把他人网站的整篇原创文章批量采集后原样发布,最直接涉及的是哪类合规问题?",
+      "options": [
+        "著作权",
+        "网络延迟",
+        "HTML 标签",
+        "字符编码"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "大段复制、原样发布他人原创内容涉及著作权;注明来源也不能完全免责。",
+      "skills": [],
+      "misconception": "copyright"
+    }
+  },
+  {
+    "id": "exm-z4-u5-c06",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-2",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-c06",
+      "type": "choice",
+      "prompt": "爬虫请求过于频繁导致目标网站访问变慢甚至瘫痪,主要涉及哪个合规维度?",
+      "options": [
+        "对目标系统的正常服务造成影响",
+        "著作权",
+        "个人信息",
+        "页面配色"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-c06",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-2",
+      "type": "choice",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "二、合规四维度",
+      "prompt": "爬虫请求过于频繁导致目标网站访问变慢甚至瘫痪,主要涉及哪个合规维度?",
+      "options": [
+        "对目标系统的正常服务造成影响",
+        "著作权",
+        "个人信息",
+        "页面配色"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "高频请求可能挤占服务器资源、影响他人正常访问,属于系统影响维度,需要控制频率。",
+      "skills": [],
+      "misconception": "system-impact"
+    }
+  },
+  {
+    "id": "exm-z4-u5-c07",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "choice",
+    "objective_id": "12-ethics-3",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-c07",
+      "type": "choice",
+      "prompt": "“页面公开可见”就批量收集页面上的姓名、手机号,这种想法错在哪里?",
+      "options": [
+        "公开不等于允许收集和使用个人信息,仍受合规约束",
+        "公开页面无法用程序访问",
+        "手机号一定不存在",
+        "只要速度慢就可以"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-c07",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-3",
+      "type": "choice",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "三、公开可见误区",
+      "prompt": "“页面公开可见”就批量收集页面上的姓名、手机号,这种想法错在哪里?",
+      "options": [
+        "公开不等于允许收集和使用个人信息,仍受合规约束",
+        "公开页面无法用程序访问",
+        "手机号一定不存在",
+        "只要速度慢就可以"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "公开可见只代表访问不受限,不等于授权收集与使用;个人信息收集仍要满足合法、正当、必要等要求。",
+      "skills": [],
+      "misconception": "public-not-free"
+    }
+  },
+  {
+    "id": "exm-z4-u5-c08",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "choice",
+    "objective_id": "13-final-project-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "单选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-c08",
+      "type": "choice",
+      "prompt": "把爬虫拆成取数、解析、入库三个模块,最直接的好处是?",
+      "options": [
+        "三段职责清晰,可分别测试、重跑和替换",
+        "代码行数必然更少",
+        "不需要任何异常处理",
+        "可以跳过 robots 检查"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-c08",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-1",
+      "type": "choice",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、分层结构",
+      "prompt": "把爬虫拆成取数、解析、入库三个模块,最直接的好处是?",
+      "options": [
+        "三段职责清晰,可分别测试、重跑和替换",
+        "代码行数必然更少",
+        "不需要任何异常处理",
+        "可以跳过 robots 检查"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "分层让取数/解析/入库解耦,任一环节出错可单独重跑,也便于测试与维护。",
+      "skills": [],
+      "misconception": "layered-design"
+    }
+  },
+  {
+    "id": "exm-z4-u5-c09",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "choice",
+    "objective_id": "13-final-project-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-c09",
+      "type": "choice",
+      "prompt": "脚本在第 300 条中断,希望重跑时不重复抓已完成的链接,应依据什么判断?",
+      "options": [
+        "持久化保存的已处理 URL 集合或数据库记录",
+        "本次内存中的临时变量",
+        "随机数",
+        "页面标题"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-c09",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-2",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "二、断点续爬",
+      "prompt": "脚本在第 300 条中断,希望重跑时不重复抓已完成的链接,应依据什么判断?",
+      "options": [
+        "持久化保存的已处理 URL 集合或数据库记录",
+        "本次内存中的临时变量",
+        "随机数",
+        "页面标题"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "进程退出内存记录会丢;断点续爬需要把已抓 URL 持久化到文件或数据库,重启后加载跳重。",
+      "skills": [],
+      "misconception": "checkpoint-persist"
+    }
+  },
+  {
+    "id": "exm-z4-u5-c10",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "choice",
+    "objective_id": "13-final-project-3",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "单选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-c10",
+      "type": "choice",
+      "prompt": "运行日志中保留时间、处理条数和失败清单,主要价值是?",
+      "options": [
+        "便于复盘问题、定位失败原因并支持重跑",
+        "让代码运行更快",
+        "替代所有异常处理",
+        "用来绕过反爬"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-c10",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-3",
+      "type": "choice",
+      "level": "apply",
+      "points": 5,
+      "anchor": "三、日志与失败清单",
+      "prompt": "运行日志中保留时间、处理条数和失败清单,主要价值是?",
+      "options": [
+        "便于复盘问题、定位失败原因并支持重跑",
+        "让代码运行更快",
+        "替代所有异常处理",
+        "用来绕过反爬"
+      ],
+      "answer": [
+        "0"
+      ],
+      "explanation": "日志与失败清单让运行过程可复盘、失败项可定位与补抓,是长期稳定运行的基础。",
+      "skills": [],
+      "misconception": "logging-value"
+    }
+  },
+  {
+    "id": "exm-z4-u5-t01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u5-t01",
+      "type": "truefalse",
+      "prompt": "robots.txt 是国家法律文件,网站写入 Disallow 后任何抓取行为都必然违法。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-t01",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-1",
+      "type": "truefalse",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、robots 协议",
+      "prompt": "robots.txt 是国家法律文件,网站写入 Disallow 后任何抓取行为都必然违法。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "robots 是行业约定与规范,不是法律文件;遵守与否不直接等同于合法/违法,但它应被尊重。",
+      "skills": [],
+      "misconception": "robots-effect"
+    }
+  },
+  {
+    "id": "exm-z4-u5-t02",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t02",
+      "type": "truefalse",
+      "prompt": "robots.txt 中 Disallow 的只是访问路径约束,它并不等于网站授权你随意使用页面内容。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-t02",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-1",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、robots 协议",
+      "prompt": "robots.txt 中 Disallow 的只是访问路径约束,它并不等于网站授权你随意使用页面内容。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "robots 只表达“希望爬虫不要抓哪些路径”,不是内容使用许可;内容使用仍受教育、著作权、个人信息等规则约束。",
+      "skills": [],
+      "misconception": "robots-not-license"
+    }
+  },
+  {
+    "id": "exm-z4-u5-t03",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t03",
+      "type": "truefalse",
+      "prompt": "页面内容公开可见,就不涉及个人信息保护问题。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-t03",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-2",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、合规四维度",
+      "prompt": "页面内容公开可见,就不涉及个人信息保护问题。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "公开页面上的姓名、手机号等仍属个人信息,批量收集与使用需满足合法、正当、必要等要求。",
+      "skills": [],
+      "misconception": "public-not-free"
+    }
+  },
+  {
+    "id": "exm-z4-u5-t04",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-2",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-t04",
+      "type": "truefalse",
+      "prompt": "对采集到的手机号做脱敏或哈希处理,可以降低个人信息泄露风险。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-t04",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-2",
+      "type": "truefalse",
+      "level": "apply",
+      "points": 5,
+      "anchor": "二、合规四维度",
+      "prompt": "对采集到的手机号做脱敏或哈希处理,可以降低个人信息泄露风险。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "脱敏/哈希减少可识别性,是降低个人信息风险的常见手段,但仍应遵循最小必要。",
+      "skills": [],
+      "misconception": "privacy-minimal"
+    }
+  },
+  {
+    "id": "exm-z4-u5-t05",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "truefalse",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t05",
+      "type": "truefalse",
+      "prompt": "转载采集来的他人文章时,只要注明来源就一定不需要考虑著作权。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-t05",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-2",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、合规四维度",
+      "prompt": "转载采集来的他人文章时,只要注明来源就一定不需要考虑著作权。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "注明来源不能替代授权;整篇复制发布仍可能侵犯著作权,应控制引用范围并尊重权利人。",
+      "skills": [],
+      "misconception": "copyright"
+    }
+  },
+  {
+    "id": "exm-z4-u5-t06",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-1",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t06",
+      "type": "truefalse",
+      "prompt": "将 fetch/parse/save 拆成独立函数,更便于单元测试和单独重跑某一段。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-t06",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-1",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、分层结构",
+      "prompt": "将 fetch/parse/save 拆成独立函数,更便于单元测试和单独重跑某一段。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "职责单一的模块可独立测试与重跑,一处出问题不必从头抓取。",
+      "skills": [],
+      "misconception": "layered-design"
+    }
+  },
+  {
+    "id": "exm-z4-u5-t07",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-2",
+    "level": "analyze",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-t07",
+      "type": "truefalse",
+      "prompt": "断点续爬只需把已抓 URL 记在 Python 列表里,进程重启后记录仍然存在。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-t07",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-2",
+      "type": "truefalse",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "二、断点续爬",
+      "prompt": "断点续爬只需把已抓 URL 记在 Python 列表里,进程重启后记录仍然存在。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "内存变量随进程结束消失;断点信息必须持久化到文件或数据库,重启后才能恢复。",
+      "skills": [],
+      "misconception": "checkpoint-persist"
+    }
+  },
+  {
+    "id": "exm-z4-u5-t08",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t08",
+      "type": "truefalse",
+      "prompt": "失败清单只需记录失败条数,不需要记录失败 URL 与原因。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "F"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-t08",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-3",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、日志与失败清单",
+      "prompt": "失败清单只需记录失败条数,不需要记录失败 URL 与原因。",
+      "answer": [
+        "F"
+      ],
+      "explanation": "只知道数量无法定位与补抓;失败清单应记录 URL、失败原因与时间,便于复盘和重试。",
+      "skills": [],
+      "misconception": "failure-list"
+    }
+  },
+  {
+    "id": "exm-z4-u5-t09",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-3",
+    "level": "understand",
+    "difficulty": 1,
+    "difficulty_reason": "判断 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-t09",
+      "type": "truefalse",
+      "prompt": "运行日志应包含时间、处理数量、失败条目等可复盘信息。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-t09",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-3",
+      "type": "truefalse",
+      "level": "understand",
+      "points": 5,
+      "anchor": "三、日志与失败清单",
+      "prompt": "运行日志应包含时间、处理数量、失败条目等可复盘信息。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "日志的核心价值是可复盘,时间、进度、失败明细是基础字段。",
+      "skills": [],
+      "misconception": "logging-value"
+    }
+  },
+  {
+    "id": "exm-z4-u5-t10",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "truefalse",
+    "objective_id": "13-final-project-4",
+    "level": "apply",
+    "difficulty": 2,
+    "difficulty_reason": "判断 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-t10",
+      "type": "truefalse",
+      "prompt": "项目交付说明里写清数据来源、合规判断、字段含义和已知缺陷,有助于他人正确使用与复现。"
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "T"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-t10",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-4",
+      "type": "truefalse",
+      "level": "apply",
+      "points": 5,
+      "anchor": "四、项目说明",
+      "prompt": "项目交付说明里写清数据来源、合规判断、字段含义和已知缺陷,有助于他人正确使用与复现。",
+      "answer": [
+        "T"
+      ],
+      "explanation": "一份负责的项目说明应让使用者知道数据从哪来、能不能用、字段什么意思、有哪些局限。",
+      "skills": [],
+      "misconception": "project-readme"
+    }
+  },
+  {
+    "id": "exm-z4-u5-m01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "multi",
+    "objective_id": "12-ethics-1",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-m01",
+      "type": "multi",
+      "prompt": "关于 robots.txt,下列说法正确的有哪些?(多选)",
+      "options": [
+        "通常放在网站根目录,由爬虫主动读取并遵守",
+        "可以声明 User-agent、Disallow、Allow、Crawl-delay 等",
+        "它是约定与规范,不是网站授予的数据使用许可",
+        "只要 robots 允许抓取,页面上的个人信息就可以随意收集"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-m01",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-1",
+      "type": "multi",
+      "level": "understand",
+      "points": 5,
+      "anchor": "一、robots 协议",
+      "prompt": "关于 robots.txt,下列说法正确的有哪些?(多选)",
+      "options": [
+        "通常放在网站根目录,由爬虫主动读取并遵守",
+        "可以声明 User-agent、Disallow、Allow、Crawl-delay 等",
+        "它是约定与规范,不是网站授予的数据使用许可",
+        "只要 robots 允许抓取,页面上的个人信息就可以随意收集"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "robots 是放在根目录的约定文件,不授予数据使用权;个人信息收集仍要符合合规要求。",
+      "skills": [],
+      "misconception": "robots-effect"
+    }
+  },
+  {
+    "id": "exm-z4-u5-m02",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "multi",
+    "objective_id": "12-ethics-2",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-m02",
+      "type": "multi",
+      "prompt": "判断爬虫方案是否合规,通常应考察哪些维度?(多选)",
+      "options": [
+        "是否遵守 robots 协议与网站服务条款",
+        "是否涉及个人信息与隐私保护",
+        "是否尊重著作权",
+        "是否控制频率、避免影响目标系统",
+        "是否使用了最新的 Python 版本"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-m02",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-2",
+      "type": "multi",
+      "level": "analyze",
+      "points": 5,
+      "anchor": "二、合规四维度",
+      "prompt": "判断爬虫方案是否合规,通常应考察哪些维度?(多选)",
+      "options": [
+        "是否遵守 robots 协议与网站服务条款",
+        "是否涉及个人信息与隐私保护",
+        "是否尊重著作权",
+        "是否控制频率、避免影响目标系统",
+        "是否使用了最新的 Python 版本"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "explanation": "合规判断的四个维度是协议、个人信息、著作权、系统影响;Python 版本与合规无关。",
+      "skills": [],
+      "misconception": "compliance-dimensions"
+    }
+  },
+  {
+    "id": "exm-z4-u5-m03",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "multi",
+    "objective_id": "13-final-project-2",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "多选 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-m03",
+      "type": "multi",
+      "prompt": "让爬虫支持断点续爬与重复运行不重复入库,哪些做法正确?(多选)",
+      "options": [
+        "把已抓 URL 持久化到文件或数据库",
+        "重启后加载已抓集合跳过已完成链接",
+        "入库使用主键 + UPSERT 保证幂等",
+        "每次启动先清空全部历史数据从头抓"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-m03",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-2",
+      "type": "multi",
+      "level": "apply",
+      "points": 5,
+      "anchor": "二、断点续爬",
+      "prompt": "让爬虫支持断点续爬与重复运行不重复入库,哪些做法正确?(多选)",
+      "options": [
+        "把已抓 URL 持久化到文件或数据库",
+        "重启后加载已抓集合跳过已完成链接",
+        "入库使用主键 + UPSERT 保证幂等",
+        "每次启动先清空全部历史数据从头抓"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "持久化已抓集合 + 启动加载跳过 + 幂等入库共同实现断点续爬与可重复运行;清空重抓与目标相反。",
+      "skills": [],
+      "misconception": "checkpoint-idempotent"
+    }
+  },
+  {
+    "id": "exm-z4-u5-m04",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "multi",
+    "objective_id": "13-final-project-4",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "多选 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-m04",
+      "type": "multi",
+      "prompt": "一份完整的项目交付说明通常应包含哪些内容?(多选)",
+      "options": [
+        "数据来源与采集范围",
+        "合规判断与 robots 检查结论",
+        "字段含义与数据更新频率",
+        "已知缺陷与未覆盖的情况"
+      ]
+    },
+    "objective_base": {
+      "mode": "set",
+      "answer": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-m04",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-4",
+      "type": "multi",
+      "level": "understand",
+      "points": 5,
+      "anchor": "四、项目说明",
+      "prompt": "一份完整的项目交付说明通常应包含哪些内容?(多选)",
+      "options": [
+        "数据来源与采集范围",
+        "合规判断与 robots 检查结论",
+        "字段含义与数据更新频率",
+        "已知缺陷与未覆盖的情况"
+      ],
+      "answer": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "explanation": "来源、合规、字段说明、已知缺陷都是一页项目说明应交代的核心内容。",
+      "skills": [],
+      "misconception": "project-readme"
+    }
+  },
+  {
+    "id": "exm-z4-u5-f01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "fill",
+    "objective_id": "12-ethics-1",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u5-f01",
+      "type": "fill",
+      "prompt": "robots.txt 中 User-agent: * 里的 * 表示规则适用于 ______ 爬虫。(填“所有”或“仅百度”)",
+      "accept": [
+        "所有",
+        "全部",
+        "所有爬虫"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "所有",
+        "全部",
+        "所有爬虫"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-f01",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-1",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "一、robots 协议",
+      "prompt": "robots.txt 中 User-agent: * 里的 * 表示规则适用于 ______ 爬虫。(填“所有”或“仅百度”)",
+      "accept": [
+        "所有",
+        "全部",
+        "所有爬虫"
+      ],
+      "explanation": "* 是通配符,表示该规则对所有爬虫生效。",
+      "skills": [],
+      "misconception": "robots-user-agent"
+    }
+  },
+  {
+    "id": "exm-z4-u5-f02",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "fill",
+    "objective_id": "13-final-project-3",
+    "level": "remember",
+    "difficulty": 1,
+    "difficulty_reason": "填空 + 记忆",
+    "paper_base": {
+      "id": "exm-z4-u5-f02",
+      "type": "fill",
+      "prompt": "日志通常分级,其中表示程序出错的级别是 ______ 。(填英文级别名)",
+      "accept": [
+        "error",
+        "错误"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "error",
+        "错误"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-f02",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-3",
+      "type": "fill",
+      "level": "remember",
+      "points": 5,
+      "anchor": "三、日志与失败清单",
+      "prompt": "日志通常分级,其中表示程序出错的级别是 ______ 。(填英文级别名)",
+      "accept": [
+        "error",
+        "错误"
+      ],
+      "explanation": "logging 的常用级别有 DEBUG、INFO、WARNING、ERROR、CRITICAL,ERROR 表示出错。",
+      "skills": [],
+      "misconception": "logging-level"
+    }
+  },
+  {
+    "id": "exm-z4-u5-f03",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "fill",
+    "objective_id": "13-final-project-4",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-f03",
+      "type": "fill",
+      "prompt": "项目说明除了写数据来源与合规判断,还应交代每个字段的 ______ 。(填两个字)",
+      "accept": [
+        "含义",
+        "意思",
+        "定义",
+        "说明"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "含义",
+        "意思",
+        "定义",
+        "说明"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-f03",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-4",
+      "type": "fill",
+      "level": "understand",
+      "points": 5,
+      "anchor": "四、项目说明",
+      "prompt": "项目说明除了写数据来源与合规判断,还应交代每个字段的 ______ 。(填两个字)",
+      "accept": [
+        "含义",
+        "意思",
+        "定义",
+        "说明"
+      ],
+      "explanation": "字段含义让使用者能正确理解与使用数据,是一页项目说明的基本内容。",
+      "skills": [],
+      "misconception": "project-readme"
+    }
+  },
+  {
+    "id": "exm-z4-u5-f04",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "fill",
+    "objective_id": "12-ethics-2",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "填空 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-f04",
+      "type": "fill",
+      "prompt": "只收集完成当前任务所必需的最少数据,这一合规原则称为最小 ______ 原则。(填两个字)",
+      "accept": [
+        "必要",
+        "必需",
+        "最小必要"
+      ]
+    },
+    "objective_base": {
+      "mode": "any",
+      "answer": [
+        "必要",
+        "必需",
+        "最小必要"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-f04",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-2",
+      "type": "fill",
+      "level": "understand",
+      "points": 5,
+      "anchor": "二、合规四维度",
+      "prompt": "只收集完成当前任务所必需的最少数据,这一合规原则称为最小 ______ 原则。(填两个字)",
+      "accept": [
+        "必要",
+        "必需",
+        "最小必要"
+      ],
+      "explanation": "个人信息保护强调最小必要:只收集与处理目的直接相关、影响最小的信息。",
+      "skills": [],
+      "misconception": "privacy-minimal"
+    }
+  },
+  {
+    "id": "exm-z4-u5-s01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "short",
+    "objective_id": "12-ethics-3",
+    "level": "analyze",
+    "difficulty": 3,
+    "difficulty_reason": "简答 + 分析",
+    "paper_base": {
+      "id": "exm-z4-u5-s01",
+      "type": "short",
+      "prompt": "一句话说明:robots.txt 允许抓取,是否等于可以随意使用页面内容?(写出关键词即可)",
+      "keywords": [
+        "不等于",
+        "授权",
+        "版权",
+        "著作权",
+        "个人信息",
+        "合规",
+        "限制",
+        "仍受",
+        "许可"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "不等于",
+        "授权",
+        "版权",
+        "著作权",
+        "个人信息",
+        "合规",
+        "限制",
+        "仍受",
+        "许可"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-s01",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-3",
+      "type": "short",
+      "level": "analyze",
+      "points": 10,
+      "anchor": "三、公开可见误区",
+      "prompt": "一句话说明:robots.txt 允许抓取,是否等于可以随意使用页面内容?(写出关键词即可)",
+      "keywords": [
+        "不等于",
+        "授权",
+        "版权",
+        "著作权",
+        "个人信息",
+        "合规",
+        "限制",
+        "仍受",
+        "许可"
+      ],
+      "explanation": "robots 允许抓取不等于内容授权;使用内容仍受著作权、个人信息保护等合规约束。",
+      "skills": [],
+      "misconception": "robots-not-license"
+    }
+  },
+  {
+    "id": "exm-z4-u5-s02",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "short",
+    "objective_id": "13-final-project-4",
+    "level": "understand",
+    "difficulty": 2,
+    "difficulty_reason": "简答 + 理解",
+    "paper_base": {
+      "id": "exm-z4-u5-s02",
+      "type": "short",
+      "prompt": "一句话说明:项目交付说明为什么要写“已知缺陷”?(写出关键词即可)",
+      "keywords": [
+        "局限",
+        "透明",
+        "复现",
+        "改进",
+        "边界",
+        "风险",
+        "可信",
+        "问题",
+        "后续"
+      ]
+    },
+    "objective_base": {
+      "mode": "keyword",
+      "answer": [
+        "局限",
+        "透明",
+        "复现",
+        "改进",
+        "边界",
+        "风险",
+        "可信",
+        "问题",
+        "后续"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-s02",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-4",
+      "type": "short",
+      "level": "understand",
+      "points": 10,
+      "anchor": "四、项目说明",
+      "prompt": "一句话说明:项目交付说明为什么要写“已知缺陷”?(写出关键词即可)",
+      "keywords": [
+        "局限",
+        "透明",
+        "复现",
+        "改进",
+        "边界",
+        "风险",
+        "可信",
+        "问题",
+        "后续"
+      ],
+      "explanation": "写清已知缺陷能说明适用边界与风险,方便他人判断可用性、复现问题并继续改进。",
+      "skills": [],
+      "misconception": "project-readme"
+    }
+  },
+  {
+    "id": "exm-z4-u5-k01",
+    "unit_id": "unit-5",
+    "lesson_id": "12-ethics",
+    "type": "code",
+    "objective_id": "12-ethics-1",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-k01",
+      "type": "code",
+      "prompt": "给定 robots.txt 的行列表 lines,判断路径 '/admin' 是否被 Disallow 规则禁止(存在 'Disallow: /admin' 即视为禁止),把布尔值存入变量 blocked 并打印。",
+      "starter": "lines = ['User-agent: *', 'Disallow: /admin', 'Allow: /public']\n\n# TODO: 判断 '/admin' 是否被禁止,结果存入布尔变量 blocked\nblocked = False\nprint(blocked)",
+      "check": "assert 'blocked' in globals() and isinstance(blocked, bool), \"请把结果存入布尔变量 blocked\"\nassert blocked is True, \"'/admin' 被 Disallow 禁止,blocked 应为 True\"",
+      "codeChecks": [
+        "assert 'blocked' in globals() and isinstance(blocked, bool), \"请把结果存入布尔变量 blocked\"",
+        "assert blocked is True, \"'/admin' 被 Disallow 禁止,blocked 应为 True\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "2"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-k01",
+      "lessonId": "12-ethics",
+      "unitId": "unit-5",
+      "objectiveId": "12-ethics-1",
+      "type": "code",
+      "level": "apply",
+      "points": 10,
+      "anchor": "一、robots 协议",
+      "prompt": "给定 robots.txt 的行列表 lines,判断路径 '/admin' 是否被 Disallow 规则禁止(存在 'Disallow: /admin' 即视为禁止),把布尔值存入变量 blocked 并打印。",
+      "starter": "lines = ['User-agent: *', 'Disallow: /admin', 'Allow: /public']\n\n# TODO: 判断 '/admin' 是否被禁止,结果存入布尔变量 blocked\nblocked = False\nprint(blocked)",
+      "check": "assert 'blocked' in globals() and isinstance(blocked, bool), \"请把结果存入布尔变量 blocked\"\nassert blocked is True, \"'/admin' 被 Disallow 禁止,blocked 应为 True\"",
+      "explanation": "可先 strip 再判断任意一行等于 'Disallow: /admin'(或 startswith 后取路径比较)。",
+      "skills": [],
+      "misconception": "robots-parse"
+    }
+  },
+  {
+    "id": "exm-z4-u5-k02",
+    "unit_id": "unit-5",
+    "lesson_id": "13-final-project",
+    "type": "code",
+    "objective_id": "13-final-project-3",
+    "level": "apply",
+    "difficulty": 3,
+    "difficulty_reason": "编程 + 应用",
+    "paper_base": {
+      "id": "exm-z4-u5-k02",
+      "type": "code",
+      "prompt": "给定日志行列表 logs,分别统计包含 'ERROR' 与包含 'WARN' 的行数,存入整数变量 error_count 和 warn_count 并打印。",
+      "starter": "logs = ['INFO start', 'WARN slow', 'ERROR timeout', 'INFO ok', 'ERROR failed']\n\n# TODO: 分别统计包含 ERROR 和 WARN 的行数\nerror_count = 0\nwarn_count = 0\nprint(error_count, warn_count)",
+      "check": "assert isinstance(error_count, int) and isinstance(warn_count, int), \"请用整数变量保存统计结果\"\nassert error_count == 2, f\"error_count 应为 2,实际 {error_count}\"\nassert warn_count == 1, f\"warn_count 应为 1,实际 {warn_count}\"",
+      "codeChecks": [
+        "assert isinstance(error_count, int) and isinstance(warn_count, int), \"请用整数变量保存统计结果\"",
+        "assert error_count == 2, f\"error_count 应为 2,实际 {error_count}\"",
+        "assert warn_count == 1, f\"warn_count 应为 1,实际 {warn_count}\""
+      ]
+    },
+    "objective_base": {
+      "mode": "ratio",
+      "answer": [
+        "3"
+      ]
+    },
+    "raw": {
+      "id": "exm-z4-u5-k02",
+      "lessonId": "13-final-project",
+      "unitId": "unit-5",
+      "objectiveId": "13-final-project-3",
+      "type": "code",
+      "level": "apply",
+      "points": 10,
+      "anchor": "三、日志与失败清单",
+      "prompt": "给定日志行列表 logs,分别统计包含 'ERROR' 与包含 'WARN' 的行数,存入整数变量 error_count 和 warn_count 并打印。",
+      "starter": "logs = ['INFO start', 'WARN slow', 'ERROR timeout', 'INFO ok', 'ERROR failed']\n\n# TODO: 分别统计包含 ERROR 和 WARN 的行数\nerror_count = 0\nwarn_count = 0\nprint(error_count, warn_count)",
+      "check": "assert isinstance(error_count, int) and isinstance(warn_count, int), \"请用整数变量保存统计结果\"\nassert error_count == 2, f\"error_count 应为 2,实际 {error_count}\"\nassert warn_count == 1, f\"warn_count 应为 1,实际 {warn_count}\"",
+      "explanation": "error_count = sum('ERROR' in line for line in logs),warn_count 同理。",
+      "skills": [],
+      "misconception": "log-count"
     }
   }
 ]
