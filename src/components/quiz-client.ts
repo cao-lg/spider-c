@@ -9,6 +9,7 @@
 //   同时把答错的题写入错题本,答对的题标记为已消除。
 
 import { answersMatch, buildAttempt, pct } from '../lib/scoring';
+import { safeQuestionHtml } from '../lib/question-html';
 import { store } from '../lib/store';
 import type { QuestionAnswer } from '../lib/types';
 
@@ -143,7 +144,7 @@ function renderFeedback(q: QState, given: string, correct: boolean) {
     if (picked) {
       const diag = document.createElement('p');
       diag.className = 'quiz-fb-diag';
-      diag.innerHTML = `<strong>诊断:</strong>${picked}`;
+      diag.innerHTML = `<strong>诊断:</strong>${safeQuestionHtml(picked)}`;
       box.appendChild(diag);
     } else if (!given) {
       const skip = document.createElement('p');
@@ -156,7 +157,7 @@ function renderFeedback(q: QState, given: string, correct: boolean) {
     if (missed) {
       const note = document.createElement('p');
       note.className = 'quiz-fb-diag';
-      note.innerHTML = `<strong>漏选:</strong>${missed}`;
+      note.innerHTML = `<strong>漏选:</strong>${safeQuestionHtml(missed)}`;
       box.appendChild(note);
     }
 
@@ -169,7 +170,7 @@ function renderFeedback(q: QState, given: string, correct: boolean) {
   if (q.explanation) {
     const ex = document.createElement('p');
     ex.className = 'quiz-fb-expl';
-    ex.innerHTML = `<strong>解析:</strong>${q.explanation}`;
+    ex.innerHTML = `<strong>解析:</strong>${safeQuestionHtml(q.explanation)}`;
     box.appendChild(ex);
   }
 

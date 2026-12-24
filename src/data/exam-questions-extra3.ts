@@ -304,7 +304,7 @@ assert 'page=2' in url and 'q=' in url and ' ' not in url, "查询参数应被 u
   {
     id: 'exm-z3-u2-c01', lessonId: '04-beautifulsoup', unitId: 'unit-2', objectiveId: '04-beautifulsoup-1',
     type: 'choice', level: 'understand', points: 5, anchor: '一、HTML 树',
-    prompt: '在 HTML 树中,<div><span>价格</span></div> 里 span 与 div 的关系是?',
+    prompt: '在 HTML 树中,<code>&lt;div&gt;&lt;span&gt;价格&lt;/span&gt;&lt;/div&gt;</code> 里 span 与 div 的关系是?',
     options: [
       'span 是 div 的子节点,div 是 span 的父节点',
       'span 是 div 的兄弟节点',
@@ -318,7 +318,7 @@ assert 'page=2' in url and 'q=' in url and ' ' not in url, "查询参数应被 u
   {
     id: 'exm-z3-u2-c02', lessonId: '04-beautifulsoup', unitId: 'unit-2', objectiveId: '04-beautifulsoup-1',
     type: 'choice', level: 'remember', points: 5, anchor: '一、HTML 树',
-    prompt: 'HTML 文档里 <head> 与 <body> 通常是什么关系?',
+    prompt: 'HTML 文档里 <code>&lt;head&gt;</code> 与 <code>&lt;body&gt;</code> 通常是什么关系?',
     options: [
       '互为兄弟节点,同属 html 的子节点',
       '父子节点,head 是 body 的父节点',

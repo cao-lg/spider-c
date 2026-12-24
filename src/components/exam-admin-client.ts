@@ -13,6 +13,7 @@ import { difficultyQuota, formatMix, type DifficultyMix } from '../lib/difficult
 import { EDIT_TYPE_ORDER, defaultPointsForType, questionMeta, summarizePaper } from '../lib/exam-edit';
 import { revealText } from '../lib/exam-formality';
 import { highlightPython } from './code-editor';
+import { safeQuestionHtml } from '../lib/question-html';
 
 interface ExamAdminRow {
   id: number;
@@ -519,7 +520,7 @@ async function openPreview(examId: number): Promise<void> {
     const parts = set.paper.map((q, i) => {
       let opts = '';
       if (q.type === 'choice' || q.type === 'multi') {
-        opts = `<ul class="preview-opts">${(q.options ?? []).map((o) => `<li>${o}</li>`).join('')}</ul>`;
+        opts = `<ul class="preview-opts">${(q.options ?? []).map((o) => `<li>${safeQuestionHtml(o)}</li>`).join('')}</ul>`;
       } else if (q.type === 'truefalse') {
         opts = '<ul class="preview-opts"><li>正确</li><li>错误</li></ul>';
       } else if (q.type === 'code') {
@@ -537,7 +538,7 @@ async function openPreview(examId: number): Promise<void> {
         opts = `<p class="report-hint">简答作答 · 命中关键词即得分</p>${answerBlock(q)}`;
       }
       if (!opts.includes('preview-answer')) opts += answerBlock(q);
-      return `<fieldset class="exam-question"><legend>第 ${i + 1} 题 · ${typeLabel[q.type] ?? q.type} · ${q.points} 分</legend><div class="exam-prompt">${q.prompt}</div>${opts}</fieldset>`;
+      return `<fieldset class="exam-question"><legend>第 ${i + 1} 题 · ${typeLabel[q.type] ?? q.type} · ${q.points} 分</legend><div class="exam-prompt">${safeQuestionHtml(q.prompt)}</div>${opts}</fieldset>`;
     });
     body.innerHTML = `<p class="report-hint">${set.paper.length} 题 · 满分 ${total} 分 · ${escape(set.label)} 卷${
       set.meta?.mix ? ` · 难度 ${escape(mixText(set.meta.mix))}` : ''
@@ -745,7 +746,7 @@ function renderEditor(): void {
       .join('');
     let extra = '';
     if (q.type === 'choice' || q.type === 'multi') {
-      extra = `<ul class="exam-edit-opts">${(q.options ?? []).map((o) => `<li>${o}</li>`).join('')}</ul>`;
+      extra = `<ul class="exam-edit-opts">${(q.options ?? []).map((o) => `<li>${safeQuestionHtml(o)}</li>`).join('')}</ul>`;
     } else if (q.type === 'code') {
       const checks = q.codeChecks?.length ? q.codeChecks : splitCheckPoints(q.check ?? '');
       extra = `<p class="report-hint exam-edit-extra">评分点 ${checks.length} 个 · 部分通过按比例给分</p>`;
@@ -763,7 +764,7 @@ function renderEditor(): void {
           ${tags}
           <code class="exam-edit-id">${escape(q.id)}</code>
         </div>
-        <div class="exam-edit-prompt">${q.prompt}</div>
+        <div class="exam-edit-prompt">${safeQuestionHtml(q.prompt)}</div>
         ${extra}
       </div>
       <div class="exam-edit-actions">
@@ -928,7 +929,7 @@ function renderPickerList(): void {
       .map((t) => `<span class="exam-edit-tag">${escape(t)}</span>`)
       .join('');
     const opts = row.type === 'choice' || row.type === 'multi'
-      ? `<ul class="exam-edit-opts">${(row.options ?? []).map((o) => `<li>${o}</li>`).join('')}</ul>`
+      ? `<ul class="exam-edit-opts">${(row.options ?? []).map((o) => `<li>${safeQuestionHtml(o)}</li>`).join('')}</ul>`
       : '';
     const starter = row.type === 'code' && row.starter
       ? `<pre class="exam-edit-starter"><code>${highlightPython(row.starter)}</code></pre>`
@@ -937,7 +938,7 @@ function renderPickerList(): void {
     return `<div class="exam-edit-cand">
       <div class="exam-edit-cand-main">
         <div class="exam-edit-item-head">${tags}<code class="exam-edit-id">${escape(row.id)}</code></div>
-        <div class="exam-edit-prompt">${row.prompt}</div>
+        <div class="exam-edit-prompt">${safeQuestionHtml(row.prompt)}</div>
         ${opts}${starter}${ans}
       </div>
       <div class="exam-edit-cand-side">

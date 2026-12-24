@@ -14,6 +14,7 @@ import { answerValuesFor, codeRatioValue, CODE_PASS, CODE_FAIL, hashSeed, seeded
 import { runPython } from './runner-runtime';
 import { passLine as computePassLine, revealText } from '../lib/exam-formality';
 import { createExamCodeEditor, type ExamCodeEditor } from './exam-code-editor';
+import { safeQuestionHtml } from '../lib/question-html';
 
 interface ExamRow {
   id: number;
@@ -125,6 +126,8 @@ let session: CloudSessionData = null;
 let exams: ExamRow[] = [];
 let submissions = new Map<number, SubmissionRow>();
 let active: ExamRow | null = null;
+/** 打开规则弹层前的触发按钮，关闭后把键盘焦点还回去 */
+let lastRulesTrigger: HTMLElement | null = null;
 /** 没有班级 / 学号 / 姓名,交卷成绩无法归属到本人,因此不允许开考。 */
 let profileBound = false;
 /** 当前考生档案:答题界面顶部显示姓名与学号 */
@@ -165,6 +168,7 @@ function setExamFocus(on: boolean): void {
 }
 
 function showList(): void {
+  closeRules(false);
   active = null;
   setExamFocus(false);
   if (timer !== null) window.clearInterval(timer);
@@ -178,11 +182,29 @@ function showList(): void {
   el('exam-list-view').hidden = false;
 }
 
-function inWindow(exam: ExamRow): boolean {
+type ExamWindowState = { key: 'open' | 'upcoming' | 'closed'; label: string; detail: string };
+
+/** 开放/截止窗口的可读状态与倒计时提示 */
+function examWindowState(exam: ExamRow): ExamWindowState {
   const now = Date.now();
-  if (exam.opens_at && now < new Date(exam.opens_at).getTime()) return false;
-  if (exam.closes_at && now > new Date(exam.closes_at).getTime()) return false;
-  return true;
+  if (exam.opens_at && now < new Date(exam.opens_at).getTime()) {
+    return { key: 'upcoming', label: '未开放', detail: `未开始 · ${new Date(exam.opens_at).toLocaleString('zh-CN')} 开放` };
+  }
+  if (exam.closes_at && now > new Date(exam.closes_at).getTime()) {
+    return { key: 'closed', label: '已截止', detail: `已截止 · ${new Date(exam.closes_at).toLocaleString('zh-CN')}` };
+  }
+  if (exam.closes_at) {
+    const left = new Date(exam.closes_at).getTime() - now;
+    const mins = Math.floor(left / 60000);
+    const detail =
+      mins >= 60 ? `开放中 · 距截止约 ${Math.floor(mins / 60)} 小时 ${mins % 60} 分钟` : `开放中 · 距截止约 ${mins} 分钟`;
+    return { key: 'open', label: '可参加', detail };
+  }
+  return { key: 'open', label: '可参加', detail: '开放中 · 不限截止' };
+}
+
+function inWindow(exam: ExamRow): boolean {
+  return examWindowState(exam).key === 'open';
 }
 
 /** 场次类型标签 */
@@ -202,66 +224,93 @@ function revealLabel(exam: ExamRow): string {
   return revealText(exam.reveal_mode ?? 'after_submit');
 }
 
-/** 开放/截止窗口的可读描述与倒计时提示 */
-function windowText(exam: ExamRow): string {
-  const now = Date.now();
-  if (exam.opens_at && now < new Date(exam.opens_at).getTime()) {
-    return `未开始 · ${new Date(exam.opens_at).toLocaleString('zh-CN')} 开放`;
-  }
-  if (exam.closes_at && now > new Date(exam.closes_at).getTime()) {
-    return `已截止 · ${new Date(exam.closes_at).toLocaleString('zh-CN')}`;
-  }
-  if (exam.closes_at) {
-    const left = new Date(exam.closes_at).getTime() - now;
-    const mins = Math.floor(left / 60000);
-    return `开放中 · 距截止约 ${mins} 分钟`;
-  }
-  return '开放中 · 不限截止';
-}
+const CALENDAR_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>';
+const RULE_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
 
+/**
+ * 考试列表:每场考试一张「准考证」式卡片(编号导轨 + 参数标签 + 操作区)。
+ * 规则确认不再插在列表下方,而是独立的居中弹层(见 showRules),列表再长也不会点不到。
+ */
 function renderList(classId: string): void {
   const box = el('exam-list');
+  const count = document.getElementById('exam-list-count');
   const visible = exams.filter((e) => !e.class_id || !classId || e.class_id === classId);
+  const openCount = visible.filter((e) => !submissions.get(e.id) && profileBound && inWindow(e)).length;
+  const doneCount = visible.filter((e) => submissions.get(e.id)).length;
+  if (count) {
+    count.textContent =
+      visible.length === 0
+        ? '暂无考试安排'
+        : `共 ${visible.length} 场 · ${openCount} 场可参加${doneCount ? ` · ${doneCount} 场已交卷` : ''}`;
+  }
   if (visible.length === 0) {
-    box.innerHTML = '<p class="report-hint">当前没有可参加的考试。教师发布后会出现在这里。</p>';
+    box.innerHTML = `<div class="exam-empty">
+      <div class="exam-empty-mark" aria-hidden="true">${CALENDAR_ICON}</div>
+      <h3>暂时没有可参加的考试</h3>
+      <p>教师发布试卷后会出现在这里；也可以稍后点「刷新列表」。</p>
+    </div>`;
     return;
   }
   box.innerHTML = visible
-    .map((exam) => {
+    .map((exam, index) => {
       const done = submissions.get(exam.id);
-      const open = inWindow(exam);
+      const state = examWindowState(exam);
+      const n = exam.paper?.length ?? 0;
       const full = (exam.paper ?? []).reduce((s, q) => s + q.points, 0);
       const passLine = computePassLine(full, exam.pass_pct ?? 60);
-      const meta = `${exam.paper?.length ?? 0} 题 · ${exam.duration_min} 分钟 · 满分 ${full} · 及格 ${passLine}(${exam.pass_pct ?? 60}%)`;
-      const ruleBits = [
-        kindLabel(exam),
-        paperModeLabel(exam),
-        `最多 ${exam.max_attempts ?? 1} 次`,
-        revealLabel(exam),
-        windowText(exam),
-      ];
+      const ruleBits = [paperModeLabel(exam), `最多 ${exam.max_attempts ?? 1} 次`, revealLabel(exam), state.detail];
+      let statusKey: string;
+      let statusLabel: string;
       let action = '';
       if (done) {
-        const passTag = done.pass === true ? '<span class="exam-pass">及格</span>' : done.pass === false ? '<span class="exam-fail">未及格</span>' : '';
-        action =
-          `<span class="exam-done">已交卷 · ${done.score ?? '-'} 分 ${passTag}</span> ` +
-          `<button class="btn sm" type="button" data-exam-review="${exam.id}">查看回看</button>`;
+        statusKey = 'done';
+        statusLabel = '已交卷';
+        const passTag =
+          done.pass === true ? '<span class="exam-pass">及格</span>' : done.pass === false ? '<span class="exam-fail">未及格</span>' : '';
+        action = `<div class="exam-result-line">
+          <span class="exam-result-score"><strong>${done.score ?? '-'}</strong> 分 ${passTag}</span>
+          <button class="btn sm" type="button" data-exam-review="${exam.id}">查看回看</button>
+        </div>`;
       } else if (!profileBound) {
-        action = '<a class="btn sm" href="/account/">先绑定档案</a>';
-      } else if (!open) {
-        action = '<span class="exam-done">不在开放时间内</span>';
+        statusKey = 'locked';
+        statusLabel = '待绑定';
+        action = `<a class="btn sm" href="/account/">先绑定档案</a>
+          <span class="exam-action-hint">绑定班级、学号、姓名后即可开考</span>`;
+      } else if (state.key !== 'open') {
+        statusKey = state.key;
+        statusLabel = state.label;
+        action = `<span class="exam-closed-note">${escape(state.detail)}</span>`;
       } else {
-        action = `<button class="btn sm primary" type="button" data-exam-rules="${exam.id}">查看规则</button>`;
+        statusKey = 'open';
+        statusLabel = '可参加';
+        action = `<button class="btn primary exam-enter-btn" type="button" data-exam-rules="${exam.id}">查看规则
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <span class="exam-action-hint">先阅读规则，确认后进入考试</span>`;
       }
-      return `<div class="exam-list-item">
-        <div>
-          <strong>${escape(exam.title)}</strong>
-          <span class="exam-kind-tag">${kindLabel(exam)}</span>
-          <p class="report-hint">${escape(exam.code)} · ${escape(meta)}</p>
+      return `<article class="exam-card" data-status="${statusKey}">
+        <div class="exam-card-rail" aria-hidden="true">
+          <span class="exam-card-no">${String(index + 1).padStart(2, '0')}</span>
+          <span class="exam-card-state">${escape(statusLabel)}</span>
+        </div>
+        <div class="exam-card-main">
+          <div class="exam-card-head">
+            <h3 class="exam-card-title">${escape(exam.title)}</h3>
+            <span class="exam-kind-tag">${escape(kindLabel(exam))}</span>
+          </div>
+          <p class="exam-card-code">${escape(exam.code)}</p>
+          <ul class="exam-meta" aria-label="考试参数">
+            <li><span>题量</span><strong>${n} 题</strong></li>
+            <li><span>时长</span><strong>${exam.duration_min} 分钟</strong></li>
+            <li><span>满分</span><strong>${full} 分</strong></li>
+            <li><span>及格线</span><strong>${passLine} 分</strong></li>
+          </ul>
           <p class="exam-rule-bits">${ruleBits.map((b) => escape(b)).join(' · ')}</p>
         </div>
-        <div>${action}</div>
-      </div>`;
+        <div class="exam-card-action">${action}</div>
+      </article>`;
     })
     .join('');
   box.querySelectorAll<HTMLButtonElement>('[data-exam-rules]').forEach((button) => {
@@ -280,44 +329,107 @@ function renderList(classId: string): void {
   });
 }
 
-/** 规则确认页:进入答题前明示场次全部规则与防作弊提示 */
+/** 关闭规则弹层并恢复焦点 */
+function closeRules(restoreFocus = true): void {
+  const box = document.getElementById('exam-rules');
+  if (!box || box.hidden) return;
+  box.hidden = true;
+  box.innerHTML = '';
+  document.body.classList.remove('exam-modal-open');
+  if (restoreFocus && lastRulesTrigger && document.contains(lastRulesTrigger)) lastRulesTrigger.focus();
+  lastRulesTrigger = null;
+}
+
+/**
+ * 规则确认弹层:固定居中、内容区独立滚动、底部按钮常驻。
+ * 无论考试列表有多少场,弹层都出现在视口正中,不会「点了没反应」。
+ */
 function showRules(exam: ExamRow): void {
   const box = el('exam-rules');
+  const n = exam.paper?.length ?? 0;
   const full = (exam.paper ?? []).reduce((s, q) => s + q.points, 0);
   const passLine = computePassLine(full, exam.pass_pct ?? 60);
-  const items = [
-    ['考生', `${studentName || '—'} · 学号 ${studentNo || '—'}${studentClass ? ` · ${studentClass}` : ''}`],
-    ['考试类型', kindLabel(exam)],
-    ['题量与满分', `${exam.paper?.length ?? 0} 题 · 满分 ${full} 分`],
-    ['及格线', `${passLine} 分(${exam.pass_pct ?? 60}%),达到即为及格`],
-    ['答题时长', `${exam.duration_min} 分钟,以服务器时间计时,时间到自动交卷`],
-    ['作答次数', `本场最多 ${exam.max_attempts ?? 1} 次,次数用尽需教师授权补考`],
-    ['卷别', paperModeLabel(exam)],
-    ['解析公布', revealLabel(exam)],
-    ['开放时间', exam.opens_at ? new Date(exam.opens_at).toLocaleString('zh-CN') : '不限'],
-    ['截止时间', exam.closes_at ? new Date(exam.closes_at).toLocaleString('zh-CN') : '不限'],
-    ['作答保存', '作答实时备份到云端,中途刷新或关闭页面可续答;交卷后不可修改'],
-    ['防作弊', '答题中锁定全屏、禁用复制粘贴;切屏/离焦会被记录,达到阈值系统按已答自动交卷。切屏记录仅作提示留痕,不作为违规认定'],
+  const groups: { title: string; rows: { key: string; value: string; wide?: boolean }[] }[] = [
+    {
+      title: '场次信息',
+      rows: [
+        {
+          key: '考生',
+          value: `${studentName || '—'} · 学号 ${studentNo || '—'}${studentClass ? ` · ${studentClass}` : ''}`,
+          wide: true,
+        },
+        { key: '考试类型', value: kindLabel(exam) },
+        { key: '题量与满分', value: `${n} 题 · 满分 ${full} 分` },
+        { key: '及格线', value: `${passLine} 分（${exam.pass_pct ?? 60}%），达到即为及格` },
+        { key: '卷别', value: paperModeLabel(exam) },
+        { key: '作答次数', value: `本场最多 ${exam.max_attempts ?? 1} 次，次数用尽需教师授权补考` },
+      ],
+    },
+    {
+      title: '时间与解析',
+      rows: [
+        { key: '答题时长', value: `${exam.duration_min} 分钟，以服务器时间计时，时间到自动交卷`, wide: true },
+        { key: '开放时间', value: exam.opens_at ? new Date(exam.opens_at).toLocaleString('zh-CN') : '不限' },
+        { key: '截止时间', value: exam.closes_at ? new Date(exam.closes_at).toLocaleString('zh-CN') : '不限' },
+        { key: '解析公布', value: revealLabel(exam) },
+      ],
+    },
+    {
+      title: '作答与监考',
+      rows: [
+        { key: '作答保存', value: '作答实时备份到云端，中途刷新或关闭页面可续答；交卷后不可修改', wide: true },
+        {
+          key: '防作弊',
+          value: '答题中锁定全屏、禁用复制粘贴；切屏/离焦会被记录，达到阈值系统按已答自动交卷。切屏记录仅作提示留痕，不作为违规认定',
+          wide: true,
+        },
+      ],
+    },
   ];
-  box.innerHTML = `<div class="exam-rules-card">
-    <h3>考试规则确认</h3>
-    <p class="exam-rules-title">${escape(exam.title)}</p>
-    <ul class="exam-rules-list">${items.map(([k, v]) => `<li><span>${escape(k)}</span><span>${escape(v)}</span></li>`).join('')}</ul>
-    <p class="report-hint">点击「确认并进入」即表示你已阅读并同意以上规则,开始计时。</p>
-    <div class="btn-row">
-      <button id="exam-rules-go" type="button" class="btn primary">确认并进入</button>
-      <button id="exam-rules-cancel" type="button" class="btn">返回列表</button>
+  lastRulesTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  box.innerHTML = `<div class="exam-rules-dialog" role="document" tabindex="-1">
+    <header class="exam-rules-head">
+      <div class="exam-rules-head-main">
+        <span class="exam-rules-kicker">考试规则确认</span>
+        <h3 id="exam-rules-title">${escape(exam.title)}</h3>
+        <p class="exam-rules-meta">${escape(exam.code)} · ${n} 题 · ${exam.duration_min} 分钟 · 及格 ${passLine} 分</p>
+      </div>
+      <button type="button" class="exam-rules-close" id="exam-rules-x" aria-label="关闭规则">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="exam-rules-body" tabindex="0">
+      ${groups
+        .map(
+          (group) => `<section class="exam-rules-group">
+            <h4>${escape(group.title)}</h4>
+            <dl class="exam-rules-list">
+              ${group.rows
+                .map(
+                  (row) =>
+                    `<div class="exam-rules-row${row.wide ? ' is-wide' : ''}"><dt>${escape(row.key)}</dt><dd>${escape(row.value)}</dd></div>`,
+                )
+                .join('')}
+            </dl>
+          </section>`,
+        )
+        .join('')}
+      <p class="exam-rules-note">${RULE_ICON}<span>点击「确认并进入考试」即表示你已阅读并同意以上规则，点击后开始计时。</span></p>
     </div>
+    <footer class="exam-rules-foot">
+      <button id="exam-rules-cancel" type="button" class="btn">返回列表</button>
+      <button id="exam-rules-go" type="button" class="btn primary">确认并进入考试</button>
+    </footer>
   </div>`;
   box.hidden = false;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  el<HTMLButtonElement>('exam-rules-go').addEventListener('click', () => {
-    box.hidden = true;
+  document.body.classList.add('exam-modal-open');
+  box.querySelector<HTMLElement>('.exam-rules-dialog')?.focus();
+  box.querySelector<HTMLButtonElement>('#exam-rules-go')?.addEventListener('click', () => {
+    closeRules(false);
     void startExam(exam);
   });
-  el<HTMLButtonElement>('exam-rules-cancel').addEventListener('click', () => {
-    box.hidden = true;
-  });
+  box.querySelector<HTMLButtonElement>('#exam-rules-cancel')?.addEventListener('click', () => closeRules());
+  box.querySelector<HTMLButtonElement>('#exam-rules-x')?.addEventListener('click', () => closeRules());
 }
 
 function escape(value: string): string {
@@ -336,7 +448,7 @@ function givenHtml(q: ExamQuestion, given: string[] | undefined): string {
     return given
       .map((v) => {
         const i = Number(v);
-        return Number.isInteger(i) && i >= 0 && i < (q.options?.length ?? 0) ? q.options![i] : escape(v);
+        return Number.isInteger(i) && i >= 0 && i < (q.options?.length ?? 0) ? safeQuestionHtml(q.options![i]) : escape(v);
       })
       .join('、');
   }
@@ -365,7 +477,7 @@ function correctLabels(q: ExamQuestion, item: FeedbackItem): string {
     return ans
       .map((v) => {
         const i = Number(v);
-        return Number.isInteger(i) && q.options?.[i] ? q.options[i] : escape(v);
+        return Number.isInteger(i) && q.options?.[i] ? safeQuestionHtml(q.options[i]) : escape(v);
       })
       .join('、');
   }
@@ -412,7 +524,7 @@ function reviewOptionsHtml(q: ExamQuestion, item: FeedbackItem, given: string[] 
         .filter(Boolean)
         .join(' ');
       const tags = [isCorrect ? '正确答案' : '', isPicked ? '你的选择' : ''].filter(Boolean).join(' · ');
-      return `<li class="${cls}"><span class="exam-fb-opt-text">${text}</span>${tags ? `<span class="exam-fb-opt-tag">${tags}</span>` : ''}</li>`;
+      return `<li class="${cls}"><span class="exam-fb-opt-text">${safeQuestionHtml(text)}</span>${tags ? `<span class="exam-fb-opt-tag">${tags}</span>` : ''}</li>`;
     })
     .join('')}</ul>`;
 }
@@ -482,14 +594,14 @@ async function showFeedback(exam: ExamRow, answersOverride?: Record<string, stri
           <span class="exam-fb-mark">${correct ? '✓ 正确' : partial ? '◐ 部分得分' : '✗ 错误'}</span>
           <span class="exam-fb-score">${earned} / ${q.points} 分</span>
         </div>
-        <div class="exam-fb-prompt">${q.prompt}</div>
+        <div class="exam-fb-prompt">${safeQuestionHtml(q.prompt)}</div>
         ${haveAnswer ? reviewOptionsHtml(q, it, given) : ''}
         <div class="exam-fb-given"><span class="exam-fb-label">你的作答:</span>${givenHtml(q, given)}</div>
         ${
           haveAnswer
             ? `<div class="exam-fb-explain">
                 <div class="exam-fb-answer"><strong>${correctLabelTitle(q)}:</strong>${correctLabels(q, it)}</div>
-                <div class="exam-fb-expl"><strong>解析:</strong>${explanation || '本题暂无文字解析。'}</div>
+                <div class="exam-fb-expl"><strong>解析:</strong>${explanation ? safeQuestionHtml(explanation) : '本题暂无文字解析。'}</div>
               </div>`
             : ''
         }
@@ -579,7 +691,7 @@ function renderOptions(q: ExamQuestion, index: number): string {
     return order
       .map(
         (i) =>
-          `<label class="exam-option"><input type="${inputType}" name="${escape(q.id)}" value="${String(i)}" /> <span>${q.options?.[i] ?? ''}</span></label>`,
+          `<label class="exam-option"><input type="${inputType}" name="${escape(q.id)}" value="${String(i)}" /> <span>${safeQuestionHtml(q.options?.[i] ?? '')}</span></label>`,
       )
       .join('');
   }
@@ -728,7 +840,7 @@ function renderQuestionInfo(): void {
       <span class="exam-q-type">${label}</span>
       <span class="exam-q-points">${q.points} 分</span>
     </div>
-    <div class="exam-prompt">${q.prompt}</div>`;
+    <div class="exam-prompt">${safeQuestionHtml(q.prompt)}</div>`;
   box.parentElement?.scrollTo({ top: 0 });
 }
 
@@ -1267,6 +1379,37 @@ el<HTMLButtonElement>('exam-next').addEventListener('click', () => showQuestion(
 el<HTMLButtonElement>('exam-refresh').addEventListener('click', () => {
   el('exam-list-msg').textContent = '正在刷新考试列表…';
   refreshIfIdle(true);
+});
+
+// 规则弹层：点遮罩或按 Esc 关闭；Tab 在弹层内循环，避免焦点跑回背后的长列表。
+const rulesModal = el('exam-rules');
+rulesModal.addEventListener('click', (event) => {
+  if (event.target === rulesModal) closeRules();
+});
+document.addEventListener('keydown', (event) => {
+  if (rulesModal.hidden) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeRules();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const focusables = Array.from(
+    rulesModal.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((node) => node.offsetParent !== null);
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const current = document.activeElement;
+  if (event.shiftKey && (current === first || current === rulesModal.firstElementChild)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && current === last) {
+    event.preventDefault();
+    first.focus();
+  }
 });
 
 // 同一页面里教师发布 / 停止发布试卷后,学生端列表立刻同步。

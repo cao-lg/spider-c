@@ -2921,7 +2921,7 @@
         "",
         "requests 的响应对象没有 code/body 属性,这是把其他库命名习惯套用过来了。",
         "state/content_text 都不存在,正确属性是 status_code 与 text/content。",
-        "print(r) 只显示 <Response [200]> 这样的摘要,看不到正文内容。"
+        "print(r) 只显示 <code>&lt;Response [200]&gt;</code> 这样的摘要,看不到正文内容。"
       ],
       "explanation": "响应对象常用属性:<code>status_code</code>(状态码)、<code>text</code>(解码文本)、<code>content</code>(原始字节)、<code>headers</code>(响应头)。",
       "misconception": "status-code-confusion"
@@ -7170,7 +7170,7 @@
         "get_text()",
         ".get_text()"
       ],
-      "explanation": "get_text() 递归拼接所有文本节点,是入库用的干净文本;str(node) 会把标签一起返回成 HTML,直接入库会把 <span> 之类的残渣带进数据。",
+      "explanation": "get_text() 递归拼接所有文本节点,是入库用的干净文本;str(node) 会把标签一起返回成 HTML,直接入库会把 <code>&lt;span&gt;</code> 之类的残渣带进数据。",
       "misconception": "get-text-vs-str"
     }
   },
@@ -17475,7 +17475,7 @@
     "paper_base": {
       "id": "exm-z3-u2-c01",
       "type": "choice",
-      "prompt": "在 HTML 树中,<div><span>价格</span></div> 里 span 与 div 的关系是?",
+      "prompt": "在 HTML 树中,<code>&lt;div&gt;&lt;span&gt;价格&lt;/span&gt;&lt;/div&gt;</code> 里 span 与 div 的关系是?",
       "options": [
         "span 是 div 的子节点,div 是 span 的父节点",
         "span 是 div 的兄弟节点",
@@ -17498,7 +17498,7 @@
       "level": "understand",
       "points": 5,
       "anchor": "一、HTML 树",
-      "prompt": "在 HTML 树中,<div><span>价格</span></div> 里 span 与 div 的关系是?",
+      "prompt": "在 HTML 树中,<code>&lt;div&gt;&lt;span&gt;价格&lt;/span&gt;&lt;/div&gt;</code> 里 span 与 div 的关系是?",
       "options": [
         "span 是 div 的子节点,div 是 span 的父节点",
         "span 是 div 的兄弟节点",
@@ -17525,7 +17525,7 @@
     "paper_base": {
       "id": "exm-z3-u2-c02",
       "type": "choice",
-      "prompt": "HTML 文档里 <head> 与 <body> 通常是什么关系?",
+      "prompt": "HTML 文档里 <code>&lt;head&gt;</code> 与 <code>&lt;body&gt;</code> 通常是什么关系?",
       "options": [
         "互为兄弟节点,同属 html 的子节点",
         "父子节点,head 是 body 的父节点",
@@ -17548,7 +17548,7 @@
       "level": "remember",
       "points": 5,
       "anchor": "一、HTML 树",
-      "prompt": "HTML 文档里 <head> 与 <body> 通常是什么关系?",
+      "prompt": "HTML 文档里 <code>&lt;head&gt;</code> 与 <code>&lt;body&gt;</code> 通常是什么关系?",
       "options": [
         "互为兄弟节点,同属 html 的子节点",
         "父子节点,head 是 body 的父节点",

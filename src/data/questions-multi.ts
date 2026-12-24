@@ -287,7 +287,7 @@ export const multiFillQuestions: ConceptQuestion[] = [
     answer: ['get_text'],
     accept: ['get_text', 'get_text()', '.get_text()'],
     explanation:
-      'get_text() 递归拼接所有文本节点,是入库用的干净文本;str(node) 会把标签一起返回成 HTML,直接入库会把 <span> 之类的残渣带进数据。',
+      'get_text() 递归拼接所有文本节点,是入库用的干净文本;str(node) 会把标签一起返回成 HTML,直接入库会把 <code>&lt;span&gt;</code> 之类的残渣带进数据。',
     misconception: 'get-text-vs-str',
   },
   {

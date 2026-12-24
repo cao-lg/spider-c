@@ -28,15 +28,22 @@ import { unitOptions } from '../lib/exam-data';
 
       <div id="exam-list-view">
         <div class="exam-list-head">
-          <h2>可参加的考试</h2>
-          <button id="exam-refresh" type="button" class="btn sm">刷新列表</button>
+          <div class="exam-list-heading">
+            <span class="exam-list-kicker">EXAMS</span>
+            <h2>可参加的考试</h2>
+            <p id="exam-list-count" class="exam-list-sub">正在加载考试安排…</p>
+          </div>
+          <button id="exam-refresh" type="button" class="btn sm exam-refresh-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            刷新列表
+          </button>
         </div>
-        <div id="exam-list"></div>
+        <div id="exam-list" class="exam-list"></div>
         <p id="exam-list-msg" class="report-hint" role="status" aria-live="polite"></p>
-        <p class="report-hint">教师刚发布试卷时若列表没更新,点「刷新列表」或切回本页即可。</p>
+        <p class="report-hint exam-list-foot">教师刚发布试卷时若列表没更新，点「刷新列表」或切回本页即可。</p>
       </div>
 
-      <div id="exam-rules" hidden></div>
+      <div id="exam-rules" class="exam-rules-modal" hidden role="dialog" aria-modal="true" aria-labelledby="exam-rules-title"></div>
 
       <div id="exam-runner" hidden>
         <header class="exam-top">

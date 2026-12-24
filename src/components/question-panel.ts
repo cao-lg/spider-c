@@ -9,6 +9,7 @@
 import { store } from '../lib/store.ts';
 import { answersMatch, multiAnswersMatch, optionDiagnosis } from '../lib/scoring.ts';
 import type { ConceptQuestion } from '../data/questions.ts';
+import { safeQuestionHtml } from '../lib/question-html.ts';
 
 export interface QuestionPanelOptions {
   /** 面板顶部的操作提示;缺省按题型给一句话 */
@@ -107,7 +108,7 @@ export function questionPanel(
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'retry-opt';
-      b.innerHTML = `<span class="retry-mark">${String.fromCharCode(65 + i)}</span><span>${opt}</span>`;
+      b.innerHTML = `<span class="retry-mark">${String.fromCharCode(65 + i)}</span><span>${safeQuestionHtml(opt)}</span>`;
       b.addEventListener('click', () => {
         const key = String(i);
         if (picked.has(key)) {
@@ -148,7 +149,7 @@ export function questionPanel(
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'retry-opt';
-    b.innerHTML = `<span class="retry-mark">${q.type === 'truefalse' ? (value === 'T' ? '✓' : '✕') : String.fromCharCode(65 + i)}</span><span>${html}</span>`;
+    b.innerHTML = `<span class="retry-mark">${q.type === 'truefalse' ? (value === 'T' ? '✓' : '✕') : String.fromCharCode(65 + i)}</span><span>${safeQuestionHtml(html)}</span>`;
     b.addEventListener('click', () => {
       submit(value, value === q.answer[0], b);
     });

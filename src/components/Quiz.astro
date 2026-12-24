@@ -8,6 +8,7 @@
 // 适合练习与自测,不适合作为需要防作弊的正式考试(见 docs/DESIGN.md)。
 
 import type { ConceptQuestion } from '../data/questions';
+import { safeQuestionHtml } from '../lib/question-html';
 
 interface Props {
   /** 题组 id,记分用,如 quiz-03-requests-basics */
@@ -61,7 +62,7 @@ const totalPoints = questions.reduce((s, q) => s + q.points, 0);
         >
           <legend class="quiz-q-prompt">
             <span class="quiz-q-num">Q{qi + 1}</span>
-            <span set:html={q.prompt} />
+            <span set:html={safeQuestionHtml(q.prompt)} />
             <span class="quiz-q-points">{q.points} 分</span>
           </legend>
 
@@ -75,7 +76,7 @@ const totalPoints = questions.reduce((s, q) => s + q.points, 0);
                 <label class:list={['quiz-opt', q.type === 'multi' && 'is-multi']} data-opt={oi} data-fb={q.optionFeedback?.[oi] ?? ''}>
                   <input type={q.type === 'multi' ? 'checkbox' : 'radio'} name={`${q.id}`} value={oi} />
                   <span class="quiz-opt-mark" aria-hidden="true">{String.fromCharCode(65 + oi)}</span>
-                  <span class="quiz-opt-text" set:html={opt} />
+                  <span class="quiz-opt-text" set:html={safeQuestionHtml(opt)} />
                 </label>
               ))}
 

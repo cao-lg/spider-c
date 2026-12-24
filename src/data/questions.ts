@@ -1367,7 +1367,7 @@ export const conceptQuestions: ConceptQuestion[] = [
       '',
       'requests 的响应对象没有 code/body 属性,这是把其他库命名习惯套用过来了。',
       'state/content_text 都不存在,正确属性是 status_code 与 text/content。',
-      'print(r) 只显示 <Response [200]> 这样的摘要,看不到正文内容。',
+      'print(r) 只显示 <code>&lt;Response [200]&gt;</code> 这样的摘要,看不到正文内容。',
     ],
     explanation: '响应对象常用属性:<code>status_code</code>(状态码)、<code>text</code>(解码文本)、<code>content</code>(原始字节)、<code>headers</code>(响应头)。',
     misconception: 'status-code-confusion',

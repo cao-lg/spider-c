@@ -21,6 +21,7 @@ import { examQuestionsExtra2 } from '../src/data/exam-questions-extra2.ts';
 import { examQuestionsExtra3 } from '../src/data/exam-questions-extra3.ts';
 import { examQuestionsExtra4 } from '../src/data/exam-questions-extra4.ts';
 import { difficultyLabel, difficultyMix, estimateDifficulty } from '../src/lib/difficulty.ts';
+import { findUnsafeTags } from '../src/lib/question-html.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const errors: string[] = [];
@@ -347,6 +348,23 @@ for (const q of poolAll) {
   const openCode = (prompt.match(/<code>/g) ?? []).length;
   const closeCode = (prompt.match(/<\/code>/g) ?? []).length;
   if (openCode !== closeCode) fail(`试题 ${q.id} 题干 <code> 标签不配对(${openCode}/${closeCode})`);
+  // 题库内容会以 innerHTML 渲染:只允许 <code> 等白名单内联标签。
+  // 真实事故:题干写成 `HTML 文档里 <head> 与 <body> 通常是什么关系?`,
+  // 浏览器把 <head>/<body> 当真实标签吞掉,学生看到的是「HTML 文档里 与 通常是什么关系?」。
+  // 这里在构建期拦截,要求写成 &lt;head&gt; 或 <code>&lt;head&gt;</code>。
+  const displayFields: [string, string][] = [['题干', prompt]];
+  const qAny = q as { options?: unknown; explanation?: unknown; optionFeedback?: unknown };
+  if (Array.isArray(qAny.options)) qAny.options.forEach((opt, i) => displayFields.push([`选项 ${i + 1}`, String(opt ?? '')]));
+  if (typeof qAny.explanation === 'string') displayFields.push(['解析', qAny.explanation]);
+  if (Array.isArray(qAny.optionFeedback)) {
+    qAny.optionFeedback.forEach((fb, i) => displayFields.push([`选项诊断 ${i + 1}`, String(fb ?? '')]));
+  }
+  for (const [field, text] of displayFields) {
+    const unsafe = [...new Set(findUnsafeTags(text))];
+    if (unsafe.length > 0) {
+      fail(`试题 ${q.id} ${field}含未转义的原始标签 ${unsafe.join(' ')}，请改写成 &lt;…&gt; 或放进 <code>&lt;…&gt;</code>`);
+    }
+  }
   if (/[，,、；;：:]\s*$/.test(trimmed)) fail(`试题 ${q.id} 题干以逗号/分号/冒号结尾,疑似被截断`);
   if (!/[?？。.!！）)\]>`"”]$/.test(trimmed)) fail(`试题 ${q.id} 题干结尾缺少标点,疑似被截断`);
   if (q.type === 'fill' && !/_{2,}|（\s*）|\(\s*\)/.test(prompt)) {
