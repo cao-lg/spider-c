@@ -336,6 +336,29 @@ import { unitOptions } from '../lib/exam-data';
       </div>
     </div>
   </div>
+
+  <!-- 删除考试弹层:核对关联数据 + 不可恢复二次确认 -->
+  <div id="exam-delete-modal" class="exam-preview-modal" hidden>
+    <div class="exam-preview-dialog exam-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="exam-delete-title">
+      <div class="exam-preview-head">
+        <h3 id="exam-delete-title">删除考试</h3>
+        <button id="exam-delete-close" type="button" class="btn sm" aria-label="关闭">关闭</button>
+      </div>
+      <div class="exam-delete-body">
+        <p id="exam-delete-target" class="exam-delete-target"></p>
+        <div id="exam-delete-stats" class="exam-delete-stats" aria-live="polite"></div>
+        <p id="exam-delete-warn" class="exam-delete-warn"></p>
+        <label id="exam-delete-force-wrap" class="exam-delete-force" hidden>
+          <input id="exam-delete-force" type="checkbox" /> 仍有学生正在作答，仍要强制删除（会中断其作答）
+        </label>
+        <p id="exam-delete-msg" class="report-hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="exam-delete-foot">
+        <button id="exam-delete-cancel" type="button" class="btn sm">返回</button>
+        <button id="exam-delete-confirm" type="button" class="btn sm danger">确认删除</button>
+      </div>
+    </div>
+  </div>
 </Site>
 
 <script>

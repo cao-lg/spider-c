@@ -6136,3 +6136,82 @@ body.exam-running .content {
 .exam-preview-dialog.exam-reveal-dialog {
   max-width: 480px;
 }
+
+/* ── 删除考试确认弹层 ─────────────────────────────────────── */
+.exam-preview-dialog.exam-delete-dialog {
+  max-width: 520px;
+}
+.exam-delete-body {
+  padding: 1.1rem 1.25rem 0.4rem;
+}
+.exam-delete-target {
+  margin: 0 0 0.9rem;
+  font-size: 1rem;
+  color: var(--text);
+}
+.exam-delete-target small {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-3);
+}
+.exam-delete-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+.exam-delete-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2, var(--bg));
+}
+.exam-delete-stat strong {
+  font-size: 1.12rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.exam-delete-stat strong.is-alert {
+  color: var(--danger);
+}
+.exam-delete-stat span {
+  font-size: 0.76rem;
+  color: var(--text-2);
+}
+.exam-delete-warn {
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border-left: 3px solid var(--danger);
+  border-radius: 6px;
+  background: var(--danger-soft);
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+.exam-delete-force {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+  font-size: 0.82rem;
+  color: var(--danger);
+  cursor: pointer;
+}
+.exam-delete-force[hidden] {
+  display: none;
+}
+.exam-delete-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.exam-delete-foot .btn {
+  min-width: 86px;
+}

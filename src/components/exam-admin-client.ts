@@ -363,6 +363,7 @@ function renderExamList(): void {
             <button type="button" class="btn sm" data-exam-edit="${row.id}">编辑题目</button>
             <button type="button" class="btn sm" data-exam-preview="${row.id}">预览试卷</button>
             <button type="button" class="btn sm" data-exam-toggle="${row.id}">${row.published ? '停止发布' : '发布'}</button>
+            <button type="button" class="btn sm danger" data-exam-delete="${row.id}">删除</button>
           </div>
         </td>
       </tr>`;
@@ -380,6 +381,96 @@ function renderExamList(): void {
   box.querySelectorAll<HTMLButtonElement>('[data-exam-reveal]').forEach((button) => {
     button.addEventListener('click', () => openRevealModal(Number(button.dataset.examReveal)));
   });
+  box.querySelectorAll<HTMLButtonElement>('[data-exam-delete]').forEach((button) => {
+    button.addEventListener('click', () => void openDeleteModal(Number(button.dataset.examDelete)));
+  });
+}
+
+/** 删除考试前的关联数据核对与不可恢复确认 */
+let deleteExamId: number | null = null;
+let deleteBusy = false;
+const ACTIVE_SESSION_WINDOW_MS = 30 * 60 * 1000;
+
+function closeDeleteModal(): void {
+  deleteExamId = null;
+  deleteBusy = false;
+  el('exam-delete-modal').hidden = true;
+  el<HTMLInputElement>('exam-delete-force').checked = false;
+  el('exam-delete-force-wrap').hidden = true;
+  msg('exam-delete-msg', '');
+}
+
+function statCard(value: number, label: string, alert = false): string {
+  return `<div class="exam-delete-stat"><strong${alert ? ' class="is-alert"' : ''}>${value}</strong><span>${label}</span></div>`;
+}
+
+async function openDeleteModal(id: number): Promise<void> {
+  const row = examRows.find((r) => r.id === id);
+  if (!row) return;
+  deleteExamId = id;
+  deleteBusy = false;
+  el<HTMLInputElement>('exam-delete-force').checked = false;
+  el('exam-delete-force-wrap').hidden = true;
+  el('exam-delete-target').innerHTML = `确定删除「${escape(row.title)}」吗？<small>${escape(row.code)} · ${row.published ? '已发布' : '草稿'} · ${row.paper?.length ?? 0} 题</small>`;
+  el('exam-delete-warn').textContent = '此操作不可撤销：考试本身，以及该场考试的全部交卷成绩、作答记录、答案快照、监考留痕会一并删除；题目分析统计将随之重建。若只是不想让学生看见，请使用「停止发布」。';
+  el('exam-delete-stats').innerHTML = '<p class="report-hint">正在核对关联数据…</p>';
+  msg('exam-delete-msg', '');
+  el('exam-delete-modal').hidden = false;
+
+  const [subs, sessions, keys] = await Promise.all([
+    cloud.database.from('exam_submissions').select('id').eq('exam_id', id),
+    cloud.database.from('exam_sessions').select('status, last_seen_at').eq('exam_id', id),
+    cloud.database.from('exam_keys').select('exam_id').eq('exam_id', id),
+  ]);
+  if (deleteExamId !== id) return; // 弹层已关闭，丢弃过期结果
+  const sessRows = (sessions.data ?? []) as { status?: string; last_seen_at?: string | null }[];
+  const active = sessRows.filter(
+    (s) => s.status === 'in_progress' && s.last_seen_at && Date.now() - new Date(s.last_seen_at).getTime() < ACTIVE_SESSION_WINDOW_MS,
+  ).length;
+  el('exam-delete-stats').innerHTML = [
+    statCard((subs.data ?? []).length, '交卷成绩', (subs.data ?? []).length > 0),
+    statCard(sessRows.length, '作答会话'),
+    statCard(active, '近 30 分钟仍在作答', active > 0),
+    statCard((keys.data ?? []).length, '答案快照'),
+  ].join('');
+  if (active > 0) {
+    el('exam-delete-force-wrap').hidden = false;
+    el('exam-delete-warn').textContent = `仍有 ${active} 名学生正在作答。建议先在「监考」页结束考试或等待超时，再回来删除；确需强制清理时勾选下方选项。`;
+  }
+  if (subs.error || sessions.error || keys.error) {
+    msg('exam-delete-msg', `关联数据核对不完整:${errorMessage(subs.error ?? sessions.error ?? keys.error)}`, 'error');
+  }
+}
+
+async function confirmDelete(): Promise<void> {
+  const id = deleteExamId;
+  if (id === null || deleteBusy) return;
+  deleteBusy = true;
+  const button = el<HTMLButtonElement>('exam-delete-confirm');
+  button.disabled = true;
+  button.textContent = '正在删除…';
+  msg('exam-delete-msg', '');
+  try {
+    const { data, error } = await cloud.database.rpc('exam_delete', {
+      p_exam_id: id,
+      p_force: el<HTMLInputElement>('exam-delete-force').checked,
+    });
+    if (error) {
+      msg('exam-delete-msg', errorMessage(error), 'error');
+      return;
+    }
+    const result = data as { message?: string; deletedSubmissions?: number } | null;
+    closeDeleteModal();
+    msg('exam-create-msg', result?.message ?? '考试已删除', 'info');
+    await loadExams();
+    window.dispatchEvent(new Event('exam-list-changed'));
+  } catch (err) {
+    msg('exam-delete-msg', errorMessage(err), 'error');
+  } finally {
+    deleteBusy = false;
+    button.disabled = false;
+    button.textContent = '确认删除';
+  }
 }
 
 /** ISO 时间转 datetime-local 输入框值(本地时间) */
@@ -1628,6 +1719,16 @@ el('exam-reveal-close').addEventListener('click', closeRevealModal);
 el('exam-reveal-save').addEventListener('click', () => void saveRevealModal());
 el('exam-reveal-modal').addEventListener('click', (e) => {
   if (e.target === el('exam-reveal-modal')) closeRevealModal();
+});
+// 删除考试弹层
+el('exam-delete-close').addEventListener('click', closeDeleteModal);
+el('exam-delete-cancel').addEventListener('click', closeDeleteModal);
+el('exam-delete-confirm').addEventListener('click', () => void confirmDelete());
+el('exam-delete-modal').addEventListener('click', (e) => {
+  if (e.target === el('exam-delete-modal')) closeDeleteModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !el('exam-delete-modal').hidden) closeDeleteModal();
 });
 bindProctor();
 
