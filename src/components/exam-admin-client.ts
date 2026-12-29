@@ -1663,7 +1663,8 @@ function bindProctor(): void {
 
 function syncMonitorTimer(on: boolean): void {
   if (monitorTimer !== null) { window.clearInterval(monitorTimer); monitorTimer = null; }
-  if (on) monitorTimer = window.setInterval(() => void loadMonitor(), 4000);
+  // 监考名单 10s 拉取一次:4s 轮询在 46 人同时考试时会放大数据库读次数
+  if (on) monitorTimer = window.setInterval(() => void loadMonitor(), 10000);
 }
 
 function render(next: CloudSessionData): void {

@@ -145,6 +145,8 @@ let tabSwitchCount = 0;
 let maxFocusLoss = 0;
 /** 监考:心跳定时器、服务器时间偏移、服务器权威结束时间、广播去重 */
 let heartbeatTimer: number | null = null;
+/** 上次成功心跳的答案快照:答案未变化时不回传完整 answers(含代码原文),避免每轮重写 JSONB */
+let lastHeartbeatAnswers: string | null = null;
 let statePollTimer: number | null = null;
 let serverOffsetMs = 0; // 服务器时间 - 本地时间
 let lastBroadcastAt: string | null = null;
@@ -980,8 +982,36 @@ function restoreAnswers(saved: Record<string, string[]>): void {
   }
 }
 
+/** 单次运行判分的标记行(由合并脚本输出,客户端解析) */
+const CHECK_RESULT_MARK = '__CHECK_RESULT__';
+const CHECK_FAIL_MARK = '__CHECK_FAIL__';
+
 /**
- * 运行某道编程题:逐个评分点独立运行学生代码 + 该点断言,统计通过数。
+ * 把学生代码 + 全部评分点拼成**一份** Python 脚本:学生代码只执行一次,
+ * 每个评分点在独立的 globals 副本里 exec,失败被捕获并打印标记,不会中断后续评分点。
+ * 避免原本逐个评分点重复启动 Pyodide(2~3 次串行执行 = 学生代码被反复跑)。
+ */
+function buildCheckHarness(code: string, checks: string[]): string {
+  const checksLiteral = JSON.stringify(checks);
+  return `${code}
+
+# ==== 判分脚手架(自动生成) ====
+__exam_cks__ = ${checksLiteral}
+__exam_g0__ = dict(globals())
+__exam_passed__ = 0
+for __exam_i__, __exam_src__ in enumerate(__exam_cks__):
+    try:
+        __exam_g__ = dict(__exam_g0__)
+        exec(compile(__exam_src__, '<check%d>' % (__exam_i__ + 1), 'exec'), __exam_g__)
+        __exam_passed__ += 1
+    except BaseException as __exam_e__:
+        print('${CHECK_FAIL_MARK}' + ('评分点%d: %s: %s' % (__exam_i__ + 1, type(__exam_e__).__name__, __exam_e__)))
+print('${CHECK_RESULT_MARK}%d/%d' % (__exam_passed__, len(__exam_cks__)))
+`;
+}
+
+/**
+ * 运行某道编程题:一次运行内逐评分点判分,统计通过数。
  * 新卷(codeChecks>1)提交 PASS:k/n 由服务端按比例给分;老卷仍是 PASS/空。
  */
 async function runCodeQuestion(qid: string): Promise<void> {
@@ -1007,19 +1037,31 @@ async function runCodeQuestion(qid: string): Promise<void> {
   let passed = 0;
   let lastError = '';
   try {
-    for (let i = 0; i < checks.length; i += 1) {
-      const full = `${code}\n\n# ---- 评分点 ${i + 1}/${total} ----\n${checks[i]}`;
+    if (checks.length > 0) {
+      // 一次运行跑完全部评分点(原本是 for 循环串行 N 次,每次都重跑学生代码)
+      const script = buildCheckHarness(code, checks);
       let out = '';
-      const result = await runPython(full, {
-        timeout: 20000,
+      const result = await runPython(script, {
+        timeout: 20000 + (checks.length - 1) * 10000,
         onOutput: (c) => { if (c.text) out += c.text; },
       });
-      if (result.ok) {
-        passed += 1;
-      } else if (!lastError) {
-        lastError = (out || result.error || '').trim().slice(-120);
+      const lines = out.split(/\r?\n/);
+      const resultLine = lines.find((l) => l.startsWith(CHECK_RESULT_MARK));
+      const failLines = lines.filter((l) => l.startsWith(CHECK_FAIL_MARK));
+      if (resultLine) {
+        const m = /^(\d+)\/(\d+)/.exec(resultLine.slice(CHECK_RESULT_MARK.length).trim());
+        if (m) passed = Number(m[1]);
       }
-      if (status) status.textContent = `判分中… ${passed}/${total}`;
+      if (failLines.length > 0) {
+        lastError = failLines[0].slice(CHECK_FAIL_MARK.length).trim().slice(0, 120);
+      } else if (!resultLine) {
+        // 学生代码在判分脚手架之前就抛错(语法错误/模块级异常),没有结果标记
+        const plain = lines
+          .filter((l) => !l.startsWith(CHECK_RESULT_MARK) && !l.startsWith(CHECK_FAIL_MARK))
+          .join('\n')
+          .trim();
+        lastError = (plain || result.error || '').slice(-120);
+      }
     }
   } catch (error) {
     lastError = `判分异常:${error instanceof Error ? error.message : String(error)}`;
@@ -1112,27 +1154,34 @@ function serverNow(): number {
   return Date.now() + serverOffsetMs;
 }
 
-/** 心跳:每 15 秒上报作答原文、进度与切屏次数,并接收教师指令 */
+/** 心跳:每 60 秒上报作答原文、进度与切屏次数,并接收教师指令。
+ *  降级为 60s 是为了控制数据库资源点消耗;服务端在线判定阈值相应放宽到 150s。 */
 function startHeartbeat(): void {
   stopHeartbeat();
-  heartbeatTimer = window.setInterval(() => void beat(), 15000);
+  lastHeartbeatAnswers = null;
+  heartbeatTimer = window.setInterval(() => void beat(), 60000);
 }
 
 function stopHeartbeat(): void {
   if (heartbeatTimer !== null) { window.clearInterval(heartbeatTimer); heartbeatTimer = null; }
+  lastHeartbeatAnswers = null;
 }
 
 async function beat(): Promise<void> {
   if (!active || !session) return;
   const answers = collectAnswers(active);
+  const serialized = JSON.stringify(answers);
+  const changed = serialized !== lastHeartbeatAnswers;
   const { data, error } = await cloud.database.rpc('exam_heartbeat', {
     p_exam_id: active.id,
-    p_answers: answers,
+    // 答案没变时传 null:服务端保留已有 answers,不重写大体积 JSONB
+    p_answers: changed ? answers : null,
     p_answer_count: Object.values(answers).filter((v) => v.length > 0).length,
     p_focus_loss: focusLoss,
     p_tab_switches: tabSwitchCount,
   });
   if (error) return; // 心跳失败不影响作答,下次重试
+  if (changed) lastHeartbeatAnswers = serialized;
   const state = (Array.isArray(data) ? data[0] : data) as SessionState | null;
   if (!state) return;
   if (state.serverNow) {
@@ -1300,8 +1349,12 @@ async function refresh(): Promise<void> {
   try {
   const uid = session.user.id;
   const [examResult, subResult, profileResult] = await Promise.all([
-    cloud.database.from('exams').select('*').eq('published', true).order('created_at', { ascending: false }),
-    cloud.database.from('exam_submissions').select('exam_id, score, submitted_at, focus_loss_count, duration_sec, answers').eq('owner_id', uid),
+    // 显式字段,避免 select('*') 拉回与列表无关的列
+    cloud.database.from('exams')
+      .select('id, code, title, class_id, paper, duration_min, published, created_at, shuffle_questions, shuffle_options, opens_at, closes_at, variants, max_focus_loss, pass_pct, exam_kind, reveal_mode, reveal_at, paper_mode, max_attempts')
+      .eq('published', true).order('created_at', { ascending: false }),
+    // 列表只需要成绩与交卷元信息,不拉 answers(答题原文体积最大)
+    cloud.database.from('exam_submissions').select('exam_id, score, submitted_at, focus_loss_count, duration_sec').eq('owner_id', uid),
     cloud.database.from('student_profiles').select('class_id, student_no, real_name').eq('owner_id', uid).maybeSingle(),
   ]);
 
