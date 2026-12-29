@@ -14,7 +14,7 @@ CREATE OR REPLACE FUNCTION exam_heartbeat(p_exam_id bigint, p_answers jsonb, p_a
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_uid text; v_ends timestamptz;
-  v_status text; v_sess_focus int; v_sess_tabs int; v_sess_answers jsonb;
+  v_status text; v_sess_focus int; v_sess_tabs int;
   v_broadcast_msg text; v_broadcast_at timestamptz;
   v_focus int; v_tabs int; v_threshold int; v_score numeric; v_final_answers jsonb;
   v_exam_closes timestamptz; v_exam_duration int; v_exam_pass_pct int;
@@ -25,9 +25,9 @@ BEGIN
   IF v_uid IS NULL OR v_uid = '' OR v_uid = 'anon' OR v_uid = 'anonymous' THEN
     RAISE EXCEPTION '请先登录';
   END IF;
-  -- 只取判活/计数/状态需要的列,不再 `SELECT *`(整行含 answers JSONB,原来每次心跳都读一遍)
-  SELECT status, focus_loss, tab_switches, answers, broadcast_msg, broadcast_at
-    INTO v_status, v_sess_focus, v_sess_tabs, v_sess_answers, v_broadcast_msg, v_broadcast_at
+  -- 正常心跳只取 5 个小列,连 answers 这列也不读(整行 SELECT * 的写法已去掉)
+  SELECT status, focus_loss, tab_switches, broadcast_msg, broadcast_at
+    INTO v_status, v_sess_focus, v_sess_tabs, v_broadcast_msg, v_broadcast_at
     FROM exam_sessions WHERE exam_id=p_exam_id AND owner_id=v_uid;
   IF NOT FOUND THEN
     RETURN jsonb_build_object('status','none','message','尚未开始考试');
@@ -44,22 +44,23 @@ BEGIN
   v_focus := GREATEST(COALESCE(v_sess_focus,0), COALESCE(p_focus_loss,0));
   -- tab_switches 独立计数:p_tab_switches 为空时回退为 focus(兼容老前端)
   v_tabs := CASE WHEN p_tab_switches IS NULL THEN v_focus ELSE GREATEST(COALESCE(v_sess_tabs,0), COALESCE(p_tab_switches,0)) END;
-  v_final_answers := COALESCE(p_answers, v_sess_answers, '{}'::jsonb);
   -- 只取必要列,避免 SELECT * FROM exams 把整份 paper 读出来
   SELECT max_focus_loss, closes_at, duration_min, pass_pct
     INTO v_threshold, v_exam_closes, v_exam_duration, v_exam_pass_pct
     FROM exams WHERE id=p_exam_id;
 
-  -- 一次 UPDATE 兼顾保存心跳与取回最新状态;p_answers 为空时沿用旧 answers,避免重写大 JSONB
+  -- 一次 UPDATE 兼顾保存心跳与取回最新状态;p_answers 为空时在 SET 里直接沿用旧列,连答案都不读进内存
   UPDATE exam_sessions
-     SET last_seen_at=now(), answers=v_final_answers,
+     SET last_seen_at=now(), answers=COALESCE(p_answers, exam_sessions.answers),
          answer_count=GREATEST(0,COALESCE(p_answer_count,0)), focus_loss=v_focus, tab_switches=v_tabs
    WHERE exam_id=p_exam_id AND owner_id=v_uid
    RETURNING started_at, extended_sec, broadcast_msg, broadcast_at, attempts
      INTO v_started, v_extended, v_broadcast_msg, v_broadcast_at, v_attempts;
 
   IF COALESCE(v_threshold,0) > 0 AND v_focus >= v_threshold THEN
-    -- 仅触发自动交卷时才读档案/会话附加字段与答案键,常规心跳一次都不读
+    -- 仅触发自动交卷时才读答案/档案/会话附加字段与答案键,常规心跳一次都不读
+    SELECT answers INTO v_final_answers FROM exam_sessions WHERE exam_id=p_exam_id AND owner_id=v_uid;
+    v_final_answers := COALESCE(p_answers, v_final_answers, '{}'::jsonb);
     SELECT variant, class_id, student_no INTO v_variant, v_sess_class, v_sess_student
       FROM exam_sessions WHERE exam_id=p_exam_id AND owner_id=v_uid;
     SELECT class_id, student_no INTO v_class_id, v_student_no FROM student_profiles WHERE owner_id = v_uid LIMIT 1;
