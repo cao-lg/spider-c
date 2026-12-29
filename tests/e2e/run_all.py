@@ -13,6 +13,7 @@ SCRIPTS = [
     "e2e_concepts.py",
     "e2e_teacher.py",
     "e2e_cloud.py",
+    "e2e_behavior.py",
 ]
 PY = sys.executable
 

@@ -17,6 +17,7 @@ export function defaultData(): LearningData {
     practice: {},
     concepts: {},
     mistakes: {},
+    behaviors: [],
   };
 }
 
@@ -43,5 +44,6 @@ export function migrate(raw: unknown): LearningData | null {
     practice: { ...(obj.practice ?? {}) },
     concepts: { ...(obj.concepts ?? {}) },
     mistakes: { ...(obj.mistakes ?? {}) },
+    behaviors: Array.isArray(obj.behaviors) ? [...obj.behaviors] : [],
   };
 }

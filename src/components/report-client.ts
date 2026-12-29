@@ -8,7 +8,7 @@ import { gradeLevel, BLOOM_LABEL } from '../lib/types';
 import { objectiveProgress, objectiveSummary } from '../lib/objective-progress';
 import { buildRemediationPlans, remediationSummary, type RemediationSeverity } from '../lib/remediation';
 import type { ObjectiveProgress } from '../lib/objective-progress';
-import type { Attempt, LearningData, RecordKind } from '../lib/types';
+import type { Attempt, BehaviorEvent, LearningData, RecordKind } from '../lib/types';
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
@@ -541,6 +541,64 @@ function renderRemediation(d: LearningData) {
           .join('');
 }
 
+function behaviorText(e: BehaviorEvent): string {
+  const p = e.payload ?? {};
+  const lessonName = (id: unknown) => lessons.find((l) => l.id === id)?.title ?? String(id ?? '');
+  switch (e.type) {
+    case 'page_view':
+      return `浏览页面 ${String(p.path ?? '')}`;
+    case 'lesson_visit':
+      return `学习课程《${lessonName(p.lessonId)}》`;
+    case 'lesson_complete':
+      return `完成课程《${lessonName(p.lessonId)}》`;
+    case 'code_run':
+      return `运行代码 · ${p.ok ? '通过' : '未通过'}${p.lessonId ? ` · 《${lessonName(p.lessonId)}》` : ''}`;
+    case 'concept_answer':
+      return `概念题作答 · 对 ${p.correct ?? 0} / 错 ${p.wrong ?? 0}`;
+    case 'attempt':
+      return `提交作答 · ${String(p.kind ?? '')} · 得分率 ${Math.round(Number(p.ratio ?? 0) * 100)}%`;
+    default:
+      return e.type;
+  }
+}
+
+function renderBehavior(d: LearningData) {
+  const summary = el('behavior-summary');
+  const wrap = el('behavior-timeline');
+  const evs = [...(d.behaviors ?? [])].sort((a, b) => a.ts - b.ts);
+  if (evs.length === 0) {
+    summary.innerHTML = '';
+    wrap.innerHTML = '<li class="recent-empty">还没有行为记录。开始浏览课程或作答后,这里会显示学习轨迹。</li>';
+    return;
+  }
+  const days = new Set(evs.map((e) => new Date(e.ts).toLocaleDateString('zh-CN'))).size;
+  const counts: Record<string, number> = {};
+  for (const e of evs) counts[e.type] = (counts[e.type] ?? 0) + 1;
+  summary.innerHTML =
+    `<span class="beh-stat"><strong>${evs.length}</strong> 条行为</span>` +
+    `<span class="beh-stat"><strong>${days}</strong> 个活跃日</span>` +
+    `<span class="beh-stat"><strong>${counts.code_run ?? 0}</strong> 次代码运行</span>` +
+    `<span class="beh-stat"><strong>${counts.concept_answer ?? 0}</strong> 次概念题作答</span>`;
+  const icon: Record<string, string> = {
+    page_view: '◻',
+    lesson_visit: '▸',
+    lesson_complete: '✓',
+    code_run: '⌘',
+    concept_answer: '?',
+    attempt: '◆',
+  };
+  wrap.innerHTML = evs
+    .slice(-20)
+    .reverse()
+    .map(
+      (e) =>
+        `<li><span class="beh-icon">${icon[e.type] ?? '•'}</span>` +
+        `<span class="beh-time">${fmtDate(e.ts)}</span>` +
+        `<span class="beh-text">${esc(behaviorText(e))}</span></li>`,
+    )
+    .join('');
+}
+
 function renderAll() {
   const d = store.getData();
   renderStats(d);
@@ -550,6 +608,7 @@ function renderAll() {
   renderRadar(d);
   renderTrend(d);
   renderRecent(d);
+  renderBehavior(d);
 }
 
 fillProfile(store.getData());

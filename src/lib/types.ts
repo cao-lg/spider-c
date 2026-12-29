@@ -124,9 +124,26 @@ export interface LearningData {
   concepts: Record<string, Attempt[]>;
   /** 错题本,key: question id */
   mistakes: Record<string, MistakeRecord>;
+  /** 学习行为埋点(本地采集,仅存浏览器;导出/合并时随备份一起携带) */
+  behaviors: BehaviorEvent[];
 }
 
 export type RecordKind = 'exercise' | 'unitTest' | 'practice' | 'concept';
+
+/** 学习行为类型 —— 记录"学了什么、怎么学",不采集任何个人身份信息 */
+export type BehaviorType =
+  | 'page_view'
+  | 'lesson_visit'
+  | 'lesson_complete'
+  | 'code_run'
+  | 'concept_answer'
+  | 'attempt';
+
+export interface BehaviorEvent {
+  ts: number;
+  type: BehaviorType;
+  payload: Record<string, unknown>;
+}
 
 export interface GradeLevel {
   letter: string;

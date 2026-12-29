@@ -7,6 +7,8 @@
 
 import type {
   Attempt,
+  BehaviorEvent,
+  BehaviorType,
   LearningData,
   LessonProgress,
   MistakeRecord,
@@ -14,7 +16,7 @@ import type {
 } from './types';
 import { masteryFromAttempts } from './scoring';
 import { defaultData, migrate, SCHEMA_VERSION } from './schema';
-import { mergeLearningData } from './merge';
+import { BEHAVIOR_LIMIT, mergeLearningData } from './merge';
 
 const STORAGE_KEY = `crawler-course:v${SCHEMA_VERSION}`;
 const LEGACY_KEYS = ['crawler-course:v1'];
@@ -69,6 +71,13 @@ function mutate(fn: () => void) {
   notify();
 }
 
+/** 追加一条行为事件(在已有 mutate 内调用,避免嵌套 persist / notify) */
+function pushBehavior(d: LearningData, type: BehaviorType, payload: Record<string, unknown>) {
+  const list = d.behaviors ?? (d.behaviors = []);
+  list.push({ ts: Date.now(), type, payload });
+  if (list.length > BEHAVIOR_LIMIT) list.splice(0, list.length - BEHAVIOR_LIMIT);
+}
+
 function attemptsMap(d: LearningData, kind: RecordKind): Record<string, Attempt[]> {
   switch (kind) {
     case 'exercise':
@@ -120,6 +129,7 @@ export const store = {
       p.lastVisitedAt = Date.now();
       data.lessons[lessonId] = p;
       this.pendingLesson = lessonId;
+      pushBehavior(data, 'lesson_visit', { lessonId });
     });
   },
 
@@ -131,6 +141,7 @@ export const store = {
       p.completedAt = Date.now();
       p.lastVisitedAt = Date.now();
       data.lessons[lessonId] = p;
+      pushBehavior(data, 'lesson_complete', { lessonId });
     });
   },
 
@@ -141,6 +152,7 @@ export const store = {
       const list = map[id] ?? [];
       list.push({ ...attempt, skills });
       map[id] = list;
+      pushBehavior(data, 'attempt', { kind, id, ratio: attempt.ratio, lessonId: attempt.lessonId });
 
       // 掌握度归因规则(2026-12 修订):
       //   1) 只认"确定属于哪一课"的证据 —— 当前正在学的课,或作答自带的课。
@@ -174,6 +186,13 @@ export const store = {
   ) {
     mutate(() => {
       const now = Date.now();
+      const correctCount = outcomes.filter((o) => o.correct).length;
+      pushBehavior(data, 'concept_answer', {
+        lessonId,
+        correct: correctCount,
+        wrong: outcomes.length - correctCount,
+        qids: outcomes.map((o) => o.qid),
+      });
       for (const o of outcomes) {
         if (o.correct) {
           const rec = data.mistakes[o.qid];
@@ -231,6 +250,17 @@ export const store = {
   getAttempts(kind: RecordKind, id: string): Attempt[] {
     ensureLoaded();
     return attemptsMap(data, kind)[id] ?? [];
+  },
+
+  /** 记录一条学习行为(埋点)。只写本机,不上传任何服务器。 */
+  track(type: BehaviorType, payload: Record<string, unknown> = {}) {
+    mutate(() => pushBehavior(data, type, payload));
+  },
+
+  /** 读取行为日志(按时间升序) */
+  getBehaviors(): BehaviorEvent[] {
+    ensureLoaded();
+    return data.behaviors ?? [];
   },
 
   /** 重置全部学习数据 */

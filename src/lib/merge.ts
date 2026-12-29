@@ -7,7 +7,25 @@
 //   Cloudflare Workers 运行时能直接打包它,而 store.ts 不能。
 //   合并口径一旦前后端各写一份,「同一份数据在教师端和学生端对不上」是必然的。
 
-import type { Attempt, LearningData, RosterMeta } from './types.ts';
+import type { Attempt, BehaviorEvent, LearningData, RosterMeta } from './types.ts';
+
+/** 行为日志上限,防止多设备长期合并后备份无限膨胀 */
+export const BEHAVIOR_LIMIT = 800;
+
+/** 行为日志按 ts 去重后升序,保留最近 BEHAVIOR_LIMIT 条 */
+export function mergeBehaviors(
+  base: BehaviorEvent[] | undefined,
+  incoming: BehaviorEvent[] | undefined,
+): BehaviorEvent[] {
+  const seen = new Set<number>();
+  const out: BehaviorEvent[] = [];
+  for (const b of [...(base ?? []), ...(incoming ?? [])]) {
+    if (!b || !Number.isFinite(b.ts) || seen.has(b.ts)) continue;
+    seen.add(b.ts);
+    out.push(b);
+  }
+  return out.sort((a, b) => a.ts - b.ts).slice(-BEHAVIOR_LIMIT);
+}
 
 /** 同一题组的作答按 ts 去重后升序;返回新对象,不修改任何入参 */
 export function mergeAttemptMap(
@@ -45,6 +63,7 @@ export function countAttempts(d: LearningData): number {
  *  · 错题:取错误次数更多 / 时间更晚的一份;已消除状态不被旧备份复活
  *  · 课程状态:已开始/已完成的记录优先于未开始;掌握度取较高值
  *  · 昵称/名册:只补空缺,不用空值覆盖已有值
+ *  · 行为日志:按 ts 去重合并,保留最近 800 条
  */
 export function mergeLearningData(base: LearningData, incoming: LearningData): LearningData {
   const lessons: LearningData['lessons'] = { ...(base.lessons ?? {}) };
@@ -103,6 +122,7 @@ export function mergeLearningData(base: LearningData, incoming: LearningData): L
     practice: mergeAttemptMap(base.practice, incoming.practice),
     concepts: mergeAttemptMap(base.concepts, incoming.concepts),
     mistakes,
+    behaviors: mergeBehaviors(base.behaviors, incoming.behaviors),
   };
 }
 

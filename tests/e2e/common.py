@@ -26,16 +26,51 @@ class Server:
         self.proc = None
 
     def start(self):
-        self.proc = subprocess.Popen(
-            f"npm run preview -- --port {PORT}", shell=True, cwd=ROOT,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
-        time.sleep(4)
+        import urllib.request
+
+        for _attempt in range(3):
+            self._free_port(PORT)
+            self.proc = subprocess.Popen(
+                f"npm run preview -- --port {PORT}", shell=True, cwd=ROOT,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            up = False
+            for _ in range(40):
+                try:
+                    urllib.request.urlopen(BASE, timeout=1)
+                    up = True
+                    break
+                except Exception:
+                    time.sleep(0.5)
+            if up:
+                return
+            if self.proc:
+                self.proc.terminate()
+                self.proc = None
 
     def stop(self):
         if self.proc:
             self.proc.terminate()
             self.proc = None
+        self._free_port(PORT)
+
+    @staticmethod
+    def _free_port(port):
+        """释放残留预览进程占用的端口(Windows netstat + taskkill)。"""
+        try:
+            out = subprocess.run(
+                f"netstat -ano | findstr :{port}", shell=True, capture_output=True, text=True
+            ).stdout
+            for line in out.splitlines():
+                parts = line.split()
+                if parts and parts[-1].isdigit():
+                    subprocess.run(
+                        f"taskkill /F /PID {parts[-1]}", shell=True,
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    )
+        except Exception:
+            pass
+        time.sleep(2)
 
 
 def open_browser():

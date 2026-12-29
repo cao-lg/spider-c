@@ -124,6 +124,8 @@ function navActive(prefix: string): boolean {
 
     <script>
       import '../components/auth-client';
+      import { store } from '../lib/store';
+      store.track('page_view', { path: location.pathname });
     </script>
   </body>
 </html>

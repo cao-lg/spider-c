@@ -356,6 +356,14 @@ class PyCodeExercise extends HTMLElement {
     this.runBtn.disabled = false;
     this.resetBtn.disabled = false;
 
+    store.track('code_run', {
+      lesson: this.lessonId,
+      id: this.exerciseId,
+      ok: result.ok && !!grade.current?.pass,
+      kind: result.ok ? 'grade' : 'error',
+      durationMs: Math.round(performance.now() - start),
+    });
+
     if (!result.ok) {
       this.setStatus('✘ 代码运行出错,请检查后重试');
       this.showFeedback('error', '运行出错', result.error ?? '未知错误');

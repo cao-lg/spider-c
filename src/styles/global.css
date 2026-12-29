@@ -6215,3 +6215,50 @@ body.exam-running .content {
 .exam-delete-foot .btn {
   min-width: 86px;
 }
+
+/* 学习中心 · 学习行为埋点时间线 */
+.behavior-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  padding: 0.2rem 0 0.9rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.7rem;
+}
+.beh-stat {
+  font-size: 0.85rem;
+  color: var(--text-3);
+}
+.beh-stat strong {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  color: var(--text-1);
+  margin-right: 0.25rem;
+}
+.behavior-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.behavior-timeline li {
+  display: grid;
+  grid-template-columns: 24px 96px 1fr;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+}
+.beh-icon {
+  color: var(--primary);
+  font-family: var(--font-mono);
+  text-align: center;
+}
+.beh-time {
+  color: var(--text-3);
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+}
+.beh-text {
+  color: var(--text-2);
+}
