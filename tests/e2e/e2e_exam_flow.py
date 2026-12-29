@@ -80,6 +80,31 @@ def dispatch(table, method, query, body):
         })
         return 200, {'submissionId': len(state['subs']), 'score': score, 'totalScore': key.get('total_score', 0)}
 
+    if table == 'rpc/exam_list':
+        # 列表轻量 RPC:只返回列表字段 + 派生题量/总分/套数(与 SQL exam_list 同口径)
+        rows = []
+        for r in state['exams']:
+            if not r.get('published'):
+                continue
+            paper = r.get('paper') or []
+            rows.append({
+                'id': r.get('id'), 'code': r.get('code'), 'title': r.get('title'),
+                'class_id': r.get('class_id'), 'duration_min': r.get('duration_min'),
+                'published': r.get('published'), 'created_at': r.get('created_at'),
+                'shuffle_questions': r.get('shuffle_questions'),
+                'shuffle_options': r.get('shuffle_options'),
+                'opens_at': r.get('opens_at'), 'closes_at': r.get('closes_at'),
+                'max_focus_loss': r.get('max_focus_loss'), 'pass_pct': r.get('pass_pct'),
+                'exam_kind': r.get('exam_kind'), 'reveal_mode': r.get('reveal_mode'),
+                'reveal_at': r.get('reveal_at'), 'paper_mode': r.get('paper_mode'),
+                'max_attempts': r.get('max_attempts'),
+                'variantCount': max(1, len(r.get('variants') or [])),
+                'questionCount': len(paper),
+                'totalScore': sum(float(q.get('points') or 0) for q in paper),
+            })
+        rows.sort(key=lambda x: x.get('created_at') or '', reverse=True)
+        return 200, rows
+
     if table == 'teacher_roles':
         return 200, [{'owner_id': UID}]
 

@@ -22,6 +22,9 @@ interface ExamRow {
   title: string;
   class_id: string | null;
   paper: ExamQuestion[];
+  /** 列表用:题量与卷面总分(exam_list 派生,列表不再下发整份 paper) */
+  questionCount?: number;
+  totalScore?: number;
   duration_min: number;
   opens_at: string | null;
   closes_at: string | null;
@@ -259,8 +262,8 @@ function renderList(classId: string): void {
     .map((exam, index) => {
       const done = submissions.get(exam.id);
       const state = examWindowState(exam);
-      const n = exam.paper?.length ?? 0;
-      const full = (exam.paper ?? []).reduce((s, q) => s + q.points, 0);
+      const n = exam.questionCount ?? exam.paper?.length ?? 0;
+      const full = exam.totalScore ?? (exam.paper ?? []).reduce((s, q) => s + q.points, 0);
       const passLine = computePassLine(full, exam.pass_pct ?? 60);
       const ruleBits = [paperModeLabel(exam), `最多 ${exam.max_attempts ?? 1} 次`, revealLabel(exam), state.detail];
       let statusKey: string;
@@ -348,8 +351,8 @@ function closeRules(restoreFocus = true): void {
  */
 function showRules(exam: ExamRow): void {
   const box = el('exam-rules');
-  const n = exam.paper?.length ?? 0;
-  const full = (exam.paper ?? []).reduce((s, q) => s + q.points, 0);
+  const n = exam.questionCount ?? exam.paper?.length ?? 0;
+  const full = exam.totalScore ?? (exam.paper ?? []).reduce((s, q) => s + q.points, 0);
   const passLine = computePassLine(full, exam.pass_pct ?? 60);
   const groups: { title: string; rows: { key: string; value: string; wide?: boolean }[] }[] = [
     {
@@ -649,6 +652,8 @@ async function showFeedback(exam: ExamRow, answersOverride?: Record<string, stri
 
 /** 编程题判分状态: pass/total 为该生通过的评分点数,老卷 total=1 */
 const codeState = new Map<string, { code: string; pass: number; total: number; grading: boolean }>();
+/** 判分结果缓存:同一题、同一份代码再次点「运行并判分」时直接复用,不再跑一遍 Pyodide。 */
+const codeGradeCache = new Map<string, { code: string; passed: number; total: number; message: string; kind: 'ok' | 'bad' }>();
 
 /** 转义 HTML,保证题目/选项里的 <code> 等原样渲染 */
 function escapeForPrompt(value: string): string {
@@ -765,6 +770,7 @@ function renderQuestions(exam: ExamRow, paperOverride?: ExamQuestion[], savedAns
   const form = el<HTMLFormElement>('exam-form');
   destroyCodeEditors();
   codeState.clear();
+  codeGradeCache.clear();
   // ABC 卷:优先用 exam_start 按 uid 下发的那套卷;老考试无下发则用 exams.paper。
   const paper = paperOverride && paperOverride.length > 0 ? paperOverride : (exam.paper ?? []);
   const uid = session?.user?.id ?? '';
@@ -1029,6 +1035,17 @@ async function runCodeQuestion(qid: string): Promise<void> {
     ? question!.codeChecks!
     : question?.check?.trim() ? [question.check] : [];
   const total = checks.length || 1;
+  // 同一份代码重复点「运行并判分」:直接复用上次结果,不再启动解释器
+  const cached = codeGradeCache.get(qid);
+  if (cached && cached.code === code && cached.total === total) {
+    if (hidden) hidden.value = ratioMode
+      ? codeRatioValue(cached.passed, total)
+      : (checks.length > 0 && cached.passed === total ? CODE_PASS : '');
+    codeState.set(qid, { code, pass: cached.passed, total, grading: false });
+    if (status) { status.textContent = `${cached.message} · 代码未改动,复用上次判分`; status.dataset.kind = cached.kind; }
+    updateNavState();
+    return;
+  }
   codeState.set(qid, { code, pass: 0, total, grading: true });
   updateNavState();
   if (status) { status.textContent = checks.length > 1 ? `判分中… 0/${total}` : '判分中…'; status.dataset.kind = 'info'; }
@@ -1075,7 +1092,9 @@ async function runCodeQuestion(qid: string): Promise<void> {
   const message = ratioMode
     ? `${passed}/${total} 个评分点通过${allPass ? ' · 全部通过' : lastError ? ` · ${lastError}` : ''}`
     : allPass ? '已通过判分' : (lastError || '未通过,请检查代码');
-  if (status) { status.textContent = message; status.dataset.kind = allPass ? 'ok' : 'bad'; }
+  const kind: 'ok' | 'bad' = allPass ? 'ok' : 'bad';
+  codeGradeCache.set(qid, { code, passed, total, message, kind });
+  if (status) { status.textContent = message; status.dataset.kind = kind; }
   if (btn) btn.disabled = false;
   updateNavState();
 }
@@ -1154,12 +1173,27 @@ function serverNow(): number {
   return Date.now() + serverOffsetMs;
 }
 
+/** 心跳间隔:60s(原 15s)。服务端在线判定阈值已放宽到 150s,允许两轮丢失。 */
+const HEARTBEAT_MS = 60000;
+
 /** 心跳:每 60 秒上报作答原文、进度与切屏次数,并接收教师指令。
  *  降级为 60s 是为了控制数据库资源点消耗;服务端在线判定阈值相应放宽到 150s。 */
 function startHeartbeat(): void {
   stopHeartbeat();
   lastHeartbeatAnswers = null;
-  heartbeatTimer = window.setInterval(() => void beat(), 60000);
+  heartbeatTimer = window.setInterval(() => void beat(), HEARTBEAT_MS);
+}
+
+/** 暂停心跳但不丢答案快照。 */
+function pauseHeartbeat(): void {
+  if (heartbeatTimer !== null) { window.clearInterval(heartbeatTimer); heartbeatTimer = null; }
+}
+
+/** 从暂停恢复:重新起定时器并立刻补一次心跳(上报切屏、恢复在线)。 */
+function resumeHeartbeat(): void {
+  if (!active || !session || heartbeatTimer !== null) return;
+  heartbeatTimer = window.setInterval(() => void beat(), HEARTBEAT_MS);
+  void beat();
 }
 
 function stopHeartbeat(): void {
@@ -1234,7 +1268,17 @@ const blockSelect = (e: Event): void => {
   e.preventDefault();
 };
 const onBlur = () => { if (active && guardsOn) focusLoss += 1; };
-const onVisibility = () => { if (document.hidden && active && guardsOn) { focusLoss += 1; tabSwitchCount += 1; } };
+const onVisibility = () => {
+  if (!active) return;
+  if (document.hidden) {
+    if (guardsOn) { focusLoss += 1; tabSwitchCount += 1; }
+    // 页面切到后台:暂停心跳。挂着标签页不操作时不再定时打数据库。
+    pauseHeartbeat();
+  } else {
+    // 回到前台:恢复心跳并立刻补一次,把刚才的切屏次数上报,并让监考重新判定在线。
+    resumeHeartbeat();
+  }
+};
 const onFullscreenChange = () => {
   // 学生主动退出全屏视为一次切屏(不强制作弊判定,只记录)
   if (guardsOn && !document.fullscreenElement && active) focusLoss += 1;
@@ -1349,10 +1393,9 @@ async function refresh(): Promise<void> {
   try {
   const uid = session.user.id;
   const [examResult, subResult, profileResult] = await Promise.all([
-    // 显式字段,避免 select('*') 拉回与列表无关的列
-    cloud.database.from('exams')
-      .select('id, code, title, class_id, paper, duration_min, published, created_at, shuffle_questions, shuffle_options, opens_at, closes_at, variants, max_focus_loss, pass_pct, exam_kind, reveal_mode, reveal_at, paper_mode, max_attempts')
-      .eq('published', true).order('created_at', { ascending: false }),
+    // 列表走 exam_list RPC:只返回列表需要的字段 + 派生的题量/总分/套数,
+    // 不再下发整份 paper(约 9KB/场)与 variants(约 27KB/场)——8 场考试可省约 290KB/次刷新。
+    cloud.database.rpc('exam_list'),
     // 列表只需要成绩与交卷元信息,不拉 answers(答题原文体积最大)
     cloud.database.from('exam_submissions').select('exam_id, score, submitted_at, focus_loss_count, duration_sec').eq('owner_id', uid),
     cloud.database.from('student_profiles').select('class_id, student_no, real_name').eq('owner_id', uid).maybeSingle(),
@@ -1377,7 +1420,12 @@ async function refresh(): Promise<void> {
     el('exam-list-msg').textContent = `读取考试列表失败:${errorMessage(examResult.error)}`;
     exams = [];
   } else {
-    exams = (examResult.data ?? []) as ExamRow[];
+    // RPC 返回 jsonb 数组:兼容 [数组] 与数组两种包裹形态
+    const raw = examResult.data as unknown;
+    const list = Array.isArray(raw)
+      ? (raw.length === 1 && Array.isArray(raw[0]) ? raw[0] : raw)
+      : raw && typeof raw === 'object' ? [raw] : [];
+    exams = list as ExamRow[];
     el('exam-list-msg').textContent = subResult.error ? `读取交卷记录失败:${errorMessage(subResult.error)}` : '';
   }
   submissions = new Map(((subResult.data ?? []) as SubmissionRow[]).map((row) => [row.exam_id, row]));
