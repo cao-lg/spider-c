@@ -90,7 +90,9 @@ BEGIN
     'variant', v_label, 'variantIndex', v_idx, 'variantCount', v_vcount,
     'focusLoss', v_sess.focus_loss, 'maxFocusLoss', v_exam.max_focus_loss,
     'passPct', v_exam.pass_pct, 'examKind', v_exam.exam_kind, 'revealMode', v_exam.reveal_mode,
-    'paperMode', COALESCE(v_exam.paper_mode,'ABC'), 'sections', COALESCE(v_exam.sections,'{}'::jsonb));
+    'paperMode', COALESCE(v_exam.paper_mode,'ABC'), 'sections', COALESCE(v_exam.sections,'{}'::jsonb),
+    -- 本次作答会话的开始时间:客户端据此校验本地草稿是否属于同一场作答(重置/重考后失效)
+    'startedAt', v_sess.started_at);
 END $$;
 
 -- ② exam_reset_attempt:允许重做(次数不够时自动授权加考) ----------------------

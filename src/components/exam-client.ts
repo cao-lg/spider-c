@@ -45,6 +45,8 @@ interface ExamRow {
 interface SessionState {
   status: 'in_progress' | 'none' | 'force_submitted' | 'reset' | 'submitted';
   message?: string;
+  /** 本次作答会话的开始时间(服务端 started_at)。用于校验本地草稿是否属于本次会话 */
+  startedAt?: string;
   endsAt?: string;
   serverNow?: string;
   attempts?: number;
@@ -807,7 +809,7 @@ function renderQuestions(exam: ExamRow, paperOverride?: ExamQuestion[], savedAns
       parent: host,
       value: q?.starter ?? '',
       label: `第 ${index + 1} 题 Python 代码编辑器`,
-      onChange: () => updateNavState(),
+      onChange: () => { updateNavState(); scheduleDraftSave(); },
       onRun: () => void runCodeQuestion(qid),
     });
     codeEditors.set(qid, editor);
@@ -821,8 +823,8 @@ function renderQuestions(exam: ExamRow, paperOverride?: ExamQuestion[], savedAns
   // 题号导航 + 单题切换 + 已做标识
   buildQuestionNav();
   // 用属性赋值而非 addEventListener,重开考试重建表单时不会叠加监听。
-  form.oninput = () => updateNavState();
-  form.onchange = () => updateNavState();
+  form.oninput = () => { updateNavState(); scheduleDraftSave(); };
+  form.onchange = () => { updateNavState(); scheduleDraftSave(); };
   currentQuestion = 0;
   showQuestion(0);
 
@@ -830,6 +832,8 @@ function renderQuestions(exam: ExamRow, paperOverride?: ExamQuestion[], savedAns
   if (savedAnswers && Object.keys(savedAnswers).length > 0) {
     restoreAnswers(savedAnswers);
   }
+  // 回填后立刻落一份本地草稿,保证"刚进来又刷新"也不会丢
+  saveDraft();
   updateNavState();
 }
 
@@ -1143,6 +1147,12 @@ async function startExam(exam: ExamRow): Promise<void> {
   lastBroadcastAt = state.broadcastAt ?? null;
   if (state.broadcastMsg) showBroadcast(state.broadcastMsg);
 
+  // 本次会话标识 + 本地草稿:服务端心跳 60s 一次,刷新/崩溃时用草稿补上最后一次心跳之后的作答。
+  sessionStartedAt = state.startedAt ?? '';
+  const serverAnswers = state.answers ?? {};
+  const draftAnswers = loadDraft(exam.id, sessionStartedAt);
+  const restoredAnswers = draftAnswers ? mergeDraft(serverAnswers, draftAnswers) : serverAnswers;
+
   el('exam-list-view').hidden = true;
   el('exam-result').hidden = true;
   el('exam-runner').hidden = false;
@@ -1155,14 +1165,17 @@ async function startExam(exam: ExamRow): Promise<void> {
   el('exam-run-name').textContent = studentName || '未填写';
   el('exam-run-no').textContent = studentNo || '未填写';
   // ABC 卷:用服务端按 uid 下发的那套卷渲染(老卷回退 exams.paper);answers 用于续答回填
-  renderQuestions(active, state.paper, state.answers);
+  renderQuestions(active, state.paper, restoredAnswers);
   setExamFocus(true);
 
   updateTimer();
   timer = window.setInterval(updateTimer, 1000);
   startHeartbeat();
   enterExamGuards();
-  const resumed = state.answers && Object.keys(state.answers).length > 0 ? '已恢复上次作答。' : '';
+  const hasRestored = Object.values(restoredAnswers).some(
+    (vals) => (vals ?? []).some((v) => typeof v === 'string' && v && !/^code:\s*$/.test(v)),
+  );
+  const resumed = hasRestored ? (draftAnswers ? '已恢复上次作答(含本机未同步草稿)。' : '已恢复上次作答。') : '';
   // 状态提示只保留必要信息(恢复作答 / 错误),不再整段说明占用答题空间。
   msg(resumed);
   window.scrollTo({ top: 0 });
@@ -1258,6 +1271,75 @@ function collectAnswers(_exam: ExamRow): Record<string, string[]> {
   return out;
 }
 
+// ── 本地作答草稿 ────────────────────────────────────────────────────────────
+/**
+ * 服务端心跳 60s 一次,刷新/崩溃/手机杀进程会丢掉"最后一次心跳之后"的作答(最多 60s)。
+ * 这里在每次作答变化时把当前作答快照存到 localStorage,重进考试时与服务端备份合并:
+ *   · 只存学生自己的作答,不含正确答案或解析;
+ *   · 按 examId+uid 存,并记录服务端 startedAt —— 教师重置次数/重新开考后 startedAt 变化,旧草稿自动丢弃;
+ *   · 交卷成功或服务端已结束(强交/重置)时清除。
+ */
+const DRAFT_PREFIX = 'cc-exam-draft-v1:';
+/** 本次作答会话的 startedAt(来自 exam_start),草稿用它判断是否仍是同一场作答 */
+let sessionStartedAt = '';
+let draftTimer: number | null = null;
+
+function draftKey(examId: number): string {
+  return `${DRAFT_PREFIX}${examId}:${session?.user?.id ?? ''}`;
+}
+
+function saveDraft(): void {
+  if (!active || !session || !displayPaper.length) return;
+  try {
+    window.localStorage.setItem(
+      draftKey(active.id),
+      JSON.stringify({ startedAt: sessionStartedAt, savedAt: Date.now(), answers: collectAnswers(active) }),
+    );
+  } catch { /* 隐私模式/配额满:忽略,不影响作答 */ }
+}
+
+/** 作答变化后延迟写入,避免每敲一个字符就写一次 localStorage */
+function scheduleDraftSave(): void {
+  if (!active) return;
+  if (draftTimer !== null) window.clearTimeout(draftTimer);
+  draftTimer = window.setTimeout(() => { draftTimer = null; saveDraft(); }, 600);
+}
+
+function clearDraft(examId: number): void {
+  if (draftTimer !== null) { window.clearTimeout(draftTimer); draftTimer = null; }
+  try { window.localStorage.removeItem(draftKey(examId)); } catch { /* ignore */ }
+}
+
+/** 读取并校验草稿:必须是同一场作答(startedAt 一致)且未过期 */
+function loadDraft(examId: number, startedAt: string): Record<string, string[]> | null {
+  try {
+    const raw = window.localStorage.getItem(draftKey(examId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { startedAt?: string; savedAt?: number; answers?: Record<string, string[]> };
+    if (!parsed.answers) return null;
+    if (startedAt && parsed.startedAt && parsed.startedAt !== startedAt) {
+      clearDraft(examId); // 旧作答(已被重置/重新开考)的草稿,丢弃
+      return null;
+    }
+    if (parsed.savedAt && Date.now() - parsed.savedAt > 12 * 3600 * 1000) {
+      clearDraft(examId);
+      return null;
+    }
+    return parsed.answers;
+  } catch { return null; }
+}
+
+/** 草稿优先:草稿里有内容的题用草稿,其余保留服务端备份(跨设备续答不丢) */
+function mergeDraft(server: Record<string, string[]> | undefined, draft: Record<string, string[]>): Record<string, string[]> {
+  const out: Record<string, string[]> = { ...(server ?? {}) };
+  for (const [qid, values] of Object.entries(draft)) {
+    if (!Array.isArray(values)) continue;
+    const hasContent = values.some((v) => typeof v === 'string' && v && !/^code:\s*$/.test(v));
+    if (hasContent) out[qid] = values;
+  }
+  return out;
+}
+
 // ── 防作弊守卫(浏览器端只能提高成本,无法绝对阻止) ─────────────────────────
 let guardsOn = false;
 const blockCtx = (e: Event) => e.preventDefault();
@@ -1272,6 +1354,8 @@ const onVisibility = () => {
   if (!active) return;
   if (document.hidden) {
     if (guardsOn) { focusLoss += 1; tabSwitchCount += 1; }
+    // 切到后台/即将离开:先把当前作答落到本机草稿(心跳已暂停,草稿负责兜底)
+    saveDraft();
     // 页面切到后台:暂停心跳。挂着标签页不操作时不再定时打数据库。
     pauseHeartbeat();
   } else {
@@ -1326,6 +1410,8 @@ function handleServerEnd(state: SessionState): void {
   stopHeartbeat();
   if (timer !== null) { window.clearInterval(timer); timer = null; }
   exitExamGuards();
+  // 服务端已结束本次作答(强交/交卷/重置):本地草稿不再有效
+  if (active) clearDraft(active.id);
   const message = state.message ?? '本场考试已结束';
   if (state.status === 'reset') {
     // 教师允许重做:回列表,学生可重新开考
@@ -1377,6 +1463,7 @@ async function submitExam(auto = false): Promise<void> {
   exitExamGuards();
   destroyCodeEditors();
   setExamFocus(false);
+  clearDraft(active.id); // 已交卷:本地草稿清理
   const result = (Array.isArray(data) ? data[0] : data) as { score?: number; totalScore?: number; pass?: boolean; passPct?: number } | null;
   el('exam-runner').hidden = true;
   el('exam-result').hidden = false;
@@ -1429,6 +1516,8 @@ async function refresh(): Promise<void> {
     el('exam-list-msg').textContent = subResult.error ? `读取交卷记录失败:${errorMessage(subResult.error)}` : '';
   }
   submissions = new Map(((subResult.data ?? []) as SubmissionRow[]).map((row) => [row.exam_id, row]));
+  // 已交卷的场次不再需要本地草稿,顺手清掉残留
+  for (const id of submissions.keys()) clearDraft(id);
   renderList(studentClass);
   } catch (error) {
     el('exam-list-msg').textContent = `加载失败:${errorMessage(error, '请检查网络后刷新')}`;
@@ -1521,6 +1610,10 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !active) refreshIfIdle();
 });
 window.addEventListener('focus', () => refreshIfIdle());
+
+// 离开页面(刷新/关闭/跳转)时落草稿:心跳可能正好还没轮到,草稿负责兜底。
+window.addEventListener('pagehide', () => { if (active) saveDraft(); });
+window.addEventListener('beforeunload', () => { if (active) saveDraft(); });
 
 // 在档案页保存 / 删除档案后回到本页时,立即重判能否开考。
 onProfileChange(() => refreshIfIdle(true));
